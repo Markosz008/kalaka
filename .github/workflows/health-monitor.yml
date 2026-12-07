@@ -7,7 +7,7 @@ on:
 
 jobs:
   synthetic-monitor:
-    name: Availability, Security Headers & TLS Certificate Check
+    name: Availability, Health API, Security Headers & TLS Check
     runs-on: ubuntu-latest
     steps:
       - name: Check frontend availability & latency
@@ -15,8 +15,18 @@ jobs:
           METRICS=$(curl -sS -o /dev/null -w "%{http_code} %{time_total}" https://kalakazz.hu/)
           CODE=$(echo "$METRICS" | awk '{print $1}')
           LATENCY=$(echo "$METRICS" | awk '{print $2}')
-          echo "Frontend: HTTP $CODE \vert{} Latency:${LATENCY}s"
+          echo "Frontend: HTTP $CODE | Latency: ${LATENCY}s"
           test "$CODE" -eq 200
+
+      - name: Check health endpoint (/api/health)
+        run: |
+          BODY=$(curl -sS -w "\n%{http_code}" https://kalakazz.hu/api/health)
+          CODE=$(echo "$BODY" | tail -n1)
+          JSON=$(echo "$BODY" | sed '$d')
+          echo "Edge API /api/health: HTTP $CODE"
+          echo "$JSON"
+          test "$CODE" -eq 200
+          echo "$JSON" | grep -q '"status":"ok"'
 
       - name: Check edge proxy health (/api/hev)
         run: |

@@ -78,6 +78,14 @@ describe('Health API (observability)', () => {
 });
 
 describe('Radar Push API (security gate)', () => {
+  const baseEnv = {
+    VAPID_PUBLIC_KEY: 'pub',
+    VAPID_PRIVATE_KEY: 'priv',
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'service-key',
+    RESEND_API_KEY: 'resend-key'
+  };
+
   it('hiányzó VAPID_PUBLIC_KEY esetén 500-at ad GET-re', async () => {
     const res = await pushGet({ env: {} });
     expect(res.status).toBe(500);
@@ -99,16 +107,7 @@ describe('Radar Push API (security gate)', () => {
       body: JSON.stringify({ mode: 'new_ride', ride_id: '123' })
     });
 
-    const res = await pushPost({
-      request: req,
-      env: {
-        VAPID_PUBLIC_KEY: 'pub',
-        VAPID_PRIVATE_KEY: 'priv',
-        SUPABASE_URL: 'https://example.supabase.co',
-        SUPABASE_SERVICE_ROLE_KEY: 'service-key'
-      }
-    });
-
+    const res = await pushPost({ request: req, env: baseEnv });
     expect(res.status).toBe(401);
   });
 
@@ -135,16 +134,7 @@ describe('Radar Push API (security gate)', () => {
       body: JSON.stringify({ mode: 'alert', alert_id: 'alert-1' })
     });
 
-    const res = await pushPost({
-      request: req,
-      env: {
-        VAPID_PUBLIC_KEY: 'pub',
-        VAPID_PRIVATE_KEY: 'priv',
-        SUPABASE_URL: 'https://example.supabase.co',
-        SUPABASE_SERVICE_ROLE_KEY: 'service-key'
-      }
-    });
-
+    const res = await pushPost({ request: req, env: baseEnv });
     expect(res.status).toBe(403);
   });
 
@@ -171,16 +161,121 @@ describe('Radar Push API (security gate)', () => {
       body: JSON.stringify({ mode: 'alert', alert_id: 'alert-1' })
     });
 
-    const res = await pushPost({
-      request: req,
-      env: {
-        VAPID_PUBLIC_KEY: 'pub',
-        VAPID_PRIVATE_KEY: 'priv',
-        SUPABASE_URL: 'https://example.supabase.co',
-        SUPABASE_SERVICE_ROLE_KEY: 'service-key'
-      }
+    const res = await pushPost({ request: req, env: baseEnv });
+    expect(res.status).toBe(403);
+  });
+
+  it('már értesített üzenetre nem küld újra push-t vagy e-mailt', async () => {
+    const nowIso = new Date().toISOString();
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'user-1' }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ beta_approved: true, is_admin: false, is_suspended: false }]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'agr-1',
+              requester_id: 'user-1',
+              helper_id: 'user-2',
+              status: 'agreed',
+              ride_id: 'ride-1',
+              favor_id: null
+            }
+          ]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ id: 'msg-1', body: 'Szia', created_at: nowIso, notified_at: nowIso }]),
+          { status: 200 }
+        )
+      );
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const req = new Request('https://kalakazz.hu/api/radar-push', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-jwt'
+      },
+      body: JSON.stringify({ mode: 'agreement', agreement_id: 'agr-1' })
     });
 
-    expect(res.status).toBe(403);
+    const res = await pushPost({ request: req, env: baseEnv });
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.skipped).toBe(true);
+    expect(data.reason).toBe('no_recent_or_already_notified');
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('kikapcsolt e-mail értesítésű címzettnek nem küld fallback e-mailt', async () => {
+    const nowIso = new Date().toISOString();
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'user-1' }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ beta_approved: true, is_admin: false, is_suspended: false }]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'agr-1',
+              requester_id: 'user-1',
+              helper_id: 'user-2',
+              status: 'agreed',
+              ride_id: 'ride-1',
+              favor_id: null
+            }
+          ]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ id: 'msg-2', body: 'Indulok', created_at: nowIso, notified_at: null }]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: 'msg-2' }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([{ email_notifications_enabled: false, is_suspended: false }]),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const req = new Request('https://kalakazz.hu/api/radar-push', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-jwt'
+      },
+      body: JSON.stringify({ mode: 'agreement', agreement_id: 'agr-1' })
+    });
+
+    const res = await pushPost({ request: req, env: baseEnv });
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.emailFallback).toEqual({ sent: false, reason: 'opted_out' });
+    expect(mockFetch).toHaveBeenCalledTimes(8);
   });
 });

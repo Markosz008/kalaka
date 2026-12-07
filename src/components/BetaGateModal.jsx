@@ -7,6 +7,7 @@ import {
   clearPendingInviteCode
 } from '../constants/betaConfig.js';
 import KalakaLogo from './KalakaLogo.jsx';
+import { unsubscribeFromWebPush } from '../lib/webPush.js';
 
 export default function BetaGateModal({
   session,
@@ -76,6 +77,7 @@ export default function BetaGateModal({
 
   const handleSignOut = async () => {
     if (!supabase) return;
+    await unsubscribeFromWebPush(supabase, session?.user?.id).catch(() => {});
     await supabase.auth.signOut();
   };
 

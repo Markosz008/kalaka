@@ -24,6 +24,30 @@ function isValidRadarZone(category, zone) {
   return Array.isArray(zones) && zones.includes(zone);
 }
 
+const ALLOWED_PUSH_HOST_SUFFIXES = [
+  'fcm.googleapis.com',
+  'android.googleapis.com',
+  'web.push.apple.com',
+  '.push.apple.com',
+  'updates.push.services.mozilla.com',
+  '.push.services.mozilla.com',
+  '.notify.windows.com',
+  '.push.samsungosp.com'
+];
+
+function isAllowedPushEndpoint(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    return ALLOWED_PUSH_HOST_SUFFIXES.some((s) =>
+      s.startsWith('.') ? host.endsWith(s) : host === s
+    );
+  } catch {
+    return false;
+  }
+}
+
 function b64UrlEncode(bytes) {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
@@ -136,6 +160,9 @@ async function encryptWebPushPayload(p256dhB64, authB64, payloadObj) {
 }
 
 async function sendSingleWebPush(sub, payloadObj, env) {
+  if (!isAllowedPushEndpoint(sub.endpoint)) {
+    return { ok: false, status: 400, host: 'blocked', endpoint: sub.endpoint };
+  }
   const endpointUrl = new URL(sub.endpoint);
   const audience = `${endpointUrl.protocol}//${endpointUrl.host}`;
   const jwt = await buildVapidJwt(
@@ -156,7 +183,8 @@ async function sendSingleWebPush(sub, payloadObj, env) {
       TTL: '3600',
       Urgency: 'high'
     },
-    body
+    body,
+    signal: AbortSignal.timeout(8000)
   });
 
   if (!res.ok) {
@@ -441,15 +469,27 @@ export async function onRequestPost(context) {
     }
 
     const msgRes = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/messages?agreement_id=eq.${encodeURIComponent(agrId)}&sender_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=2&select=body,created_at`,
+      `${env.SUPABASE_URL}/rest/v1/messages?agreement_id=eq.${encodeURIComponent(agrId)}&sender_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=1&select=id,body,created_at,notified_at`,
       { headers: getServiceHeaders(env) }
     );
     const msgRows = msgRes.ok ? await msgRes.json() : [];
     const latestMsg = msgRows[0];
-    if (!latestMsg || Date.now() - new Date(latestMsg.created_at).getTime() > 2 * 60 * 1000) {
-      return jsonResp({ skipped: true, reason: 'no_recent_message' });
+    if (!latestMsg || latestMsg.notified_at || Date.now() - new Date(latestMsg.created_at).getTime() > 2 * 60 * 1000) {
+      return jsonResp({ skipped: true, reason: 'no_recent_or_already_notified' });
     }
-    const prevMsg = msgRows[1] || null;
+
+    const claimMsgRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/messages?id=eq.${encodeURIComponent(latestMsg.id)}&notified_at=is.null`,
+      {
+        method: 'PATCH',
+        headers: getServiceHeaders(env, { Prefer: 'return=representation' }),
+        body: JSON.stringify({ notified_at: new Date().toISOString() })
+      }
+    );
+    const claimedMsgs = claimMsgRes.ok ? await claimMsgRes.json() : [];
+    if (!claimedMsgs.length) {
+      return jsonResp({ skipped: true, reason: 'already_notified' });
+    }
 
     const subRes = await fetch(
       `${env.SUPABASE_URL}/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(recipientId)}&select=endpoint,p256dh,auth`,
@@ -485,9 +525,8 @@ export async function onRequestPost(context) {
         recipientId,
         senderId: user.id,
         agrId: agr.id,
-        title: cleanTitle,
-        body: cleanBody,
-        prevMsg
+        latestMsgId: latestMsg.id,
+        title: cleanTitle
       });
     }
 
@@ -505,15 +544,35 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-async function sendAgreementEmailFallback(env, { recipientId, senderId, agrId, title, body, prevMsg }) {
+async function sendAgreementEmailFallback(env, { recipientId, senderId, agrId, latestMsgId, title }) {
   if (!env.RESEND_API_KEY) {
     return { sent: false, reason: 'not_configured' };
   }
-  if (prevMsg?.created_at && Date.now() - new Date(prevMsg.created_at).getTime() < 15 * 60 * 1000) {
-    return { sent: false, reason: 'cooldown' };
-  }
 
   try {
+    const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const [recipientProfRes, recentNotifRes] = await Promise.all([
+      fetch(
+        `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(recipientId)}&select=email_notifications_enabled,is_suspended&limit=1`,
+        { headers: getServiceHeaders(env) }
+      ),
+      fetch(
+        `${env.SUPABASE_URL}/rest/v1/messages?agreement_id=eq.${encodeURIComponent(agrId)}&sender_id=eq.${encodeURIComponent(senderId)}&id=neq.${encodeURIComponent(latestMsgId)}&notified_at=gt.${encodeURIComponent(fifteenMinAgo)}&select=id&limit=1`,
+        { headers: getServiceHeaders(env) }
+      )
+    ]);
+
+    const recipientProfRows = recipientProfRes.ok ? await recipientProfRes.json() : [];
+    const recipientProf = recipientProfRows?.[0];
+    if (recipientProf?.is_suspended || recipientProf?.email_notifications_enabled === false) {
+      return { sent: false, reason: 'opted_out' };
+    }
+
+    const recentNotifRows = recentNotifRes.ok ? await recentNotifRes.json() : [];
+    if (recentNotifRows.length > 0) {
+      return { sent: false, reason: 'cooldown' };
+    }
+
     const [userRes, senderRes] = await Promise.all([
       fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(recipientId)}`, {
         headers: getServiceHeaders(env)
@@ -539,15 +598,15 @@ async function sendAgreementEmailFallback(env, { recipientId, senderId, agrId, t
     const html = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#18261F;background:#F7F5F0;border-radius:16px;">
         <div style="font-size:13px;font-weight:700;color:#1E4D3B;margin-bottom:8px;">Kaláka – Szentendre</div>
-        <h2 style="font-size:18px;margin:0 0 12px 0;color:#18261F;">${escapeHtml(senderName)} írt neked</h2>
+        <h2 style="font-size:18px;margin:0 0 12px 0;color:#18261F;">${escapeHtml(senderName)} új üzenetet küldött</h2>
         <div style="background:#FFFFFF;border:1px solid #DFD9CE;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;margin-bottom:18px;">
-          ${escapeHtml(body)}
+          Az üzenet szövegét adatvédelmi okokból nem küldjük e-mailben — nyisd meg a Kalákát az elolvasáshoz és a válaszadáshoz.
         </div>
         <a href="${openUrl}" style="display:inline-block;background:#1E4D3B;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:12px;">
-          Válaszolok a Kalákában
+          Megnyitom a Kalákában
         </a>
         <p style="font-size:11px;color:#5C6B62;margin-top:20px;line-height:1.4;">
-          Azért kaptad ezt az e-mailt, mert nincs bekapcsolva telefonos értesítésed a Kalákában. Ha bekapcsolod az appban, e-mail helyett azonnal a telefonodra érkezik a jelzés.
+          Azért kaptad ezt az e-mailt, mert nincs bekapcsolva telefonos értesítésed. Az e-mail értesítéseket bármikor kikapcsolhatod a Profilodban.
         </p>
       </div>
     `;
@@ -562,7 +621,7 @@ async function sendAgreementEmailFallback(env, { recipientId, senderId, agrId, t
         from: fromAddr,
         to: [recipientEmail],
         subject: `${senderName}: ${title}`,
-        text: `${senderName} írt neked a Kalákán:\n\n${body}\n\nVálaszolj itt: ${openUrl}`,
+        text: `${senderName} új üzenetet küldött neked a Kalákán.\n\nOlvasd el és válaszolj itt: ${openUrl}\n\nAz e-mail értesítéseket bármikor kikapcsolhatod a Profilodban.`,
         html
       })
     });

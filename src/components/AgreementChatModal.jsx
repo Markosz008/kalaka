@@ -488,29 +488,6 @@ export default function AgreementChatModal({
           .update({ status: 'completed' })
           .eq('id', liveAgr.id);
 
-        if (liveAgr.helper_id) {
-          const { data: helperProf } = await supabase
-            .from('profiles')
-            .select('ride_hearts, favor_hearts')
-            .eq('id', liveAgr.helper_id)
-            .maybeSingle();
-
-          const { count: exactCount } = await supabase
-            .from('kudos')
-            .select('id', { count: 'exact', head: true })
-            .eq('receiver_id', liveAgr.helper_id)
-            .eq('kudos_type', isRide ? 'ride' : 'favor');
-
-          if (helperProf) {
-            const col = isRide ? 'ride_hearts' : 'favor_hearts';
-            const nextVal = Math.max((helperProf[col] || 0) + 1, exactCount || 1);
-            await supabase
-              .from('profiles')
-              .update({ [col]: nextVal })
-              .eq('id', liveAgr.helper_id);
-          }
-        }
-
         await supabase.from('messages').insert({
           agreement_id: liveAgr.id,
           sender_id: currentUser.id,
@@ -534,28 +511,13 @@ export default function AgreementChatModal({
     setBusy(true);
     setErrorBanner(null);
     try {
-      const wasAgreed = ['agreed', 'started'].includes(status);
       const { data, error } = await supabase
         .from('agreements')
-        .update({ status: 'cancelled', driver_lat: null, driver_lng: null })
+        .update({ status: 'cancelled' })
         .eq('id', liveAgr.id)
         .select('*')
         .single();
       if (error) throw error;
-
-      if (wasAgreed && liveAgr.ride_id) {
-        const { data: rideRow } = await supabase
-          .from('rides')
-          .select('id, kind, seats')
-          .eq('id', liveAgr.ride_id)
-          .maybeSingle();
-        if (rideRow && rideRow.kind === 'offer') {
-          await supabase
-            .from('rides')
-            .update({ seats: Number(rideRow.seats || 0) + 1 })
-            .eq('id', rideRow.id);
-        }
-      }
 
       await supabase.from('messages').insert({
         agreement_id: liveAgr.id,

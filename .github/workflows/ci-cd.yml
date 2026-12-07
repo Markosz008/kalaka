@@ -15,6 +15,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  secret-scan:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan for leaked secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   ci-verify:
     name: Build, Tests, Guardrails & Security Audit
     runs-on: ubuntu-latest
@@ -54,7 +68,7 @@ jobs:
 
   deploy-and-smoke-test:
     name: Deploy to Cloudflare Pages & Smoke Test
-    needs: ci-verify
+    needs: [ci-verify, secret-scan]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -107,6 +121,11 @@ jobs:
           HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" https://kalakazz.hu/)
           echo "GET / -> $HTTP_CODE"
           test "$HTTP_CODE" -eq 200
+
+          echo "Checking /api/health endpoint..."
+          HEALTH_CODE=$(curl -sS -o /dev/null -w "%{http_code}" https://kalakazz.hu/api/health)
+          echo "GET /api/health -> $HEALTH_CODE"
+          test "$HEALTH_CODE" -eq 200
 
           echo "Checking SEO & Open Graph assets..."
           test "$(curl -sS -o /dev/null -w "%{http_code}" https://kalakazz.hu/robots.txt)" -eq 200

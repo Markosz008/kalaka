@@ -33,6 +33,7 @@ export default function UserProfileModal({
   const [pendingAvatarFile, setPendingAvatarFile] = useState(null);
   const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [savingEmailPref, setSavingEmailPref] = useState(false);
   const avatarInputRef = useRef(null);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function UserProfileModal({
       const [{ data: prof }, { data: rawKudos }, ownInviteRes] = await Promise.all([
         supabase
           .from('profiles')
-          .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, invited_by, created_at')
+          .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, invited_by, email_notifications_enabled, created_at')
           .eq('id', userId)
           .maybeSingle(),
         supabase
@@ -266,6 +267,31 @@ export default function UserProfileModal({
     }
   };
 
+  const handleToggleEmailNotifications = async () => {
+    if (!supabase || !isOwnProfile || savingEmailPref) return;
+    const nextVal = !(profileData?.email_notifications_enabled !== false);
+    setSavingEmailPref(true);
+    setFeedback(null);
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ email_notifications_enabled: nextVal })
+        .eq('id', userId);
+      if (error) throw error;
+      const updated = { ...profileData, email_notifications_enabled: nextVal };
+      setProfileData(updated);
+      if (onProfileUpdated) onProfileUpdated(updated);
+      setFeedback({
+        type: 'ok',
+        text: nextVal ? 'E-mail értesítések bekapcsolva.' : 'E-mail értesítések kikapcsolva.'
+      });
+    } catch (err) {
+      setFeedback({ type: 'err', text: `Hiba a mentéskor: ${err.message}` });
+    } finally {
+      setSavingEmailPref(false);
+    }
+  };
+
   const handleSignOut = async () => {
     if (!supabase) return;
     await unsubscribeFromWebPush(supabase, currentUser?.id).catch(() => {});
@@ -455,6 +481,32 @@ export default function UserProfileModal({
                   }`}
                 >
                   {pushEnabled ? 'Beállítás ›' : 'Bekapcsolás ›'}
+                </button>
+              </div>
+            )}
+            {isOwnProfile && (
+              <div className="pt-2.5 border-t border-[#ECE7DC] flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#18261F]">
+                    E-mail értesítés üzenetekről
+                  </div>
+                  <div className="text-[11px] text-[#5C6B62]">
+                    {profileData?.email_notifications_enabled !== false
+                      ? 'Aktív, ha nincs telefonos értesítés'
+                      : 'Kikapcsolva'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={savingEmailPref}
+                  onClick={handleToggleEmailNotifications}
+                  className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                    profileData?.email_notifications_enabled !== false
+                      ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-limestone text-[#5C6B62] border-[#DFD9CE] hover:bg-[#E5DFD3]'
+                  }`}
+                >
+                  {profileData?.email_notifications_enabled !== false ? 'Kikapcsolás' : 'Bekapcsolás'}
                 </button>
               </div>
             )}

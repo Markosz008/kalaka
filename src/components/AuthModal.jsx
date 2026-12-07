@@ -8,6 +8,7 @@ import {
   clearPendingInviteCode
 } from '../constants/betaConfig.js';
 import KalakaLogo from './KalakaLogo.jsx';
+import { unsubscribeFromWebPush } from '../lib/webPush.js';
 
 function translateAuthError(rawMessage) {
   const msg = String(rawMessage || '').trim();
@@ -234,6 +235,7 @@ export default function AuthModal({
 
   const handleSignOut = async () => {
     if (!supabase) return;
+    await unsubscribeFromWebPush(supabase, session?.user?.id).catch(() => {});
     await supabase.auth.signOut();
     onClose();
   };
