@@ -1,5 +1,29 @@
 const te = new TextEncoder();
 
+const ALLOWED_RADAR_ZONES = {
+  traffic: [
+    '11-es út',
+    'Pismány / Sztaravoda',
+    'Izbég / Bükkös',
+    'Belváros / Dunakorzó',
+    'Pannóniatelep / Papírgyár'
+  ],
+  transit: ['H5 HÉV', 'HÉV P+R parkoló', '878 / 879 busz', 'Volánbusz / 11-es'],
+  utility: [
+    'Pismány / Sztaravoda',
+    'Izbég / Szarvashegy',
+    'Belváros',
+    'Püspökmajor',
+    'Pannóniatelep / Tyúkosdűlő'
+  ],
+  local: ['Pismány', 'Belváros / Duna-part', 'Izbég / Bükkös', 'Püspökmajor', 'Pannóniatelep']
+};
+
+function isValidRadarZone(category, zone) {
+  const zones = ALLOWED_RADAR_ZONES[category];
+  return Array.isArray(zones) && zones.includes(zone);
+}
+
 function b64UrlEncode(bytes) {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
@@ -177,6 +201,18 @@ async function verifyCaller(request, env) {
   return res.json();
 }
 
+async function verifyBetaMember(userId, env) {
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=beta_approved,is_admin,is_suspended&limit=1`,
+    { headers: getServiceHeaders(env) }
+  );
+  if (!res.ok) return false;
+  const rows = await res.json();
+  const profile = rows?.[0];
+  if (!profile || profile.is_suspended) return false;
+  return Boolean(profile.beta_approved || profile.is_admin);
+}
+
 async function dispatchToSubscriptions(subs, payload, env) {
   let sent = 0;
   let failed = 0;
@@ -242,6 +278,11 @@ export async function onRequestPost(context) {
     return jsonResp({ error: 'Bejelentkezés szükséges' }, 401);
   }
 
+  const isBeta = await verifyBetaMember(user.id, env);
+  if (!isBeta) {
+    return jsonResp({ error: 'Csak jóváhagyott közösségi tagok küldhetnek értesítést' }, 403);
+  }
+
   let body = {};
   try {
     body = await request.json();
@@ -258,6 +299,9 @@ export async function onRequestPost(context) {
     const rows = alertRes.ok ? await alertRes.json() : [];
     const alert = rows[0];
     if (!alert) return jsonResp({ skipped: true, reason: 'not_found' });
+    if (!isValidRadarZone(alert.category, alert.zone)) {
+      return jsonResp({ skipped: true, reason: 'invalid_zone' }, 400);
+    }
     if (alert.status_level === 'ok' || (alert.confirm_count || 0) < 3 || alert.push_sent_at) {
       return jsonResp({ skipped: true, reason: 'threshold_or_sent' });
     }
