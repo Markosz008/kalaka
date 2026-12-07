@@ -1,20 +1,34 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-MSG="${1:-fix: automatikus ellenorzott frissites}"
+MSG="${1:-fix: ellenorzott frissites}"
 
-echo "🔍 1/3: Kód és függőségek előzetes ellenőrzése..."
+if [ -n "$(git status --porcelain)" ]; then
+  if git status --porcelain | grep -qE '^\?\? \.env'; then
+    echo "HIBA: nem kovetett .env fajl talalhato!"
+    exit 1
+  fi
+fi
+
+echo "1/4: Leaflet ellenorzes..."
 if grep -rnI "leaflet" src/ vite.config.js 2>/dev/null; then
-  echo "❌ HIBA: Régi leaflet hivatkozás maradt a kódban!"
+  echo "HIBA: Regi leaflet hivatkozas maradt a kodban!"
   exit 1
 fi
 
-echo "🏗️ 2/3: Production build tesztelése (vite build)..."
+echo "2/4: Unit tesztek futtatasa..."
+npm test
+
+echo "3/4: Production build ellenorzese..."
 npm run build
 
-echo "🚀 3/3: Build HIBÁTLAN! Git mentés és Cloudflare Pages élesítés..."
+echo "4/4: Commit es push main-re (a CI/CD vegzi a deployt)..."
 git add -A
-git commit -m "$MSG" || echo "Nincs új git változás."
+git reset -- .env .env.local .env.production 2>/dev/null || true
+if git diff --cached --quiet; then
+  echo "Nincs commitolhato valtozas."
+  exit 0
+fi
+git commit -m "$MSG"
 git push origin main
-npx wrangler pages deploy dist --project-name=kalaka-szentendre
-echo "✅ KÉSZ! Sikeresen élesítve."
+echo "Kesz! A GitHub Actions CI/CD elinditotta az elesitest."
