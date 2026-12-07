@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   ci-verify:
-    name: Build, Guardrails & Security Audit
+    name: Build, Tests, Guardrails & Security Audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -37,6 +37,9 @@ jobs:
             echo "ERROR: Legacy leaflet reference detected in source files."
             exit 1
           fi
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Security audit (production dependencies, high/critical)
         run: npm audit --omit=dev --audit-level=high

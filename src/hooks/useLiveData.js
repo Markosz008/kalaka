@@ -47,7 +47,7 @@ export function useLiveData({
     if (!supabase || !authUser) return;
     let { data } = await supabase
       .from('profiles')
-      .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, invite_code, is_admin, beta_approved')
+      .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, is_admin, beta_approved')
       .eq('id', authUser.id)
       .maybeSingle();
 
@@ -68,7 +68,7 @@ export function useLiveData({
           display_name: baseName,
           zone: cleanZone
         })
-        .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, invite_code, is_admin, beta_approved')
+        .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, is_admin, beta_approved')
         .single();
       if (insErr && insErr.code === '23505') {
         const { data: retryIns } = await supabase
@@ -78,7 +78,7 @@ export function useLiveData({
             display_name: `${baseName} ${authUser.id.slice(0, 3).toUpperCase()}`,
             zone: cleanZone
           })
-          .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, invite_code, is_admin, beta_approved')
+          .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, is_admin, beta_approved')
           .single();
         inserted = retryIns;
       }
@@ -89,7 +89,7 @@ export function useLiveData({
         .from('profiles')
         .update({ display_name: fixedName })
         .eq('id', authUser.id)
-        .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, invite_code, is_admin, beta_approved')
+        .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, is_gps_local_verified, is_admin, beta_approved')
         .single();
       if (fixed) data = fixed;
     }
@@ -108,6 +108,12 @@ export function useLiveData({
             }
           } catch {}
         }
+      }
+      if (data.beta_approved || data.is_admin) {
+        try {
+          const { data: ownCode } = await supabase.rpc('get_my_invite_code');
+          data = { ...data, invite_code: ownCode || null };
+        } catch {}
       }
       setProfile(data);
       const dbHidden = Array.isArray(data.hidden_agreement_ids) ? data.hidden_agreement_ids : [];

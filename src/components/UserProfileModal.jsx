@@ -41,16 +41,17 @@ export default function UserProfileModal({
 
     (async () => {
       setLoading(true);
-      const [{ data: prof }, { data: rawKudos }] = await Promise.all([
+      const [{ data: prof }, { data: rawKudos }, ownInviteRes] = await Promise.all([
         supabase
           .from('profiles')
-          .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, invited_by, invite_code, created_at')
+          .select('id, display_name, zone, bio, car_info, avatar_url, ride_hearts, favor_hearts, invited_by, created_at')
           .eq('id', userId)
           .maybeSingle(),
         supabase
           .from('kudos')
           .select('*')
-          .eq('receiver_id', userId)
+          .eq('receiver_id', userId),
+        isOwnProfile ? supabase.rpc('get_my_invite_code') : Promise.resolve({ data: null })
       ]);
 
       let resolvedKudos = [];
@@ -80,7 +81,7 @@ export default function UserProfileModal({
 
       if (!mounted) return;
       if (prof) {
-        setProfileData(prof);
+        setProfileData({ ...prof, invite_code: isOwnProfile ? ownInviteRes?.data || null : null });
         if (prof.invited_by) {
           const { data: inv } = await supabase
             .from('profiles')
@@ -103,7 +104,7 @@ export default function UserProfileModal({
     return () => {
       mounted = false;
     };
-  }, [userId]);
+  }, [userId, isOwnProfile]);
 
   if (!userId) return null;
 
