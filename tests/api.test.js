@@ -111,4 +111,76 @@ describe('Radar Push API (security gate)', () => {
 
     expect(res.status).toBe(401);
   });
+
+  it('nem béta-tag bejelentkezett felhasználót 403-mal elutasít', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'user-1' }), { status: 200 }))
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify([{ beta_approved: false, is_admin: false, is_suspended: false }]),
+            { status: 200 }
+          )
+        )
+    );
+
+    const req = new Request('https://kalakazz.hu/api/radar-push', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-jwt'
+      },
+      body: JSON.stringify({ mode: 'alert', alert_id: 'alert-1' })
+    });
+
+    const res = await pushPost({
+      request: req,
+      env: {
+        VAPID_PUBLIC_KEY: 'pub',
+        VAPID_PRIVATE_KEY: 'priv',
+        SUPABASE_URL: 'https://example.supabase.co',
+        SUPABASE_SERVICE_ROLE_KEY: 'service-key'
+      }
+    });
+
+    expect(res.status).toBe(403);
+  });
+
+  it('felfüggesztett béta-tagot 403-mal elutasít', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'user-2' }), { status: 200 }))
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify([{ beta_approved: true, is_admin: false, is_suspended: true }]),
+            { status: 200 }
+          )
+        )
+    );
+
+    const req = new Request('https://kalakazz.hu/api/radar-push', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-jwt'
+      },
+      body: JSON.stringify({ mode: 'alert', alert_id: 'alert-1' })
+    });
+
+    const res = await pushPost({
+      request: req,
+      env: {
+        VAPID_PUBLIC_KEY: 'pub',
+        VAPID_PRIVATE_KEY: 'priv',
+        SUPABASE_URL: 'https://example.supabase.co',
+        SUPABASE_SERVICE_ROLE_KEY: 'service-key'
+      }
+    });
+
+    expect(res.status).toBe(403);
+  });
 });
