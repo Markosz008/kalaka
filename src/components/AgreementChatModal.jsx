@@ -295,20 +295,7 @@ export default function AgreementChatModal({
         .select('*')
         .single();
       if (error) throw error;
-
-      if (bothConfirmed && liveAgr.ride_id) {
-        const { data: rideRow } = await supabase
-          .from('rides')
-          .select('id, kind, seats')
-          .eq('id', liveAgr.ride_id)
-          .maybeSingle();
-        if (rideRow && rideRow.kind === 'offer' && Number(rideRow.seats) > 0) {
-          await supabase
-            .from('rides')
-            .update({ seats: Math.max(0, Number(rideRow.seats) - 1) })
-            .eq('id', rideRow.id);
-        }
-      }
+      // A szabad helyeket és a betelést az adatbázis kezeli (fn_sync_ride_on_agreement_change).
 
       const approvalText = bothConfirmed
         ? isPostOwner && isRideAgreement && !ownerIsHelper

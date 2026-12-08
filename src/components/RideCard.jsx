@@ -20,6 +20,8 @@ export default function RideCard({
   const [showPickupModal, setShowPickupModal] = useState(false);
 
   const isAsk = ride.kind === 'ask';
+  // 'matched' = az adatbázis szerint betelt (lásd 20261208_ride_capacity_and_status_rules.sql)
+  const isFull = ride.status === 'matched' || (!isAsk && Number(ride.seats) <= 0);
   const isRecurring = Boolean(ride.is_recurring);
   const isOwnRide = Boolean(currentUserId && ride.user_id === currentUserId);
   const remainingLabel = isRecurring ? null : formatRemainingTime(ride.expires_at);
@@ -69,13 +71,19 @@ export default function RideCard({
 
           <span
             className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-              isAsk
+              isFull
+                ? 'bg-[#ECE7DC] text-[#4A5850]'
+                : isAsk
                 ? 'bg-terracotta text-white'
                 : 'bg-pilis-soft text-pilis'
             }`}
           >
-            {isAsk
-              ? `Utat keres • ${ride.seats || 1} utas`
+            {isFull
+              ? isAsk
+                ? 'Megvan a sofőr'
+                : 'Betelt'
+              : isAsk
+              ? `Utat keres • ${ride.initial_seats || ride.seats || 1} utas`
               : `${ride.seats} szabad hely`}
           </span>
         </div>

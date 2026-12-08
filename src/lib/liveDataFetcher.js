@@ -44,7 +44,7 @@ export async function fetchLiveSnapshot(currentUserId) {
     supabase
       .from('rides')
       .select('*, author:profiles!rides_user_id_fkey(display_name, ride_hearts, favor_hearts, zone, car_info, avatar_url)')
-      .eq('status', 'open')
+      .in('status', ['open', 'matched'])
       .gt('expires_at', nowIso)
       .order('departure_at', { ascending: true }),
     supabase
@@ -232,6 +232,21 @@ export async function fetchLiveSnapshot(currentUserId) {
         (x, y) => new Date(y.last_activity_at) - new Date(x.last_activity_at)
       );
     }
+  }
+
+  // A betelt utat csak a gazdája és a résztvevői látják, mindenki másnak eltűnik a listából.
+  if (mappedRides) {
+    const myActiveRideIds = new Set(
+      (mappedAgreements || [])
+        .filter((a) => a.ride_id && a.status !== 'cancelled')
+        .map((a) => a.ride_id)
+    );
+    mappedRides = mappedRides.filter((r) => {
+      if (r.user_id === currentUserId || myActiveRideIds.has(r.id)) return true;
+      if (r.status !== 'open') return false;
+      if (r.kind === 'offer' && Number(r.seats) <= 0) return false;
+      return true;
+    });
   }
 
   return {
