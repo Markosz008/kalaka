@@ -108,8 +108,10 @@ export async function fetchLiveSnapshot(currentUserId) {
         (r.origin_text || '').toLowerCase().includes('fogoly') &&
         (!fixedOriginLng || Number(fixedOriginLng) < 19.059)
       ) {
-        fixedOriginLat = 47.69031;
-        fixedOriginLng = 19.06172;
+        // A Fogoly utcát a címkereső rossz helyre teszi, ezért javítjuk, de csak az utca
+        // ~200 m-re kerekített pontjára, ugyanúgy, ahogy a szerver minden más utat kerekít.
+        fixedOriginLat = 47.69;
+        fixedOriginLng = 19.062;
       }
 
       return {
