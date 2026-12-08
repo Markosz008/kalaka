@@ -42,6 +42,7 @@ export default function RidesFeedView({
   onDeleteRide,
   onOpenNewRideModal
 }) {
+  const [inlineMapRideId, setInlineMapRideId] = React.useState(null);
   return (
     <>
       <SzentendrePulseBar
@@ -244,15 +245,10 @@ export default function RidesFeedView({
             onInspectUser={onInspectUser}
             currentUserId={session?.user?.id || profile.id}
             onStartAgreement={onStartRideAgreement}
-            isSelectedOnMap={Boolean(showMap && selectedRideForMap?.id === ride.id)}
+            isSelectedOnMap={inlineMapRideId === ride.id}
             onShowOnMap={(r) => {
-              if (showMap && selectedRideForMap?.id === r.id) {
-                setSelectedRideForMap(null);
-                setShowMap(false);
-              } else {
-                setSelectedRideForMap(r);
-                setShowMap(true);
-              }
+              // A "Térképen" a kártyán belül nyit kis térképet; egyszerre csak egy lehet nyitva.
+              setInlineMapRideId((prev) => (prev === r.id ? null : r.id));
             }}
             onEditRide={onEditRide}
             onDeleteRide={onDeleteRide}

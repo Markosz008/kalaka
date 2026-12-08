@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatRemainingTime, maskAddressForPublic } from '../constants/szentendreData.js';
 import AvatarBadge from './AvatarBadge.jsx';
 import PickupSelectorModal from './PickupSelectorModal.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
+import { lazyWithRetry } from '../lib/lazyWithRetry.js';
+import { resolvePointCoords } from '../lib/detourCalc.js';
+
+const RideInlineMap = lazyWithRetry(() => import('./RideInlineMap.jsx'));
 
 export default function RideCard({
   ride,
@@ -18,6 +23,38 @@ export default function RideCard({
   const [selectedStop, setSelectedStop] = useState(ride.stops?.[0] || null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [showPickupModal, setShowPickupModal] = useState(false);
+  const cardRef = useRef(null);
+
+  // Ha kinyílik a kártya térképe, a kártya görögjön be a képernyőre (ha lent volt, ne lógjon ki).
+  useEffect(() => {
+    if (!isSelectedOnMap || !cardRef.current) return;
+    const t = setTimeout(() => {
+      cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [isSelectedOnMap]);
+
+  const mapOrigin = useMemo(
+    () =>
+      ride.origin_lat && ride.origin_lng
+        ? { lat: Number(ride.origin_lat), lng: Number(ride.origin_lng) }
+        : resolvePointCoords(ride.origin_text),
+    [ride.origin_lat, ride.origin_lng, ride.origin_text]
+  );
+  const mapDest = useMemo(
+    () =>
+      ride.dest_lat && ride.dest_lng
+        ? { lat: Number(ride.dest_lat), lng: Number(ride.dest_lng) }
+        : resolvePointCoords(ride.dest_text),
+    [ride.dest_lat, ride.dest_lng, ride.dest_text]
+  );
+  const mapPickup = useMemo(() => {
+    if (ride.kind === 'ask' || !selectedStop?.name) return null;
+    if (selectedStop.lat && selectedStop.lng) {
+      return { lat: Number(selectedStop.lat), lng: Number(selectedStop.lng) };
+    }
+    return resolvePointCoords(selectedStop.name);
+  }, [ride.kind, selectedStop?.name, selectedStop?.lat, selectedStop?.lng]);
 
   const isAsk = ride.kind === 'ask';
   // 'matched' = az adatbázis szerint betelt (lásd 20261208_ride_capacity_and_status_rules.sql)
@@ -47,7 +84,8 @@ export default function RideCard({
 
   return (
     <article
-      className={`rounded-2xl p-4 shadow-sm border transition ${
+      ref={cardRef}
+      className={`rounded-2xl p-4 shadow-sm border transition scroll-mt-24 ${
         isAsk
           ? 'bg-[#FFFDFB] border-[#E8D5CE] border-l-4 border-l-terracotta'
           : 'bg-white border-[#DFD9CE] hover:border-pilis/40'
@@ -94,10 +132,10 @@ export default function RideCard({
           className={`shrink-0 text-xs font-bold px-2.5 py-1.5 rounded-xl transition ${
             isSelectedOnMap
               ? 'bg-pilis text-white shadow-sm'
-              : 'text-pilis hover:bg-pilis-soft'
+              : 'text-pilis [@media(hover:hover)]:hover:bg-pilis-soft'
           }`}
         >
-          {isSelectedOnMap ? 'Térképen ✕' : 'Térképen ›'}
+          {isSelectedOnMap ? 'Térkép ✕' : 'Térképen ›'}
         </button>
       </div>
 
@@ -111,6 +149,27 @@ export default function RideCard({
           <span className="font-bold text-[#18261F]">{displayDest}</span>
         </div>
       </div>
+
+      {isSelectedOnMap && (
+        <div className="mt-3">
+          <ErrorBoundary compact message="A térkép most nem tölthető be.">
+            <React.Suspense
+              fallback={
+                <div className="w-full h-52 rounded-xl bg-[#E8E4DA] flex items-center justify-center text-xs font-semibold text-[#5C6B62]">
+                  Térkép betöltése...
+                </div>
+              }
+            >
+              <RideInlineMap
+                originCoords={mapOrigin}
+                destCoords={mapDest}
+                pickupCoords={mapPickup}
+                pickupLabel={selectedStop?.name || null}
+              />
+            </React.Suspense>
+          </ErrorBoundary>
+        </div>
+      )}
 
       {ride.note && (
         <p className="mt-2 text-xs text-[#4A5850] bg-limestone px-3 py-2 rounded-xl">
@@ -134,7 +193,7 @@ export default function RideCard({
                   className={`shrink-0 text-xs px-3 py-1.5 rounded-lg border transition ${
                     active
                       ? 'bg-pilis text-white border-pilis font-bold'
-                      : 'bg-limestone text-[#18261F] border-[#DFD9CE] hover:border-pilis'
+                      : 'bg-limestone text-[#18261F] border-[#DFD9CE] [@media(hover:hover)]:hover:border-pilis'
                   }`}
                 >
                   {st.time} {st.name}
