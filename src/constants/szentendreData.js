@@ -6,6 +6,8 @@ export const SZENTENDRE_ZONES = [
   { id: 'kalvaria', name: 'Kálvária', lat: 47.6695, lng: 19.0630 },
   { id: 'szamarhegy', name: 'Szamárhegy', lat: 47.6715, lng: 19.0745 },
   { id: 'pismany', name: 'Pismány', lat: 47.6895, lng: 19.0555 },
+  // Boldogtanya: Szentendre északi csücske, a leányfalui határnál (Google Maps szerinti középpont).
+  { id: 'boldogtanya', name: 'Boldogtanya', lat: 47.7090, lng: 19.0805 },
   { id: 'szarvashegy', name: 'Szarvashegy', lat: 47.6855, lng: 19.0268 },
   { id: 'izbeg', name: 'Izbég', lat: 47.6782, lng: 19.0485 },
   { id: 'sztaravoda', name: 'Sztaravoda', lat: 47.6880, lng: 19.0510 },
