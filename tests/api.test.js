@@ -77,6 +77,58 @@ describe('Health API (observability)', () => {
   });
 });
 
+describe('Health API (Resend kvóta)', () => {
+  const env = {
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_ANON_KEY: 'test-anon-key',
+    RESEND_API_KEY: 're_test'
+  };
+  const usage = (dailyUsed, monthlyUsed = 10) =>
+    new Response(
+      JSON.stringify({
+        object: 'usage',
+        emails: {
+          daily: { used: dailyUsed, limit: 100, resets_at: '2026-12-09T00:00:00.000Z' },
+          monthly: { used: monthlyUsed, limit: 3000 }
+        }
+      }),
+      { status: 200 }
+    );
+  const mockFetch = (usageRes) =>
+    vi.fn((url) =>
+      Promise.resolve(String(url).includes('api.resend.com') ? usageRes : new Response('{}', { status: 200 }))
+    );
+
+  it('a napi keret 80%-a alatt ok marad', async () => {
+    vi.stubGlobal('fetch', mockFetch(usage(40)));
+    const res = await healthGet({ env });
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.status).toBe('ok');
+    expect(data.checks.emailFallback.quota.dailyUsed).toBe(40);
+  });
+
+  it('a napi keret 80%-ánál warning státuszt ad, de 200-zal', async () => {
+    vi.stubGlobal('fetch', mockFetch(usage(85)));
+    const res = await healthGet({ env });
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.status).toBe('warning');
+    expect(data.warnings[0]).toBe('resend_daily_quota:85/100');
+  });
+
+  it('küldésre korlátozott kulcsnál nem riaszt, csak jelzi', async () => {
+    vi.stubGlobal('fetch', mockFetch(new Response('{}', { status: 401 })));
+    const res = await healthGet({ env });
+    const data = await res.json();
+
+    expect(data.status).toBe('ok');
+    expect(data.checks.emailFallback.quota.reason).toBe('usage_forbidden');
+  });
+});
+
 describe('Radar Push API (security gate)', () => {
   const baseEnv = {
     VAPID_PUBLIC_KEY: 'pub',

@@ -2,7 +2,8 @@ name: Production Health & TLS Monitor
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    # Óránként: a Resend napi kerete (100 levél) pár óra alatt is elfogyhat.
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -26,7 +27,10 @@ jobs:
           echo "Edge API /api/health: HTTP $CODE"
           echo "$JSON"
           test "$CODE" -eq 200
-          echo "$JSON" | grep -q '"status":"ok"'
+          if ! echo "$JSON" | grep -q '"status":"ok"'; then
+            echo "::error::/api/health nem ok: $(echo "$JSON" | grep -o '"warnings":\[[^]]*\]')"
+            exit 1
+          fi
 
       - name: Check edge proxy health (/api/hev)
         run: |

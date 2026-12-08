@@ -627,6 +627,8 @@ async function sendAgreementEmailFallback(env, { recipientId, senderId, agrId, l
     });
 
     if (!resendRes.ok) {
+      // 429 = elfogyott a Resend napi/havi kerete; a levél végleg elveszett, ezért naplózzuk.
+      console.error(JSON.stringify({ event: 'resend_send_failed', status: resendRes.status, agrId }));
       return { sent: false, reason: `resend_${resendRes.status}` };
     }
     return { sent: true };
