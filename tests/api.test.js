@@ -190,6 +190,47 @@ describe('Radar Push API (security gate)', () => {
     expect(res.status).toBe(403);
   });
 
+  it('óránként 3 fuvar-értesítés után nem küld többet', async () => {
+    const createdAt = new Date().toISOString();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url) => {
+        const u = String(url);
+        if (u.includes('/auth/v1/user')) {
+          return Promise.resolve(new Response(JSON.stringify({ id: 'user-1' }), { status: 200 }));
+        }
+        if (u.includes('/rest/v1/profiles')) {
+          return Promise.resolve(
+            new Response(JSON.stringify([{ beta_approved: true, is_admin: false, is_suspended: false }]), { status: 200 })
+          );
+        }
+        if (u.includes('/rest/v1/rides?id=eq.')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify([{ id: 'ride-9', user_id: 'user-1', kind: 'offer', created_at: createdAt, push_sent_at: null }]),
+              { status: 200 }
+            )
+          );
+        }
+        if (u.includes('/rest/v1/rides?user_id=eq.')) {
+          return Promise.resolve(new Response(JSON.stringify([{ id: 'a' }, { id: 'b' }, { id: 'c' }]), { status: 200 }));
+        }
+        return Promise.resolve(new Response('[]', { status: 200 }));
+      })
+    );
+
+    const req = new Request('https://kalakazz.hu/api/radar-push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer valid-jwt' },
+      body: JSON.stringify({ mode: 'new_ride', ride_id: 'ride-9' })
+    });
+
+    const res = await pushPost({ request: req, env: baseEnv });
+    const data = await res.json();
+    expect(data.skipped).toBe(true);
+    expect(data.reason).toBe('rate_limited');
+  });
+
   it('felfüggesztett béta-tagot 403-mal elutasít', async () => {
     vi.stubGlobal(
       'fetch',

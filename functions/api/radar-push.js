@@ -398,6 +398,18 @@ export async function onRequestPost(context) {
       return jsonResp({ skipped: true, reason: 'too_old' });
     }
 
+    // Tagonként óránként legfeljebb 3 fuvar-értesítés megy ki mindenkinek, különben
+    // egy tag sok kiírással elárasztaná a feliratkozókat. A fuvar ettől kikerül, csak push nélkül.
+    const oneHourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
+    const recentRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/rides?user_id=eq.${encodeURIComponent(user.id)}&push_sent_at=gt.${encodeURIComponent(oneHourAgo)}&select=id&limit=3`,
+      { headers: getServiceHeaders(env) }
+    );
+    const recentRows = recentRes.ok ? await recentRes.json() : [];
+    if (recentRows.length >= 3) {
+      return jsonResp({ skipped: true, reason: 'rate_limited' });
+    }
+
     const claimRes = await fetch(
       `${env.SUPABASE_URL}/rest/v1/rides?id=eq.${encodeURIComponent(rideId)}&push_sent_at=is.null`,
       {
