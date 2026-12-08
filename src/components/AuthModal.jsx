@@ -16,7 +16,9 @@ function translateAuthError(rawMessage) {
   const msg = String(rawMessage || '').trim();
   const lower = msg.toLowerCase();
   if (!msg) return 'Ismeretlen hiba történt. Próbáld újra.';
-  if (lower.includes('invalid login credentials')) return 'Hibás e-mail cím vagy jelszó.';
+  if (lower.includes('invalid login credentials')) {
+    return 'Hibás e-mail cím vagy jelszó. Ha Google-lal regisztráltál, a Google gombbal lépj be, vagy az „Elfelejtett jelszó” linkkel állíts be jelszót.';
+  }
   if (lower.includes('email not confirmed')) return 'Még nem erősítetted meg az e-mail címedet. Nézd meg a Spam mappát is.';
   if (lower.includes('user already registered')) return 'Ezzel az e-mail címmel már regisztráltak. Lépj be, vagy kérj új jelszót.';
   if (lower.includes('password should be at least')) return 'A jelszónak legalább 6 karakter hosszúnak kell lennie.';
@@ -116,6 +118,9 @@ export default function AuthModal({
         if (error) throw error;
         setFeedback({ type: 'ok', text: 'Belépési link elküldve az e-mail címedre.' });
       } else if (mode === 'register') {
+        if (password !== passwordConfirm) {
+          throw new Error('A két jelszó nem egyezik — írd be újra mindkettőt.');
+        }
         if (!cleanName || cleanName.length < 2) {
           throw new Error('Add meg a keresztneved vagy beceneved.');
         }
@@ -468,6 +473,22 @@ export default function AuthModal({
                     placeholder="Jelszó (min. 6 karakter)"
                     className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
                   />
+                  {mode === 'register' && (
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={passwordConfirm}
+                      onChange={(e) => setPasswordConfirm(e.target.value)}
+                      name="password-confirm"
+                      autoComplete="new-password"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      placeholder="Jelszó mégegyszer"
+                      className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+                    />
+                  )}
                   <label className="flex items-center gap-2 text-xs text-[#5C6B62] select-none">
                     <input
                       type="checkbox"
