@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { SZENTENDRE_ZONES } from '../constants/szentendreData.js';
+import { OWN_PROFILE_COLUMNS } from '../lib/profileColumns.js';
 import AvatarBadge from './AvatarBadge.jsx';
 import AvatarCropModal from './AvatarCropModal.jsx';
 import { unsubscribeFromWebPush } from '../lib/webPush.js';
@@ -151,7 +152,7 @@ export default function UserProfileModal({
       .from('profiles')
       .update(patch)
       .eq('id', userId)
-      .select('*')
+      .select(OWN_PROFILE_COLUMNS)
       .single();
 
     setSaving(false);
@@ -197,7 +198,7 @@ export default function UserProfileModal({
         .from('profiles')
         .update({ avatar_url: avatarUrl })
         .eq('id', userId)
-        .select('*')
+        .select(OWN_PROFILE_COLUMNS)
         .single();
       if (dbErr) throw dbErr;
       setProfileData(updatedProf);

@@ -1005,7 +1005,7 @@ export default function App() {
           currentUser={session?.user}
           onClose={() => setInspectedUser(null)}
           onProfileUpdated={(updatedProf) => {
-            setProfile(updatedProf);
+            setProfile((prev) => ({ ...(prev || {}), ...updatedProf }));
             fetchAllLiveData(session?.user?.id);
           }}
           pushEnabled={pushEnabled}
@@ -1075,7 +1075,7 @@ export default function App() {
         session={session}
         profile={profile}
         initialMode={authInitialMode}
-        onProfileUpdated={(updated) => setProfile(updated)}
+        onProfileUpdated={(updated) => setProfile((prev) => ({ ...(prev || {}), ...updated }))}
         onOpenLegalModal={() => setShowLegalModal(true)}
       />
 

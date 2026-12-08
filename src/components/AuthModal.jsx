@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { SZENTENDRE_ZONES } from '../constants/szentendreData.js';
+import { OWN_PROFILE_COLUMNS } from '../lib/profileColumns.js';
 import {
   BETA_INVITE_ONLY,
   getPendingInviteCode,
@@ -220,7 +221,7 @@ export default function AuthModal({
           updated_at: new Date().toISOString()
         })
         .eq('id', session.user.id)
-        .select('*')
+        .select(OWN_PROFILE_COLUMNS)
         .single();
 
       if (error) throw error;
