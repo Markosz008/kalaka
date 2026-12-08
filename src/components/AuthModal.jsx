@@ -47,6 +47,7 @@ export default function AuthModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [zone, setZone] = useState('Pismány');
   const [inviteCodeInput, setInviteCodeInput] = useState('');
@@ -303,6 +304,8 @@ export default function AuthModal({
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              name="new-password"
+              autoComplete="new-password"
               placeholder="Új jelszó (min. 6 karakter)"
               className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
             />
@@ -312,6 +315,8 @@ export default function AuthModal({
               minLength={6}
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
+              name="new-password-confirm"
+              autoComplete="new-password"
               placeholder="Új jelszó mégegyszer"
               className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
             />
@@ -437,20 +442,41 @@ export default function AuthModal({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                name="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                inputMode="email"
                 placeholder="E-mail címed"
                 className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
               />
 
               {mode !== 'magic' && mode !== 'forgot' && (
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Jelszó (min. 6 karakter)"
-                  className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
-                />
+                <>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    name="password"
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder="Jelszó (min. 6 karakter)"
+                    className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+                  />
+                  <label className="flex items-center gap-2 text-xs text-[#5C6B62] select-none">
+                    <input
+                      type="checkbox"
+                      checked={showPassword}
+                      onChange={(e) => setShowPassword(e.target.checked)}
+                    />
+                    Jelszó mutatása
+                  </label>
+                </>
               )}
 
               {mode === 'login' && (
