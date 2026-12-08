@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function LegalModal({ isOpen, onClose }) {
   const [tab, setTab] = useState('aszf');
@@ -13,6 +14,7 @@ export default function LegalModal({ isOpen, onClose }) {
       aria-label="ÁSZF, Házirend, Adatkezelési tájékoztató és Impresszum"
       className="fixed inset-0 bg-black/60 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
+      <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-limestone w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 border border-[#DFD9CE] shadow-2xl max-h-[90vh] flex flex-col box-border"
@@ -22,7 +24,7 @@ export default function LegalModal({ isOpen, onClose }) {
             <h3 className="font-display font-extrabold text-lg text-[#18261F]">
               Jogi feltételek és Adatvédelem
             </h3>
-            <p className="text-[11px] text-[#5C6B62]">
+            <p className="text-[0.6875rem] text-[#5C6B62]">
               Kaláka Szentendre • Hatályos: 2026. november 23-tól
             </p>
           </div>
@@ -35,7 +37,7 @@ export default function LegalModal({ isOpen, onClose }) {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#ECE7DC] p-1 rounded-xl text-[11px] font-bold shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#ECE7DC] p-1 rounded-xl text-[0.6875rem] font-bold shrink-0">
           {[
             ['aszf', 'ÁSZF & Házirend'],
             ['gdpr', 'Adatkezelés'],

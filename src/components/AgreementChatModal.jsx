@@ -10,6 +10,7 @@ import ChatMessageBubble from './ChatMessageBubble.jsx';
 import AgreementStatusBar from './AgreementStatusBar.jsx';
 import AgreementChatHeader from './AgreementChatHeader.jsx';
 import { useAgreementSync } from '../hooks/useAgreementSync.js';
+import ScrollLock from './ScrollLock.jsx';
 
 const LiveRideMap = lazyWithRetry(() => import('./LiveRideMap.jsx'));
 const DetourPreviewMap = lazyWithRetry(() => import('./DetourPreviewMap.jsx'));
@@ -631,6 +632,7 @@ export default function AgreementChatModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-4">
+      <ScrollLock />
       <div className="bg-limestone w-full max-w-lg h-[100dvh] sm:h-[660px] rounded-none sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border-0 sm:border sm:border-[#DFD9CE] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
         <AgreementChatHeader
           liveAgr={liveAgr}
@@ -691,12 +693,12 @@ export default function AgreementChatModal({
           <div className="bg-white border-b border-[#DFD9CE]">
             <div className="px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="text-[11px] text-[#5C6B62] truncate">
+                <div className="text-[0.6875rem] text-[#5C6B62] truncate">
                   Felszállópont: <strong className="text-[#18261F]">{pickupDetourData.pickupLabel}</strong>
                 </div>
                 {pickupDetourData.detour && (
                   <span
-                    className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-full border ${pickupDetourData.detour.badgeClass}`}
+                    className={`inline-block text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border ${pickupDetourData.detour.badgeClass}`}
                   >
                     {pickupDetourData.detour.label}
                   </span>
@@ -706,7 +708,7 @@ export default function AgreementChatModal({
                 <button
                   type="button"
                   onClick={() => setShowDetourMap((prev) => !prev)}
-                  className="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-limestone hover:bg-pilis-soft text-pilis border border-[#DFD9CE] transition"
+                  className="shrink-0 text-[0.6875rem] font-bold px-2.5 py-1.5 rounded-xl bg-limestone hover:bg-pilis-soft text-pilis border border-[#DFD9CE] transition"
                 >
                   {showDetourMap ? 'Térkép elrejtése' : 'Térképen ›'}
                 </button>
@@ -756,7 +758,7 @@ export default function AgreementChatModal({
             </React.Suspense>
 </ErrorBoundary>
             {!liveAgr.driver_lat && (
-              <div className="absolute bottom-2 left-2 right-2 z-[400] bg-white/95 text-[#18261F] text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow border border-[#DFD9CE] text-center">
+              <div className="absolute bottom-2 left-2 right-2 z-[400] bg-white/95 text-[#18261F] text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg shadow border border-[#DFD9CE] text-center">
                 {isHelper
                   ? 'A telefonod megosztja a helyzetedet az utassal, amíg nyitva van ez az ablak.'
                   : 'Várakozás a sofőr első GPS-jelére...'}
@@ -766,7 +768,7 @@ export default function AgreementChatModal({
         )}
 
         {isRideAgreement && ['agreed', 'started'].includes(status) && gpsErrorMsg && (
-          <div className="bg-amber-50 border-b border-amber-200 px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] text-amber-950">
+          <div className="bg-amber-50 border-b border-amber-200 px-3.5 py-2 flex items-center justify-between gap-2 text-[0.6875rem] text-amber-950">
             <span className="leading-tight">{gpsErrorMsg}</span>
             {/* A korábbi "Pozíció küldése" gomb beégetett szentendrei koordinátát küldött GPS helyett
                 (és egy nem létező oszlopot írt), ezért kivettük. */}
@@ -775,13 +777,13 @@ export default function AgreementChatModal({
 
         {showPushBanner && onOpenPushSettings && (
           <div className="bg-pilis-soft/80 border-b border-pilis/20 px-3.5 py-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#18261F] leading-tight">
+            <span className="text-[0.6875rem] font-semibold text-[#18261F] leading-tight">
               Bezárt appnál most nem kapsz jelzést a válaszokról.
             </span>
             <button
               type="button"
               onClick={onOpenPushSettings}
-              className="shrink-0 bg-pilis hover:bg-pilis-light text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition"
+              className="shrink-0 bg-pilis hover:bg-pilis-light text-white text-[0.6875rem] font-bold px-2.5 py-1 rounded-lg transition"
             >
               Bekapcsolom
             </button>

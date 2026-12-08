@@ -714,7 +714,7 @@ export default function App() {
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-terracotta animate-ping shrink-0" />
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-emerald-300">
+              <div className="text-[0.6875rem] font-bold text-emerald-300">
                 Új üzenet érkezett
               </div>
               <div className="text-xs font-medium truncate">
@@ -916,7 +916,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowLegalModal(true)}
-            className="text-[11px] font-semibold text-[#7A867E] hover:text-pilis underline decoration-[#DFD9CE] underline-offset-2"
+            className="text-[0.6875rem] font-semibold text-[#7A867E] hover:text-pilis underline decoration-[#DFD9CE] underline-offset-2"
           >
             ÁSZF, felelősségkizárás, sütik és adatkezelés (GDPR)
           </button>

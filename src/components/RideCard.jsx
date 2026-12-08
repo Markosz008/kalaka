@@ -184,13 +184,13 @@ export default function RideCard({
                   <span className="text-[#4A5850]">• {ride.author_zone}</span>
                 )}
                 {totalHelps > 0 && (
-                  <span className="text-[11px] font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
+                  <span className="text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
                     ♥ {totalHelps}
                   </span>
                 )}
               </div>
               {remainingLabel && (
-                <div className="text-[11px] text-[#4A5850]">
+                <div className="text-[0.6875rem] text-[#4A5850]">
                   {remainingLabel}
                 </div>
               )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import ScrollLock from './ScrollLock.jsx';
 
 const MILESTONES = [
   { target: 25, label: 'Első közös lépések' },
@@ -32,13 +33,14 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
       className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
+      <ScrollLock />
       <div
         className="bg-limestone w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 border border-[#DFD9CE] shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="text-[11px] font-bold text-pilis uppercase tracking-wide">
+            <div className="text-[0.6875rem] font-bold text-pilis uppercase tracking-wide">
               Közös szentendrei eredmény
             </div>
             <h3 className="font-display font-extrabold text-xl text-[#18261F]">
@@ -72,7 +74,7 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[11px] text-white/75 font-medium">Következő cél</div>
+              <div className="text-[0.6875rem] text-white/75 font-medium">Következő cél</div>
               <div className="text-sm font-extrabold">{nextMilestone.target} segítség</div>
             </div>
           </div>
@@ -84,7 +86,7 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-white/80 font-medium">
+            <div className="flex items-center justify-between text-[0.6875rem] text-white/80 font-medium">
               <span>{nextMilestone.label}</span>
               <span>
                 {remaining > 0 ? `Még ${remaining} hiányzik` : 'Mérföldkő elérve'}
@@ -95,13 +97,13 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
 
         <div className="grid grid-cols-2 gap-2.5">
           <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE]">
-            <div className="text-[11px] font-bold text-pilis">Fuvarok</div>
+            <div className="text-[0.6875rem] font-bold text-pilis">Fuvarok</div>
             <div className="font-display font-extrabold text-2xl text-[#18261F] mt-0.5">
               {loading ? '...' : rides}
             </div>
           </div>
           <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE]">
-            <div className="text-[11px] font-bold text-amber-900">Kaláka segítések</div>
+            <div className="text-[0.6875rem] font-bold text-amber-900">Kaláka segítések</div>
             <div className="font-display font-extrabold text-2xl text-[#18261F] mt-0.5">
               {loading ? '...' : favors}
             </div>
@@ -131,7 +133,7 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
                     </span>
                     <span className="truncate">{m.label}</span>
                   </div>
-                  <span className="font-mono text-[11px] font-bold shrink-0">
+                  <span className="font-mono text-[0.6875rem] font-bold shrink-0">
                     {m.target}
                   </span>
                 </div>

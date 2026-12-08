@@ -5,6 +5,7 @@ import {
   formatRemainingLiveTime,
   buildNavigationUrl
 } from '../lib/prosHelpers.js';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function ProDetailModal({
   pro,
@@ -48,6 +49,7 @@ export default function ProDetailModal({
       onClick={onClose}
       className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
+      <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5 border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border"
@@ -56,12 +58,12 @@ export default function ProDetailModal({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 mb-1">
               {pro.profession_name && (
-                <span className="text-[11px] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
+                <span className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
                   {pro.profession_name}
                 </span>
               )}
               {pro.experience_years > 0 && (
-                <span className="text-[11px] font-bold bg-[#ECE7DC] text-[#18261F] px-2.5 py-0.5 rounded-full">
+                <span className="text-[0.6875rem] font-bold bg-[#ECE7DC] text-[#18261F] px-2.5 py-0.5 rounded-full">
                   {pro.experience_years} éve a szakmában
                 </span>
               )}
@@ -100,7 +102,7 @@ export default function ProDetailModal({
 
         <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2">
           <div>
-            <div className="text-[11px] font-bold text-[#5C6B62] uppercase tracking-wide">
+            <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
               Miben segít
             </div>
             <div className="text-sm font-semibold text-[#18261F] mt-0.5">
@@ -110,7 +112,7 @@ export default function ProDetailModal({
 
           {pro.bio && (
             <div className="pt-2 border-t border-[#ECE7DC]">
-              <div className="text-[11px] font-bold text-[#5C6B62] uppercase tracking-wide">
+              <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
                 Bemutatkozás
               </div>
               <p className="text-xs text-[#18261F] mt-1 leading-relaxed whitespace-pre-line">
@@ -128,7 +130,7 @@ export default function ProDetailModal({
             className="flex items-center justify-between gap-2 bg-white hover:bg-pilis-soft/40 border border-[#DFD9CE] rounded-2xl px-3.5 py-2.5 transition"
           >
             <div className="min-w-0">
-              <div className="text-[10px] font-bold text-[#5C6B62] uppercase tracking-wide">
+              <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
                 {liveNow ? 'Élő helyszín (4 órás jelenlét)' : 'Telephely / cím'}
               </div>
               <div className="text-xs font-bold text-[#18261F] truncate">
@@ -277,7 +279,7 @@ export default function ProDetailModal({
               Helyi ajánlások ({pro.endorsement_count || 0})
             </span>
             {eligibility.alreadyEndorsed && (
-              <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+              <span className="text-[0.6875rem] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
                 Ajánlva ✓
               </span>
             )}
@@ -297,7 +299,7 @@ export default function ProDetailModal({
                         key={tag}
                         type="button"
                         onClick={() => onToggleStrengthTag(tag)}
-                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition ${
+                        className={`text-[0.6875rem] font-bold px-2.5 py-1 rounded-full border transition ${
                           active
                             ? 'bg-pilis text-white border-pilis'
                             : 'bg-white text-[#18261F] border-[#DFD9CE]'
@@ -342,7 +344,7 @@ export default function ProDetailModal({
                   key={item.id}
                   className="bg-limestone rounded-xl p-2.5 border border-[#ECE7DC] space-y-1"
                 >
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-[0.6875rem]">
                     <span className="font-bold text-[#18261F]">
                       {item.authorName}
                       {item.authorZone ? ` • ${item.authorZone}` : ''}
@@ -353,7 +355,7 @@ export default function ProDetailModal({
                       {item.tags.map((t) => (
                         <span
                           key={t}
-                          className="text-[10px] font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full"
+                          className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full"
                         >
                           {t}
                         </span>

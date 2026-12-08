@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import ScrollLock from './ScrollLock.jsx';
 
 const CONTAINER_SIZE = 264;
 const CROP_SIZE = 208;
@@ -200,6 +201,7 @@ export default function AvatarCropModal({ file, onCancel, onConfirm }) {
       onClick={onCancel}
       className="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4"
     >
+      <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-white w-full max-w-xs rounded-3xl p-4 space-y-3.5 border border-[#DFD9CE] shadow-2xl"
@@ -208,7 +210,7 @@ export default function AvatarCropModal({ file, onCancel, onConfirm }) {
           <div className="font-display font-extrabold text-base text-[#18261F]">
             Profilkép igazítása
           </div>
-          <div className="text-[11px] text-[#5C6B62]">
+          <div className="text-[0.6875rem] text-[#5C6B62]">
             Nagyíts bele és húzd középre a képet
           </div>
         </div>

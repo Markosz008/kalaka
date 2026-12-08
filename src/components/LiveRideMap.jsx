@@ -18,7 +18,7 @@ function createCarMarkerEl(labelText) {
     </div>
   `;
   const label = document.createElement('span');
-  label.className = 'mt-0.5 px-2 py-0.5 rounded-full bg-[#18261F]/90 text-white text-[10px] font-bold shadow whitespace-nowrap';
+  label.className = 'mt-0.5 px-2 py-0.5 rounded-full bg-[#18261F]/90 text-white text-[0.6875rem] font-bold shadow whitespace-nowrap';
   label.textContent = labelText || '';
   wrap.appendChild(label);
   return wrap;
@@ -37,7 +37,7 @@ function createNeighborMarkerEl(labelText) {
   `;
   const label = document.createElement('span');
   label.setAttribute('data-label', '');
-  label.className = 'mt-0.5 px-2 py-0.5 rounded-full bg-[#C25938] text-white text-[10px] font-bold shadow whitespace-nowrap';
+  label.className = 'mt-0.5 px-2 py-0.5 rounded-full bg-[#C25938] text-white text-[0.6875rem] font-bold shadow whitespace-nowrap';
   label.textContent = labelText || '';
   wrap.appendChild(label);
   return wrap;
@@ -254,7 +254,7 @@ export default function LiveRideMap({
       <button
         type="button"
         onClick={() => fitView(true)}
-        className="absolute top-2 right-2 z-10 bg-white/95 hover:bg-white text-[#18261F] text-[11px] font-bold px-2.5 py-1 rounded-full shadow border border-[#DFD9CE]"
+        className="absolute top-2 right-2 z-10 bg-white/95 hover:bg-white text-[#18261F] text-[0.6875rem] font-bold px-2.5 py-1 rounded-full shadow border border-[#DFD9CE]"
       >
         Középre
       </button>

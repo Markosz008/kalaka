@@ -5,6 +5,7 @@ import { OWN_PROFILE_COLUMNS } from '../lib/profileColumns.js';
 import AvatarBadge from './AvatarBadge.jsx';
 import AvatarCropModal from './AvatarCropModal.jsx';
 import { unsubscribeFromWebPush } from '../lib/webPush.js';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function UserProfileModal({
   userId,
@@ -305,6 +306,7 @@ export default function UserProfileModal({
       onClick={onClose}
       className="fixed inset-0 bg-black/50 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
+      <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border"
@@ -330,7 +332,7 @@ export default function UserProfileModal({
                     type="button"
                     disabled={uploadingAvatar}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="mt-1 block w-full text-center text-[10px] font-bold text-pilis hover:underline"
+                    className="mt-1 block w-full text-center text-[0.6875rem] font-bold text-pilis hover:underline"
                   >
                     {uploadingAvatar ? 'Feltöltés...' : 'Fotó csere'}
                   </button>
@@ -342,7 +344,7 @@ export default function UserProfileModal({
                 <h3 className="font-display font-extrabold text-lg text-[#18261F] truncate">
                   {displayName}
                 </h3>
-                <span className="text-[11px] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
+                <span className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
                   {displayZone}
                 </span>
               </div>
@@ -367,7 +369,7 @@ export default function UserProfileModal({
             <div className="font-display font-extrabold text-xl text-pilis">
               {totalKudos}
             </div>
-            <div className="text-[11px] font-semibold text-[#5C6B62]">
+            <div className="text-[0.6875rem] font-semibold text-[#5C6B62]">
               Összes köszönet
             </div>
           </div>
@@ -375,7 +377,7 @@ export default function UserProfileModal({
             <div className="font-display font-extrabold text-xl text-[#18261F]">
               {rideKudosCount}
             </div>
-            <div className="text-[11px] font-semibold text-[#5C6B62]">
+            <div className="text-[0.6875rem] font-semibold text-[#5C6B62]">
               Sikeres fuvar
             </div>
           </div>
@@ -383,7 +385,7 @@ export default function UserProfileModal({
             <div className="font-display font-extrabold text-xl text-[#18261F]">
               {favorKudosCount}
             </div>
-            <div className="text-[11px] font-semibold text-[#5C6B62]">
+            <div className="text-[0.6875rem] font-semibold text-[#5C6B62]">
               Kaláka segítség
             </div>
           </div>
@@ -391,7 +393,7 @@ export default function UserProfileModal({
 
         {!editing ? (
           <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2">
-            <div className="text-[11px] font-bold text-[#5C6B62] uppercase tracking-wide">
+            <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
               Bemutatkozás
             </div>
             {profileData?.bio ? (
@@ -441,7 +443,7 @@ export default function UserProfileModal({
                       setCopiedCode(true);
                       setTimeout(() => setCopiedCode(false), 2000);
                     }}
-                    className="bg-pilis-soft text-pilis font-bold px-2 py-1 rounded-lg text-[11px]"
+                    className="bg-pilis-soft text-pilis font-bold px-2 py-1 rounded-lg text-[0.6875rem]"
                   >
                     Küldés ↗
                   </button>
@@ -451,7 +453,7 @@ export default function UserProfileModal({
 
             {feedback && (
               <div
-                className={`text-[11px] font-semibold px-3 py-1.5 rounded-xl ${
+                className={`text-[0.6875rem] font-semibold px-3 py-1.5 rounded-xl ${
                   feedback.type === 'err'
                     ? 'text-red-900 bg-red-50 border border-red-200'
                     : 'text-pilis bg-pilis-soft'
@@ -466,7 +468,7 @@ export default function UserProfileModal({
                   <div className="text-xs font-bold text-[#18261F]">
                     Telefonos értesítések
                   </div>
-                  <div className="text-[11px] text-[#5C6B62]">
+                  <div className="text-[0.6875rem] text-[#5C6B62]">
                     {pushEnabled
                       ? 'Aktív'
                       : 'Kikapcsolva'}
@@ -491,7 +493,7 @@ export default function UserProfileModal({
                   <div className="text-xs font-bold text-[#18261F]">
                     E-mail értesítés üzenetekről
                   </div>
-                  <div className="text-[11px] text-[#5C6B62]">
+                  <div className="text-[0.6875rem] text-[#5C6B62]">
                     {profileData?.email_notifications_enabled !== false
                       ? 'Aktív, ha nincs telefonos értesítés'
                       : 'Kikapcsolva'}
@@ -542,13 +544,13 @@ export default function UserProfileModal({
               Adatlap szerkesztése
             </div>
             {feedback?.type === 'err' && (
-              <div className="text-[11px] font-semibold text-red-900 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl">
+              <div className="text-[0.6875rem] font-semibold text-red-900 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl">
                 {feedback.text}
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] font-bold text-[#5C6B62] block mb-1">
+                <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
                   Neved
                 </label>
                 <input
@@ -560,7 +562,7 @@ export default function UserProfileModal({
                 />
               </div>
               <div>
-                <label className="text-[11px] font-bold text-[#5C6B62] block mb-1">
+                <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
                   Városrész
                 </label>
                 <select
@@ -578,7 +580,7 @@ export default function UserProfileModal({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-[#5C6B62] block mb-1">
+              <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
                 Bemutatkozás
               </label>
               <textarea
@@ -591,7 +593,7 @@ export default function UserProfileModal({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-[#5C6B62] block mb-1">
+              <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
                 Autód (opcionális)
               </label>
               <input
@@ -627,7 +629,7 @@ export default function UserProfileModal({
 
         {!loading && kudosList.length > 0 && (
           <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2">
-            <div className="text-[11px] font-bold text-[#5C6B62] uppercase tracking-wide">
+            <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
               Legutóbbi visszaigazolások ({kudosList.length})
             </div>
             <div className="space-y-1.5">
@@ -640,7 +642,7 @@ export default function UserProfileModal({
                     ✓ {k.giver?.display_name || 'Szomszéd'}
                     {k.giver?.zone ? ` (${k.giver.zone})` : ''}
                   </div>
-                  <span className="text-[10px] font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
+                  <span className="text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
                     {k.kudos_type === 'ride' ? 'Fuvar' : 'Kaláka'}
                   </span>
                 </div>
@@ -655,7 +657,7 @@ export default function UserProfileModal({
               type="button"
               disabled={deletingAccount}
               onClick={handleDeleteOwnAccount}
-              className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg transition ${
+              className={`text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg transition ${
                 confirmDeleteAccount
                   ? 'bg-red-700 text-white font-bold'
                   : 'text-[#5C6B62] hover:text-red-700 underline decoration-[#DFD9CE]'

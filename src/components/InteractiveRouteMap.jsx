@@ -450,7 +450,7 @@ export default function InteractiveRouteMap({
                 type="button"
                 onClick={onClearSelectedRide}
                 aria-label="Kijelölt útvonal bezárása"
-                className="ml-0.5 w-5 h-5 rounded-full bg-white/20 hover:bg-white/35 grid place-items-center text-[11px] leading-none"
+                className="ml-0.5 w-5 h-5 rounded-full bg-white/20 hover:bg-white/35 grid place-items-center text-[0.6875rem] leading-none"
               >
                 ✕
               </button>

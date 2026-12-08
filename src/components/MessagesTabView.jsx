@@ -20,7 +20,7 @@ export default function MessagesTabView({
             <div className="text-xs font-extrabold text-[#18261F]">
               Azonnali jelzés új üzenetről
             </div>
-            <p className="text-[11px] text-[#5C6B62] leading-snug">
+            <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
               Kapcsold be az értesítéseket, hogy zárt appnál is szóljunk, ha jelentkezik egy szomszéd.
             </p>
           </div>
@@ -72,7 +72,7 @@ export default function MessagesTabView({
                     </span>
                     {isDone && (
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                        className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                           agr.status === 'cancelled'
                             ? 'bg-gray-200 text-gray-700'
                             : 'bg-emerald-100 text-emerald-900'
@@ -82,7 +82,7 @@ export default function MessagesTabView({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[#5C6B62] truncate">
+                  <div className="text-[0.6875rem] text-[#5C6B62] truncate">
                     {agr.title}
                   </div>
                   {agr.last_message_body && (
@@ -103,7 +103,7 @@ export default function MessagesTabView({
                 <button
                   type="button"
                   onClick={(e) => onHideCompletedAgreement(e, agr.id)}
-                  className="text-[11px] font-bold text-[#5C6B62] hover:text-red-700 bg-limestone px-2.5 py-1.5 rounded-xl border border-[#DFD9CE]"
+                  className="text-[0.6875rem] font-bold text-[#5C6B62] hover:text-red-700 bg-limestone px-2.5 py-1.5 rounded-xl border border-[#DFD9CE]"
                 >
                   Törlés
                 </button>

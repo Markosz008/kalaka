@@ -93,7 +93,7 @@ export default function AgreementStatusBar({
           </div>
         )}
         {status === 'chatting' && isPostOwner && !ownerConfirmed && isRideAgreement && fullRouteLabel && (
-          <div className="text-[11px] font-medium text-[#4A5850] leading-snug">
+          <div className="text-[0.6875rem] font-medium text-[#4A5850] leading-snug">
             {fullRouteLabel}
             {rideDepLabel ? ` • Indulás: ${rideDepLabel}` : ''}
           </div>

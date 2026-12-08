@@ -1,5 +1,6 @@
 import React from 'react';
 import { SZENTENDRE_ZONES, SERVICE_GROUPS } from '../constants/szentendreData.js';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function ProFormModal({
   isOpen,
@@ -41,6 +42,7 @@ export default function ProFormModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <ScrollLock />
       <form
         onSubmit={onSubmit}
         className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border"
@@ -127,7 +129,7 @@ export default function ProFormModal({
                   className="w-full text-left px-3.5 py-2 text-xs font-medium hover:bg-limestone flex items-center justify-between"
                 >
                   <span>{item.name}</span>
-                  <span className="text-[11px] text-[#5C6B62]">Kiválaszt</span>
+                  <span className="text-[0.6875rem] text-[#5C6B62]">Kiválaszt</span>
                 </button>
               ))}
             </div>

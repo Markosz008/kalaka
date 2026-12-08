@@ -8,6 +8,7 @@ import {
 } from '../constants/betaConfig.js';
 import KalakaLogo from './KalakaLogo.jsx';
 import { unsubscribeFromWebPush } from '../lib/webPush.js';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function BetaGateModal({
   session,
@@ -84,6 +85,7 @@ export default function BetaGateModal({
   if (profileLoading) {
     return (
       <div className="fixed inset-0 z-40 bg-limestone/95 backdrop-blur-sm flex items-center justify-center p-4">
+      <ScrollLock />
         <div className="bg-white rounded-3xl px-6 py-5 border border-[#DFD9CE] shadow-xl text-center">
           <div className="font-display font-extrabold text-base text-pilis">Kaláka Szentendre</div>
           <div className="text-xs text-[#5C6B62] mt-1">Fiók betöltése...</div>
@@ -96,12 +98,13 @@ export default function BetaGateModal({
 
   return (
     <div className="fixed inset-0 z-40 bg-limestone/95 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+      <ScrollLock />
       <div className="bg-white w-full max-w-sm rounded-3xl p-5 sm:p-6 border border-[#DFD9CE] shadow-2xl space-y-4">
         <div className="flex justify-center pt-1">
           <KalakaLogo className="w-16 h-16 transform hover:scale-105 transition duration-300" />
         </div>
         <div className="text-center space-y-1.5">
-          <div className="inline-block text-[11px] font-bold text-pilis bg-pilis-soft px-3 py-1 rounded-full">
+          <div className="inline-block text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-3 py-1 rounded-full">
             Zárt agglomerációs próbaidőszak
           </div>
           <h1 className="font-display font-extrabold text-2xl text-[#18261F]">
@@ -182,7 +185,7 @@ export default function BetaGateModal({
           <button
             type="button"
             onClick={onOpenLegalModal}
-            className="text-[11px] text-[#5C6B62] hover:text-[#18261F] underline"
+            className="text-[0.6875rem] text-[#5C6B62] hover:text-[#18261F] underline"
           >
             ÁSZF, Adatkezelési tájékoztató és Impresszum
           </button>

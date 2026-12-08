@@ -975,15 +975,15 @@ export default function ProsDirectoryView({
                   <div className="text-xs font-bold text-[#18261F]">
                     {req.pro?.business_name || 'Szaki adatlap'}
                   </div>
-                  <div className="text-[11px] text-[#5C6B62]">
+                  <div className="text-[0.6875rem] text-[#5C6B62]">
                     Igénylő: <span className="font-semibold text-[#18261F]">{req.claimant?.display_name || 'Felhasználó'}</span> ({req.claimant?.zone || 'Szentendre'})
                   </div>
-                  <div className="text-[11px] text-[#5C6B62]">
+                  <div className="text-[0.6875rem] text-[#5C6B62]">
                     Megadott telefon: <a href={`tel:${req.contact_phone}`} className="font-bold text-pilis underline">{req.contact_phone}</a>
                     {req.pro?.phone ? ` (Kártyán: ${req.pro.phone})` : ''}
                   </div>
                   {req.verification_note && (
-                    <div className="text-[11px] text-[#18261F] bg-limestone px-2 py-1 rounded-lg mt-1">
+                    <div className="text-[0.6875rem] text-[#18261F] bg-limestone px-2 py-1 rounded-lg mt-1">
                       {req.verification_note}
                     </div>
                   )}
@@ -1099,7 +1099,7 @@ export default function ProsDirectoryView({
                 setPreviewPro(null);
                 setProfessionFilter('all');
               }}
-              className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition ${
+              className={`shrink-0 text-[0.6875rem] font-semibold px-2.5 py-1 rounded-full border transition ${
                 professionFilter === 'all'
                   ? 'bg-[#18261F] text-white border-[#18261F]'
                   : 'bg-white text-[#5C6B62] border-[#DFD9CE]'
@@ -1117,7 +1117,7 @@ export default function ProsDirectoryView({
                     professionFilter === profName ? 'all' : profName
                   );
                 }}
-                className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition ${
+                className={`shrink-0 text-[0.6875rem] font-semibold px-2.5 py-1 rounded-full border transition ${
                   professionFilter === profName
                     ? 'bg-[#18261F] text-white border-[#18261F]'
                     : 'bg-white text-[#18261F] border-[#DFD9CE] hover:border-pilis'
@@ -1173,10 +1173,10 @@ export default function ProsDirectoryView({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full shrink-0">
+                    <span className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full shrink-0">
                       {previewPro.profession_name}
                     </span>
-                    <span className="text-[11px] font-bold text-[#5C6B62] truncate">
+                    <span className="text-[0.6875rem] font-bold text-[#5C6B62] truncate">
                       • {previewPro.endorsement_count || 0} ajánlás
                     </span>
                   </div>
@@ -1358,7 +1358,7 @@ export default function ProsDirectoryView({
         onSubmit={handleSaveProForm}
       />
 
-      <div className="bg-white/80 border border-[#DFD9CE] rounded-2xl p-3 text-[11px] text-[#5C6B62] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="bg-white/80 border border-[#DFD9CE] rounded-2xl p-3 text-[0.6875rem] text-[#5C6B62] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <span>
           Ez a te vállalkozásod, vagy hibás adatot látsz? Kérésedre azonnal javítjuk vagy töröljük az adatlapot.
         </span>

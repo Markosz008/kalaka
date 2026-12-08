@@ -8,7 +8,7 @@ export default function BottomNavBar({
   onOpenNewModal
 }) {
   const tabBtnClass = (isActive) =>
-    `py-2 text-[11px] font-bold border-t-2 transition flex flex-col items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pilis ${
+    `py-2 text-[0.6875rem] font-bold border-t-2 transition flex flex-col items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pilis ${
       isActive ? 'border-pilis text-pilis' : 'border-transparent text-[#5C6B62]'
     }`;
 
@@ -63,7 +63,7 @@ export default function BottomNavBar({
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
             {(unreadCount > 0 || actionRequiredCount > 0) && (
-              <span className="absolute -top-1.5 -right-3 bg-terracotta text-white text-[9px] font-extrabold px-1.5 rounded-full leading-tight">
+              <span className="absolute -top-1.5 -right-3 bg-terracotta text-white text-[0.625rem] font-extrabold px-1.5 rounded-full leading-tight">
                 {unreadCount > 0 ? unreadCount : `${actionRequiredCount}!`}
               </span>
             )}

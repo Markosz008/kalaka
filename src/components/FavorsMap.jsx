@@ -139,7 +139,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
           <span className="font-display font-bold text-sm text-[#18261F]">
             Szomszédsági térkép
           </span>
-          <span className="text-[11px] text-[#5C6B62]">
+          <span className="text-[0.6875rem] text-[#5C6B62]">
             • {favors.length} aktív
           </span>
         </div>
@@ -192,7 +192,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
           {selectedFavor && (
             <div className="absolute bottom-3 left-3 right-3 z-10 bg-white/95 backdrop-blur rounded-2xl p-3 border border-[#DFD9CE] shadow-lg flex items-center justify-between gap-2.5">
               <div className="min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-wide text-terracotta">
+                <div className="text-[0.6875rem] font-bold uppercase tracking-wide text-terracotta">
                   {selectedFavor.zone || 'Szentendre'} • {selectedFavor.author_name || 'Szomszéd'}
                 </div>
                 <div className="font-bold text-xs text-[#18261F] truncate">

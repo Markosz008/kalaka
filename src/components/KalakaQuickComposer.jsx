@@ -94,7 +94,7 @@ export default function KalakaQuickComposer({
           </button>
         </div>
 
-        <span className="text-[11px] font-semibold text-[#5C6B62] truncate">
+        <span className="text-[0.6875rem] font-semibold text-[#5C6B62] truncate">
           📍 {userZone}
         </span>
       </div>
@@ -116,7 +116,7 @@ export default function KalakaQuickComposer({
         </button>
       </div>
 
-      <div className="flex items-center justify-between text-[11px]">
+      <div className="flex items-center justify-between text-[0.6875rem]">
         <button
           type="button"
           onClick={() => setShowMore((v) => !v)}
@@ -156,7 +156,7 @@ export default function KalakaQuickComposer({
             </div>
 
             <div className="bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 space-y-1">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-[0.6875rem]">
                 <span className="font-bold text-[#18261F]">Ki jelentkezhet?</span>
                 <span className="font-bold text-pilis">
                   {Number(minHearts) === 0 ? 'Bárki' : `Min. ${minHearts} visszaigazolt segítség`}

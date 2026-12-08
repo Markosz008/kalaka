@@ -31,12 +31,12 @@ export default function ProCard({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5 mb-1">
             {pro.profession_name && (
-              <span className="text-[11px] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
+              <span className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
                 {pro.profession_name}
               </span>
             )}
             {pro.experience_years > 0 && (
-              <span className="text-[11px] font-semibold bg-[#ECE7DC] text-[#18261F] px-2 py-0.5 rounded-full">
+              <span className="text-[0.6875rem] font-semibold bg-[#ECE7DC] text-[#18261F] px-2 py-0.5 rounded-full">
                 {pro.experience_years} év tapasztalat
               </span>
             )}
@@ -46,7 +46,7 @@ export default function ProCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="text-[11px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"
+                className="text-[0.6875rem] font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"
               >
                 <span>● Most a közelben ({formatRemainingLiveTime(pro.live_until)})</span>
                 <span>↗</span>
@@ -57,17 +57,17 @@ export default function ProCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="text-[11px] font-semibold bg-limestone hover:bg-[#E5DFD3] text-[#18261F] px-2.5 py-0.5 rounded-full border border-[#DFD9CE] inline-flex items-center gap-1"
+                className="text-[0.6875rem] font-semibold bg-limestone hover:bg-[#E5DFD3] text-[#18261F] px-2.5 py-0.5 rounded-full border border-[#DFD9CE] inline-flex items-center gap-1"
               >
                 <span>{pro.address_text}</span>
                 <span className="text-pilis font-bold">↗</span>
               </a>
             ) : pro.active_zone_today ? (
-              <span className="text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full">
+              <span className="text-[0.6875rem] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full">
                 Ma itt: {pro.active_zone_today}
               </span>
             ) : pro.base_zone ? (
-              <span className="text-[11px] font-medium bg-limestone text-[#5C6B62] px-2.5 py-0.5 rounded-full">
+              <span className="text-[0.6875rem] font-medium bg-limestone text-[#5C6B62] px-2.5 py-0.5 rounded-full">
                 {pro.base_zone}
               </span>
             ) : null}
@@ -131,7 +131,7 @@ export default function ProCard({
             {pro.endorsement_count || 0} helyi ajánlás
           </div>
           {firstRecommender && (
-            <div className="text-[11px] text-[#5C6B62] truncate">
+            <div className="text-[0.6875rem] text-[#5C6B62] truncate">
               Ajánlotta: {firstRecommender.authorName}
               {firstRecommender.authorZone ? ` (${firstRecommender.authorZone})` : ''}
             </div>

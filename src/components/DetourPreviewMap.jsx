@@ -6,7 +6,7 @@ function createPinEl(label, bgClass) {
   const wrap = document.createElement('div');
   wrap.className = 'flex flex-col items-center';
   const dot = document.createElement('div');
-  dot.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white shadow border border-white ${bgClass}`;
+  dot.className = `px-2 py-0.5 rounded-full text-[0.6875rem] font-extrabold text-white shadow border border-white ${bgClass}`;
   dot.textContent = label;
   wrap.appendChild(dot);
   return wrap;

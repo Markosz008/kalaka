@@ -49,7 +49,7 @@ export default function FavorCard({
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
-            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+            className={`text-[0.6875rem] font-bold px-2.5 py-0.5 rounded-full ${
               isOffer
                 ? 'bg-[#E6F2EC] text-pilis'
                 : 'bg-terracotta-soft text-terracotta'
@@ -59,7 +59,7 @@ export default function FavorCard({
           </span>
 
           <span
-            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+            className={`text-[0.6875rem] font-bold px-2.5 py-0.5 rounded-full ${
               isSameZone
                 ? 'bg-emerald-100 text-emerald-950'
                 : 'bg-[#ECE7DC] text-[#5C6B62]'
@@ -69,7 +69,7 @@ export default function FavorCard({
           </span>
 
           {activeBadge && (
-            <span className="text-[11px] font-medium text-[#5C6B62]">
+            <span className="text-[0.6875rem] font-medium text-[#5C6B62]">
               • {activeBadge}
             </span>
           )}
@@ -77,13 +77,13 @@ export default function FavorCard({
 
         <div className="flex items-center gap-1.5">
           {isFeaturedHelper && (
-            <span className="text-[11px] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
+            <span className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
               Kiemelt segítő
             </span>
           )}
           {minReq > 0 && (
             <span
-              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+              className={`text-[0.6875rem] font-bold px-2.5 py-0.5 rounded-full ${
                 isLocked
                   ? 'bg-amber-100 text-amber-900'
                   : 'bg-emerald-100 text-emerald-900'
@@ -129,11 +129,11 @@ export default function FavorCard({
               <span className="underline decoration-[#DFD9CE] underline-offset-2 truncate">
                 {favor.author_name}{favor.author_zone ? ` • ${favor.author_zone}` : ''}
               </span>
-              <span className="text-[10px] font-extrabold bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+              <span className="text-[0.6875rem] font-extrabold bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
                 ✓ {kudosCount} ajánlás
               </span>
             </div>
-            <div className="text-[11px] text-[#5C6B62]">
+            <div className="text-[0.6875rem] text-[#5C6B62]">
               Adatlap és visszajelzések ›
             </div>
           </div>

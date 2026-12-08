@@ -36,3 +36,18 @@ html, body, #root {
 body.kalaka-map-expanded nav {
   display: none !important;
 }
+
+/* Tömör zöld sáv az iPhone állapotsora alatt (csak ott, ahol van ilyen terület).
+   Az iOS 26 a képernyő tetején lévő tartalmat elmossa és kifakítja; ha ott egy fix,
+   tömör színű elem áll, a Safari azt a színt használja, és a fejléc éles marad.
+   Böngészőben és Androidon a magassága 0, ott nem látszik. */
+#status-bar-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: #1E4635;
+  z-index: 100;
+  pointer-events: none;
+}

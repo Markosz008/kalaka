@@ -4,6 +4,7 @@ import {
   estimateRideDetour,
   getSuggestedPickupOptions
 } from '../lib/detourCalc.js';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function PickupSelectorModal({
   isOpen,
@@ -92,6 +93,7 @@ export default function PickupSelectorModal({
       className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
+      <ScrollLock />
       <div
         className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl max-h-[88vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
@@ -125,7 +127,7 @@ export default function PickupSelectorModal({
           className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-sm mb-2.5 focus:outline-none focus:border-pilis"
         />
 
-        <div className="text-[11px] font-bold text-[#5C6B62] mb-1.5">
+        <div className="text-[0.6875rem] font-bold text-[#5C6B62] mb-1.5">
           {query.trim() ? 'Találatok' : 'Legközelebbi megállók az útvonalhoz'}
         </div>
 
@@ -149,7 +151,7 @@ export default function PickupSelectorModal({
                     {opt.name}
                   </div>
                   <div
-                    className={`text-[10px] truncate ${
+                    className={`text-[0.6875rem] truncate ${
                       isSelected ? 'text-white/80' : 'text-[#5C6B62]'
                     }`}
                   >
@@ -158,7 +160,7 @@ export default function PickupSelectorModal({
                 </div>
                 {opt.detour && (
                   <span
-                    className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                    className={`shrink-0 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border ${
                       isSelected
                         ? 'bg-white/20 text-white border-white/30'
                         : opt.detour.badgeClass
@@ -188,7 +190,7 @@ export default function PickupSelectorModal({
               </span>
               {activeDetour && (
                 <span
-                  className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${activeDetour.badgeClass}`}
+                  className={`shrink-0 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border ${activeDetour.badgeClass}`}
                 >
                   {activeDetour.label}
                 </span>
@@ -205,7 +207,7 @@ export default function PickupSelectorModal({
         )}
 
         {!activeSelection && (
-          <div className="mt-3 pt-2 border-t border-[#DFD9CE] text-[11px] text-[#5C6B62] text-center">
+          <div className="mt-3 pt-2 border-t border-[#DFD9CE] text-[0.6875rem] text-[#5C6B62] text-center">
             Válassz megállót vagy írj be egy helyszínt, hogy a sofőr lássa, útba esel-e.
           </div>
         )}

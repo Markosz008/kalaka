@@ -10,6 +10,7 @@ import {
 } from '../constants/betaConfig.js';
 import KalakaLogo from './KalakaLogo.jsx';
 import { unsubscribeFromWebPush } from '../lib/webPush.js';
+import ScrollLock from './ScrollLock.jsx';
 
 function translateAuthError(rawMessage) {
   const msg = String(rawMessage || '').trim();
@@ -243,6 +244,7 @@ export default function AuthModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <ScrollLock />
       <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h3 className="font-display font-extrabold text-lg text-[#18261F] truncate">
@@ -314,13 +316,13 @@ export default function AuthModal({
           <form onSubmit={handleSaveProfile} className="space-y-3">
             <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-2xl border border-[#DFD9CE]">
               <div className="bg-pilis-soft/60 p-2.5 rounded-xl">
-                <div className="text-[11px] font-bold text-pilis">Fuvarok</div>
+                <div className="text-[0.6875rem] font-bold text-pilis">Fuvarok</div>
                 <div className="font-display font-extrabold text-2xl text-pilis">
                   {profile?.ride_hearts || 0}
                 </div>
               </div>
               <div className="bg-amber-50 p-2.5 rounded-xl border border-amber-200/60">
-                <div className="text-[11px] font-bold text-amber-900">Kaláka segítések</div>
+                <div className="text-[0.6875rem] font-bold text-amber-900">Kaláka segítések</div>
                 <div className="font-display font-extrabold text-2xl text-amber-900">
                   {profile?.favor_hearts || 0}
                 </div>
@@ -524,7 +526,7 @@ export default function AuthModal({
             >
               Folytatás Google-fiókkal
             </button>
-            <p className="text-[11px] text-[#5C6B62] text-center leading-snug pt-0.5">
+            <p className="text-[0.6875rem] text-[#5C6B62] text-center leading-snug pt-0.5">
               A belépéssel igazolod, hogy elmúltál 18 éves, elfogadod az{' '}
               <button
                 type="button"

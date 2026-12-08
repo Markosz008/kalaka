@@ -64,7 +64,7 @@ export default function RidesRoutePanel({
   return (
     <section className="mx-3 sm:mx-4 -mt-3 bg-white rounded-2xl p-3 sm:p-3.5 shadow-lg border border-[#DFD9CE] relative z-20 space-y-2.5 box-border">
       {!session?.user && (
-        <div className="flex items-center justify-between gap-2 bg-limestone px-3 py-1.5 rounded-xl border border-[#DFD9CE] text-[11px] text-[#5C6B62]">
+        <div className="flex items-center justify-between gap-2 bg-limestone px-3 py-1.5 rounded-xl border border-[#DFD9CE] text-[0.6875rem] text-[#5C6B62]">
           <span>
             <strong className="text-[#18261F]">Szentendrei szomszédsági háló:</strong> közös utak, szívességek és helyi szakemberek.
           </span>
@@ -156,7 +156,7 @@ export default function RidesRoutePanel({
 
       {personalRoutines.length > 0 && !filterFrom && !filterTo && (
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <span className="shrink-0 text-[11px] font-bold text-[#5C6B62]">
+          <span className="shrink-0 text-[0.6875rem] font-bold text-[#5C6B62]">
             Útvonalaid:
           </span>
           {personalRoutines.slice(0, 3).map((rt) => (
@@ -164,7 +164,7 @@ export default function RidesRoutePanel({
               key={rt.key}
               type="button"
               onClick={() => onLoadPersonalRoutine(rt)}
-              className="shrink-0 bg-pilis-soft/60 hover:bg-pilis text-pilis hover:text-white border border-pilis/20 text-[11px] font-bold px-2.5 py-1 rounded-xl transition active:scale-95"
+              className="shrink-0 bg-pilis-soft/60 hover:bg-pilis text-pilis hover:text-white border border-pilis/20 text-[0.6875rem] font-bold px-2.5 py-1 rounded-xl transition active:scale-95"
             >
               {rt.origin.replace(/^Szentendre,\s*/i, '')} → {rt.dest.replace(/^Szentendre,\s*/i, '')}
             </button>
@@ -214,7 +214,7 @@ export default function RidesRoutePanel({
                 <span>{chipObj.label.replace('Szentendre ', '')}</span>
                 {chipObj.liveCount > 0 && (
                   <span
-                    className={`text-[10px] font-extrabold px-1.5 rounded-full ${
+                    className={`text-[0.6875rem] font-extrabold px-1.5 rounded-full ${
                       isSelected
                         ? 'bg-white/20 text-white'
                         : 'bg-pilis-soft text-pilis'
@@ -304,7 +304,7 @@ export default function RidesRoutePanel({
                       showNotice('Útvonal elmentve ★');
                     }
                   }}
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border transition ${
+                  className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-lg border transition ${
                     isCurrentRouteSaved
                       ? 'bg-amber-50 text-amber-800 border-amber-300'
                       : 'bg-white text-[#5C6B62] border-[#DFD9CE] hover:border-amber-400'
@@ -354,7 +354,7 @@ export default function RidesRoutePanel({
               className="bg-limestone p-3 rounded-xl border border-pilis/30 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-1 bg-white p-1 rounded-lg border border-[#DFD9CE] text-[11px] font-bold">
+                <div className="flex gap-1 bg-white p-1 rounded-lg border border-[#DFD9CE] text-[0.6875rem] font-bold">
                   {[
                     ['offer', 'Van helyem'],
                     ['recurring', 'Rendszeres'],
@@ -399,7 +399,7 @@ export default function RidesRoutePanel({
                       className="text-sm font-bold focus:outline-none bg-transparent"
                     />
                     {inlineComposerMode !== 'recurring' && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis shrink-0">
+                      <span className="text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis shrink-0">
                         {resolveAutoDayForTime(inlineTime, false)}
                       </span>
                     )}
@@ -426,7 +426,7 @@ export default function RidesRoutePanel({
                         key={slotTime}
                         type="button"
                         onClick={() => setInlineTime(slotTime)}
-                        className={`shrink-0 text-[11px] font-bold border px-2.5 py-1 rounded-lg transition ${
+                        className={`shrink-0 text-[0.6875rem] font-bold border px-2.5 py-1 rounded-lg transition ${
                           inlineTime === slotTime
                             ? 'bg-pilis text-white border-pilis'
                             : 'bg-white hover:bg-pilis-soft text-pilis border-[#DFD9CE]'

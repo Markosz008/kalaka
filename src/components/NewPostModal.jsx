@@ -2,6 +2,7 @@ import React from 'react';
 import AddressAutocompleteInput from './AddressAutocompleteInput.jsx';
 import { VALIDITY_OPTIONS } from '../constants/szentendreData.js';
 import { getUpcomingRoundTimeSlots, resolveAutoDayForTime } from '../lib/appStorage.js';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function NewPostModal({
   isOpen,
@@ -42,6 +43,7 @@ export default function NewPostModal({
       aria-label={editingItemId ? 'Kiírás szerkesztése' : 'Új kiírás'}
       className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
+      <ScrollLock />
       <form
         onSubmit={onSubmit}
         className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 border border-[#DFD9CE] max-h-[90vh] overflow-y-auto box-border"
@@ -60,7 +62,7 @@ export default function NewPostModal({
           </button>
         </div>
 
-        <div className="grid grid-cols-4 gap-1 bg-[#ECE7DC] p-1 rounded-xl text-[11px] sm:text-xs font-bold">
+        <div className="grid grid-cols-4 gap-1 bg-[#ECE7DC] p-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold">
           {[
             ['offer', 'Van helyem'],
             ['recurring', 'Rendszeres'],
@@ -168,7 +170,7 @@ export default function NewPostModal({
                   className="text-base font-bold bg-transparent focus:outline-none"
                 />
                 {newKind !== 'recurring' && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis">
+                  <span className="text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis">
                     {resolveAutoDayForTime(newTime, false)}
                   </span>
                 )}
@@ -194,7 +196,7 @@ export default function NewPostModal({
                     key={slotTime}
                     type="button"
                     onClick={() => setNewTime(slotTime)}
-                    className={`shrink-0 text-[11px] font-bold border px-2.5 py-1 rounded-lg transition ${
+                    className={`shrink-0 text-[0.6875rem] font-bold border px-2.5 py-1 rounded-lg transition ${
                       newTime === slotTime
                         ? 'bg-pilis text-white border-pilis'
                         : 'bg-white hover:bg-pilis-soft text-pilis border-[#DFD9CE]'

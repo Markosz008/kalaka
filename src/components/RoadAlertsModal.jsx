@@ -7,6 +7,7 @@ import {
 } from '../constants/cityRadar.js';
 import { getCurrentPushSubscription, getDeviceInstallInfo } from '../lib/webPush.js';
 import InstallPushGuideModal from './InstallPushGuideModal.jsx';
+import ScrollLock from './ScrollLock.jsx';
 
 const SEVERITY_RANK = { danger: 3, warn: 2, ok: 1 };
 
@@ -86,17 +87,7 @@ export default function RoadAlertsModal({
     };
   }, [isOpen, showPushGuide, supabase, currentUserId]);
 
-  useEffect(() => {
-    if (!isOpen || typeof document === 'undefined') return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-    };
-  }, [isOpen]);
+  // A háttér görgetését a <ScrollLock /> zárja.
 
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined' || !window.visualViewport) {
@@ -193,13 +184,14 @@ export default function RoadAlertsModal({
       style={vpStyle || undefined}
       className="fixed inset-x-0 top-0 h-[100dvh] bg-black/50 z-50 flex items-end sm:items-center justify-center pt-[calc(env(safe-area-inset-top)+0.75rem)] px-0 pb-0 sm:p-4"
     >
+      <ScrollLock />
       <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 border border-[#DFD9CE] shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
         <div className="flex justify-between items-start gap-2 pb-3 shrink-0">
           <div>
             <h3 className="font-display font-extrabold text-lg text-[#18261F]">
               Szentendrei Városi Radar
             </h3>
-            <p className="text-[11px] text-[#5C6B62]">
+            <p className="text-[0.6875rem] text-[#5C6B62]">
               Forgalom, HÉV és fontos helyi hírek Szentendréről.
             </p>
           </div>
@@ -228,19 +220,19 @@ export default function RoadAlertsModal({
           }`}
         >
           <div className="min-w-0">
-            <div className="font-bold text-[11px] truncate">
+            <div className="font-bold text-[0.6875rem] truncate">
               {pushActive && radarCatCount > 0
                 ? `Radar értesítések aktívak (${radarCatCount} téma)`
                 : 'Kérj külön értesítést dugóról és városi hírekről'}
             </div>
-            <div className="text-[10px] text-[#5C6B62] truncate">
+            <div className="text-[0.6875rem] text-[#5C6B62] truncate">
               {pushActive && radarCatCount > 0
                 ? 'Bármikor módosíthatod a témákat — az üzeneteidtől függetlenül'
                 : 'A Radar külön választható, nem keveredik a saját üzeneteiddel'}
             </div>
           </div>
           <span
-            className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full ${
+            className={`shrink-0 text-[0.6875rem] font-bold px-2.5 py-1 rounded-full ${
               pushActive && radarCatCount > 0
                 ? 'bg-white text-pilis'
                 : 'bg-limestone text-pilis'
@@ -262,7 +254,7 @@ export default function RoadAlertsModal({
               key={tab.id}
               type="button"
               onClick={() => setFilterCat(tab.id)}
-              className={`shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full border transition ${
+              className={`shrink-0 text-[0.6875rem] font-bold px-3 py-1.5 rounded-full border transition ${
                 filterCat === tab.id
                   ? 'bg-pilis text-white border-pilis'
                   : 'bg-white text-[#5C6B62] border-[#DFD9CE] hover:border-pilis'
@@ -281,7 +273,7 @@ export default function RoadAlertsModal({
                 <div className="font-bold text-[#18261F]">
                   Minden rendben
                 </div>
-                <div className="text-[11px] text-[#5C6B62]">
+                <div className="text-[0.6875rem] text-[#5C6B62]">
                   Jelenleg nyugodt a helyzet. Ha látsz valamit, szólj a többieknek alul!
                 </div>
               </div>
@@ -309,15 +301,15 @@ export default function RoadAlertsModal({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badgeTone}`}
+                        className={`text-[0.6875rem] font-extrabold px-2 py-0.5 rounded-full border ${badgeTone}`}
                       >
                         {al.zone || catInfo.shortLabel}
                       </span>
-                      <span className="text-[10px] font-bold text-[#5C6B62] bg-limestone px-2 py-0.5 rounded-full">
+                      <span className="text-[0.6875rem] font-bold text-[#5C6B62] bg-limestone px-2 py-0.5 rounded-full">
                         {catInfo.shortLabel}
                       </span>
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
                           confirms >= 3
                             ? 'bg-pilis-soft text-pilis'
                             : 'bg-limestone text-[#5C6B62]'
@@ -331,7 +323,7 @@ export default function RoadAlertsModal({
                       <button
                         type="button"
                         onClick={() => onDeleteRoadAlert(al.id)}
-                        className="text-[11px] font-bold text-red-700 hover:underline shrink-0"
+                        className="text-[0.6875rem] font-bold text-red-700 hover:underline shrink-0"
                       >
                         Törlés
                       </button>
@@ -342,7 +334,7 @@ export default function RoadAlertsModal({
                     {al.message}
                   </div>
 
-                  <div className="text-[10px] text-[#5C6B62] flex items-center justify-between gap-2">
+                  <div className="text-[0.6875rem] text-[#5C6B62] flex items-center justify-between gap-2">
                     <span>
                       {al.author_name || 'Helyi lakos'} • {formatShortTime(al.created_at)}
                     </span>
@@ -354,7 +346,7 @@ export default function RoadAlertsModal({
                   {updates.length > 0 && (
                     <div className="bg-limestone/70 rounded-xl p-2 space-y-1 border border-[#E7E1D6]">
                       {updates.map((u, idx) => (
-                        <div key={idx} className="text-[11px] text-[#2A3A31] leading-snug">
+                        <div key={idx} className="text-[0.6875rem] text-[#2A3A31] leading-snug">
                           <span className="font-bold text-[#5C6B62] mr-1.5">
                             {formatShortTime(u.at)}
                           </span>
@@ -370,7 +362,7 @@ export default function RoadAlertsModal({
                         type="button"
                         disabled={submitting}
                         onClick={() => onVoteCityAlert(al.id, 'confirm')}
-                        className={`flex-1 text-[11px] font-bold py-1.5 px-2.5 rounded-xl border transition ${
+                        className={`flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border transition ${
                           myVote === 'confirm'
                             ? 'bg-pilis text-white border-pilis'
                             : 'bg-limestone hover:bg-pilis-soft text-[#18261F] border-[#DFD9CE]'
@@ -382,7 +374,7 @@ export default function RoadAlertsModal({
                         type="button"
                         disabled={submitting}
                         onClick={() => onVoteCityAlert(al.id, 'clear')}
-                        className={`flex-1 text-[11px] font-bold py-1.5 px-2.5 rounded-xl border transition ${
+                        className={`flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border transition ${
                           myVote === 'clear'
                             ? 'bg-emerald-700 text-white border-emerald-700'
                             : 'bg-limestone hover:bg-emerald-50 text-[#18261F] hover:text-emerald-900 border-[#DFD9CE]'
@@ -396,7 +388,7 @@ export default function RoadAlertsModal({
                           setNoteOpenId(noteOpenId === al.id ? null : al.id);
                           setNoteText('');
                         }}
-                        className="text-[11px] font-bold py-1.5 px-2.5 rounded-xl border border-[#DFD9CE] bg-white text-[#5C6B62] hover:text-[#18261F]"
+                        className="text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border border-[#DFD9CE] bg-white text-[#5C6B62] hover:text-[#18261F]"
                       >
                         + Frissítés
                       </button>
@@ -422,7 +414,7 @@ export default function RoadAlertsModal({
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="bg-pilis text-white font-bold text-[11px] px-3 py-1.5 rounded-xl shrink-0"
+                        className="bg-pilis text-white font-bold text-[0.6875rem] px-3 py-1.5 rounded-xl shrink-0"
                       >
                         Küld
                       </button>
@@ -445,12 +437,12 @@ export default function RoadAlertsModal({
             <span className="text-xs font-bold text-[#18261F]">
               Írj új jelzést
             </span>
-            <span className="text-[10px] font-semibold text-[#5C6B62]">
+            <span className="text-[0.6875rem] font-semibold text-[#5C6B62]">
               {activeCategoryConfig.ttlLabel}
             </span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1 bg-limestone p-1 rounded-xl text-[11px] font-bold">
+          <div className="grid grid-cols-4 gap-1 bg-limestone p-1 rounded-xl text-[0.6875rem] font-bold">
             {RADAR_CATEGORIES.map((c) => (
               <button
                 key={c.id}
@@ -473,7 +465,7 @@ export default function RoadAlertsModal({
                 key={z}
                 type="button"
                 onClick={() => setFormZone(z)}
-                className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
+                className={`shrink-0 text-[0.6875rem] font-semibold px-2.5 py-1 rounded-lg border transition ${
                   formZone === z
                     ? 'bg-pilis-soft text-pilis border-pilis/40'
                     : 'bg-limestone text-[#5C6B62] border-[#DFD9CE] hover:border-pilis'
@@ -485,7 +477,7 @@ export default function RoadAlertsModal({
           </div>
 
           {matchingActiveAlert && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[11px] text-amber-950">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[0.6875rem] text-amber-950">
               Erről már szóltak mások — a jelzésedet ehhez adjuk hozzá.
             </div>
           )}
@@ -497,7 +489,7 @@ export default function RoadAlertsModal({
                 type="button"
                 disabled={submitting}
                 onClick={() => handleSubmit(preset.level, preset.text)}
-                className={`text-[11px] font-bold py-2 px-2 rounded-xl border text-center leading-tight transition active:scale-95 ${
+                className={`text-[0.6875rem] font-bold py-2 px-2 rounded-xl border text-center leading-tight transition active:scale-95 ${
                   preset.level === 'danger'
                     ? 'bg-red-50 hover:bg-red-100 text-red-900 border-red-200'
                     : preset.level === 'warn'
@@ -510,7 +502,7 @@ export default function RoadAlertsModal({
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-1 bg-limestone p-1 rounded-lg text-[11px] font-bold">
+          <div className="grid grid-cols-3 gap-1 bg-limestone p-1 rounded-lg text-[0.6875rem] font-bold">
             {[
               ['warn', 'Figyelem'],
               ['danger', 'Súlyos / Áll'],

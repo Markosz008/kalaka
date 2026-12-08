@@ -6,6 +6,7 @@ import {
   triggerNativeInstall,
   subscribeToWebPush
 } from '../lib/webPush.js';
+import ScrollLock from './ScrollLock.jsx';
 
 export default function MessagePushPromptModal({
   isOpen,
@@ -60,6 +61,7 @@ export default function MessagePushPromptModal({
       onClick={onSnooze}
       className="fixed inset-0 bg-black/55 z-[75] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
+      <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl space-y-3.5"
@@ -88,7 +90,7 @@ export default function MessagePushPromptModal({
             </div>
             <ol className="space-y-2 text-[#18261F]">
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </span>
                 <span>
@@ -96,7 +98,7 @@ export default function MessagePushPromptModal({
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </span>
                 <span>
@@ -105,7 +107,7 @@ export default function MessagePushPromptModal({
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
                   3
                 </span>
                 <span>

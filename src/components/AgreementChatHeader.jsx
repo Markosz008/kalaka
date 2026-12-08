@@ -63,7 +63,7 @@ export default function AgreementChatHeader({
                 <div className="font-bold text-sm text-[#18261F] truncate">
                   {liveAgr.partner_name}
                 </div>
-                <div className="text-[11px] text-[#5C6B62] truncate">
+                <div className="text-[0.6875rem] text-[#5C6B62] truncate">
                   {liveAgr.title}
                   {liveAgr.pickup_stop_name ? ` • ${liveAgr.pickup_stop_name}` : ''}
                 </div>
@@ -87,7 +87,7 @@ export default function AgreementChatHeader({
           <div className="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-[#ECE7DC]">
             <div className="flex items-center gap-1.5 flex-wrap">
               {liveAgr.car_info && (
-                <span className="text-[11px] font-bold bg-[#ECE7DC] text-[#18261F] px-2.5 py-1 rounded-full">
+                <span className="text-[0.6875rem] font-bold bg-[#ECE7DC] text-[#18261F] px-2.5 py-1 rounded-full">
                   {liveAgr.car_info}
                 </span>
               )}
@@ -99,7 +99,7 @@ export default function AgreementChatHeader({
                     setCarDraft(liveAgr.car_info || '');
                     setEditingCar(true);
                   }}
-                  className="text-[11px] font-bold text-pilis bg-pilis-soft px-2.5 py-1 rounded-full hover:bg-pilis hover:text-white transition"
+                  className="text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-2.5 py-1 rounded-full hover:bg-pilis hover:text-white transition"
                 >
                   {liveAgr.car_info ? 'Autó módosítása' : '+ Autó megadása'}
                 </button>
@@ -111,7 +111,7 @@ export default function AgreementChatHeader({
                   type="button"
                   disabled={busy}
                   onClick={onCancelAgreement}
-                  className="text-[11px] font-bold text-[#5C6B62] hover:text-red-700 bg-limestone px-2.5 py-1 rounded-lg border border-[#DFD9CE]"
+                  className="text-[0.6875rem] font-bold text-[#5C6B62] hover:text-red-700 bg-limestone px-2.5 py-1 rounded-lg border border-[#DFD9CE]"
                 >
                   Lemondás
                 </button>
@@ -120,7 +120,7 @@ export default function AgreementChatHeader({
                 <button
                   type="button"
                   onClick={onReport}
-                  className="text-[11px] font-bold text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg"
+                  className="text-[0.6875rem] font-bold text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg"
                 >
                   Jelentés
                 </button>
