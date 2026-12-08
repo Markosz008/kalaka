@@ -28,6 +28,12 @@ function translateAuthError(rawMessage) {
   return msg;
 }
 
+function buildRedirectWithInvite(code) {
+  const base = window.location.origin;
+  const clean = String(code || '').trim().toUpperCase();
+  return clean ? `${base}/?meghivo=${encodeURIComponent(clean)}` : base;
+}
+
 export default function AuthModal({
   isOpen,
   onClose,
@@ -102,7 +108,7 @@ export default function AuthModal({
         const { error } = await supabase.auth.signInWithOtp({
           email: email.trim(),
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: buildRedirectWithInvite(getPendingInviteCode()),
             data: { full_name: cleanName, zone }
           }
         });
@@ -137,10 +143,15 @@ export default function AuthModal({
         }
         if (cleanInvite) savePendingInviteCode(cleanInvite);
 
+        // A meghívókód a visszaigazoló link címébe is bekerül: így akkor sem vész el, ha a levelet
+        // másik böngészőben vagy a levelezőapp saját ablakában nyitják meg.
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: cleanName, zone } }
+          options: {
+            emailRedirectTo: buildRedirectWithInvite(cleanInvite),
+            data: { full_name: cleanName, zone }
+          }
         });
         if (error) throw error;
 
