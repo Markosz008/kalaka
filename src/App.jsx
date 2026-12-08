@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { lazyWithRetry } from './lib/lazyWithRetry.js';
 import { supabase, isSupabaseConfigured } from './lib/supabase.js';
 import {
   resolveCoordsFromText,
@@ -42,7 +43,7 @@ import { useAgreementActions } from './hooks/useAgreementActions.js';
 import { usePostCrud } from './hooks/usePostCrud.js';
 import { useLiveData } from './hooks/useLiveData.js';
 
-const ProsDirectoryView = React.lazy(() => import('./components/ProsDirectoryView.jsx'));
+const ProsDirectoryView = lazyWithRetry(() => import('./components/ProsDirectoryView.jsx'));
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('rides');

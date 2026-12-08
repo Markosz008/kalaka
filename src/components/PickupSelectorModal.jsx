@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   resolvePointCoords,
   estimateRideDetour,
@@ -36,13 +36,20 @@ export default function PickupSelectorModal({
   );
 
   const allOptions = useMemo(
-    () => getSuggestedPickupOptions(originCoords, destCoords, ride?.stops || []),
-    [originCoords, destCoords, ride?.stops]
+    () =>
+      getSuggestedPickupOptions(originCoords, destCoords, ride?.stops || [], {
+        originLabel: displayOrigin || ride?.origin_text
+      }),
+    [originCoords, destCoords, ride?.stops, displayOrigin, ride?.origin_text]
   );
 
   const filteredOptions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allOptions.slice(0, 8);
+    if (!q) {
+      // Alapból csak az útba eső és a kis kitérős pontokat mutatjuk; keresésnél mindent.
+      const near = allOptions.filter((opt) => opt.isOrigin || opt.detour?.level !== 'large');
+      return (near.length >= 3 ? near : allOptions).slice(0, 12);
+    }
     return allOptions
       .filter(
         (opt) =>
@@ -51,6 +58,16 @@ export default function PickupSelectorModal({
       )
       .slice(0, 10);
   }, [allOptions, query]);
+
+  // Amíg nyitva van, a háttér ne görögjön el (iOS-en a lista görgetése a mögötte lévő oldalt vitte).
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
 
   if (!isOpen || !ride) return null;
 
@@ -112,7 +129,7 @@ export default function PickupSelectorModal({
           {query.trim() ? 'Találatok' : 'Legközelebbi megállók az útvonalhoz'}
         </div>
 
-        <div className="overflow-y-auto space-y-1.5 pr-0.5 flex-1 min-h-0 max-h-64">
+        <div className="overflow-y-auto overscroll-contain space-y-1.5 pr-0.5 flex-1 min-h-0 max-h-[45vh] [-webkit-overflow-scrolling:touch]">
           {filteredOptions.map((opt) => {
             const isSelected = chosen?.name === opt.name;
             return (
@@ -123,7 +140,7 @@ export default function PickupSelectorModal({
                 className={`w-full text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
                   isSelected
                     ? 'bg-pilis text-white border-pilis'
-                    : 'bg-white text-[#18261F] border-[#DFD9CE] hover:border-pilis'
+                    : 'bg-white text-[#18261F] border-[#DFD9CE] [@media(hover:hover)]:hover:border-pilis'
                 }`}
               >
                 <div className="min-w-0">

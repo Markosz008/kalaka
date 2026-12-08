@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { lazyWithRetry } from '../lib/lazyWithRetry.js';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import { supabase } from '../lib/supabase.js';
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
 import { triggerAgreementPush } from '../lib/webPush.js';
@@ -9,8 +11,8 @@ import AgreementStatusBar from './AgreementStatusBar.jsx';
 import AgreementChatHeader from './AgreementChatHeader.jsx';
 import { useAgreementSync } from '../hooks/useAgreementSync.js';
 
-const LiveRideMap = React.lazy(() => import('./LiveRideMap.jsx'));
-const DetourPreviewMap = React.lazy(() => import('./DetourPreviewMap.jsx'));
+const LiveRideMap = lazyWithRetry(() => import('./LiveRideMap.jsx'));
+const DetourPreviewMap = lazyWithRetry(() => import('./DetourPreviewMap.jsx'));
 
 function haversineMeters(lat1, lng1, lat2, lng2) {
   const R = 6371000;
@@ -712,7 +714,8 @@ export default function AgreementChatModal({
             </div>
             {showDetourMap && pickupDetourData.pickupCoords && (
               <div className="border-t border-[#ECE7DC]">
-                <React.Suspense
+                <ErrorBoundary compact message="A térkép most nem tölthető be, a chat ettől működik.">
+<React.Suspense
                   fallback={
                     <div className="w-full h-40 flex items-center justify-center text-xs font-semibold text-[#5C6B62] bg-[#E8E4DA]">
                       Térkép betöltése...
@@ -726,6 +729,7 @@ export default function AgreementChatModal({
                     pickupLabel={pickupDetourData.pickupLabel}
                   />
                 </React.Suspense>
+</ErrorBoundary>
               </div>
             )}
           </div>
@@ -733,7 +737,8 @@ export default function AgreementChatModal({
 
         {isRideAgreement && status === 'started' && (
           <div className="relative bg-[#E8E4DA] border-b border-[#DFD9CE]">
-            <React.Suspense
+            <ErrorBoundary compact message="A térkép most nem tölthető be, a chat ettől működik.">
+<React.Suspense
               fallback={
                 <div className="w-full h-48 flex items-center justify-center text-xs font-semibold text-[#5C6B62]">
                   Élő térkép betöltése...
@@ -749,6 +754,7 @@ export default function AgreementChatModal({
                 isHelper={isHelper}
               />
             </React.Suspense>
+</ErrorBoundary>
             {!liveAgr.driver_lat && (
               <div className="absolute bottom-2 left-2 right-2 z-[400] bg-white/95 text-[#18261F] text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow border border-[#DFD9CE] text-center">
                 {isHelper
@@ -762,35 +768,8 @@ export default function AgreementChatModal({
         {isRideAgreement && ['agreed', 'started'].includes(status) && gpsErrorMsg && (
           <div className="bg-amber-50 border-b border-amber-200 px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] text-amber-950">
             <span className="leading-tight">{gpsErrorMsg}</span>
-            <button
-              type="button"
-              onClick={async () => {
-                const fallbackLat = isHelper ? 47.6842 : 47.6768;
-                const fallbackLng = isHelper ? 19.0628 : 19.0705;
-                const patch = isHelper
-                  ? {
-                      driver_lat: fallbackLat,
-                      driver_lng: fallbackLng,
-                      driver_updated_at: new Date().toISOString()
-                    }
-                  : {
-                      passenger_lat: fallbackLat,
-                      passenger_lng: fallbackLng,
-                      passenger_updated_at: new Date().toISOString()
-                    };
-                const { data } = await supabase
-                  .from('agreements')
-                  .update(patch)
-                  .eq('id', liveAgr.id)
-                  .select('*')
-                  .single();
-                if (data) setLiveAgr((prev) => ({ ...prev, ...data }));
-                setGpsErrorMsg(null);
-              }}
-              className="shrink-0 bg-amber-900 text-white font-bold px-2.5 py-1 rounded-lg"
-            >
-              Pozíció küldése
-            </button>
+            {/* A korábbi "Pozíció küldése" gomb beégetett szentendrei koordinátát küldött GPS helyett
+                (és egy nem létező oszlopot írt), ezért kivettük. */}
           </div>
         )}
 

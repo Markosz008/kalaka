@@ -1,9 +1,10 @@
 import React from 'react';
+import { lazyWithRetry } from '../lib/lazyWithRetry.js';
 import { supabase } from '../lib/supabase.js';
 import KalakaQuickComposer from './KalakaQuickComposer.jsx';
 import FavorCard from './FavorCard.jsx';
 
-const FavorsMap = React.lazy(() => import('./FavorsMap.jsx'));
+const FavorsMap = lazyWithRetry(() => import('./FavorsMap.jsx'));
 
 export default function FavorsTabView({
   favors,
