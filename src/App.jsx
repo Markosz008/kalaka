@@ -298,6 +298,18 @@ export default function App() {
     setJitPushPrompt({ title, subtitle });
   };
 
+  // Szakiprofil létrehozása után: nem nézzük a 7 napos halasztást, mert ez egy tudatos pillanat.
+  const openProPushPrompt = () => {
+    const uid = session?.user?.id;
+    if (!uid || pushEnabled) return;
+    if (getDeviceInstallInfo().permission === 'denied') return;
+    setJitPushPrompt({
+      title: 'Szóljunk, ha ügyfél keres?',
+      subtitle:
+        'Ha valaki a profilod alapján megkeres a Kalákán, azonnal jelez a telefonod. A Városi Radar híreivel nem zavarunk, amíg külön nem kéred.'
+    });
+  };
+
   const {
     inlineComposerMode,
     setInlineComposerMode,
@@ -908,6 +920,7 @@ export default function App() {
               }
               onRefreshPros={() => fetchAllLiveData(session?.user?.id)}
               onStartProAgreement={handleStartProAgreement}
+              onOwnProProfileCreated={openProPushPrompt}
             />
           </React.Suspense>
         )}

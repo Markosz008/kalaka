@@ -25,7 +25,8 @@ export default function ProsDirectoryView({
   profile,
   onOpenAuthModal,
   onRefreshPros,
-  onStartProAgreement
+  onStartProAgreement,
+  onOwnProProfileCreated
 }) {
   const currentUserId = session?.user?.id || null;
 
@@ -913,9 +914,13 @@ export default function ProsDirectoryView({
         if (error) throw error;
       }
 
+      const createdOwnProfile = !editingProId && bizIsSelfProvider;
       setShowFormModal(false);
       setEditingProId(null);
       if (onRefreshPros) await onRefreshPros();
+      // Saját szakiprofil létrehozása után rögtön felajánljuk az értesítést,
+      // hogy az első ügyfélmegkeresésről is tudjon.
+      if (createdOwnProfile && onOwnProProfileCreated) onOwnProProfileCreated();
     } catch (err) {
       setFormError(err.message);
     } finally {
