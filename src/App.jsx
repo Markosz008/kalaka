@@ -20,6 +20,7 @@ import MessagesTabView from './components/MessagesTabView.jsx';
 import RoadAlertsModal from './components/RoadAlertsModal.jsx';
 import InstallPushGuideModal from './components/InstallPushGuideModal.jsx';
 import MessagePushPromptModal from './components/MessagePushPromptModal.jsx';
+import FirstStepsModal from './components/FirstStepsModal.jsx';
 import {
   triggerRadarPushIfNeeded,
   syncAppBadge,
@@ -44,6 +45,21 @@ import { usePostCrud } from './hooks/usePostCrud.js';
 import { useLiveData } from './hooks/useLiveData.js';
 
 const ProsDirectoryView = lazyWithRetry(() => import('./components/ProsDirectoryView.jsx'));
+
+function wasFirstStepsShown(uid) {
+  try {
+    return window.localStorage.getItem(`kalaka_first_steps_${uid}`) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markFirstStepsShown(uid) {
+  if (!uid) return;
+  try {
+    window.localStorage.setItem(`kalaka_first_steps_${uid}`, '1');
+  } catch {}
+}
 
 function wasRidePushAsked(uid) {
   try {
@@ -304,6 +320,69 @@ export default function App() {
     };
   }, [session?.user?.id, showPushModal, showRoadModal]);
 
+  // Első lépések: aki még semmit nem írt ki és senkivel nem egyeztetett, annak egyszer
+  // felajánljuk, hogy adja meg a gyakori útját. Így nem egy üres listával találkozik.
+  const [showFirstSteps, setShowFirstSteps] = useState(false);
+  const firstStepsOpenRef = useRef(false);
+  useEffect(() => {
+    firstStepsOpenRef.current = showFirstSteps;
+  }, [showFirstSteps]);
+
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid || wasFirstStepsShown(uid)) return;
+    // Csak ha a profil betöltött és már bent van a zárt tesztben (különben a béta-kapu látszik).
+    if (profile?.id !== uid || !(profile?.beta_approved || profile?.is_admin)) return;
+    let active = true;
+    let timer = null;
+    (async () => {
+      const [ridesRes, favorsRes, agrRes] = await Promise.all([
+        supabase.from('rides').select('id', { count: 'exact', head: true }).eq('user_id', uid),
+        supabase.from('favors').select('id', { count: 'exact', head: true }).eq('user_id', uid),
+        supabase
+          .from('agreements')
+          .select('id', { count: 'exact', head: true })
+          .or(`requester_id.eq.${uid},helper_id.eq.${uid}`)
+      ]);
+      if (!active) return;
+      if (ridesRes.error || favorsRes.error || agrRes.error) return;
+      const total = (ridesRes.count || 0) + (favorsRes.count || 0) + (agrRes.count || 0);
+      if (total > 0) {
+        markFirstStepsShown(uid);
+        return;
+      }
+      timer = setTimeout(() => {
+        if (!active) return;
+        markFirstStepsShown(uid);
+        setShowFirstSteps(true);
+      }, 1500);
+    })();
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [session?.user?.id, profile?.id, profile?.beta_approved, profile?.is_admin]);
+
+  const handleFirstStepsSubmit = async ({ from, to, fromCoords: fc, toCoords: tc }) => {
+    setShowFirstSteps(false);
+    setActiveTab('rides');
+    setSelectedRideForMap(null);
+    setFilterFrom(from);
+    setFilterTo(to);
+    setShowMap(true);
+    const o = fc || resolveCoordsFromText(from);
+    const d = tc || resolveCoordsFromText(to);
+    setFromCoords(o);
+    setToCoords(d);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    const [exactO, exactD] = await Promise.all([
+      o ? Promise.resolve(o) : geocodeAddressFallback(from),
+      d ? Promise.resolve(d) : geocodeAddressFallback(to)
+    ]);
+    if (exactO) setFromCoords(exactO);
+    if (exactD) setToCoords(exactD);
+  };
+
   // Akinek már be van kapcsolva az értesítés, de fuvarokra nem iratkozott fel,
   // egyszer megkérdezzük, kér-e fuvar-értesítést is.
   useEffect(() => {
@@ -327,7 +406,7 @@ export default function App() {
         return;
       }
       timer = setTimeout(() => {
-        if (!active) return;
+        if (!active || firstStepsOpenRef.current) return;
         markRidePushAsked(uid);
         setJitPushPrompt((prev) => prev || { step: 'rides' });
       }, 5000);
@@ -1075,6 +1154,13 @@ export default function App() {
           onOpenPushSettings={() => setShowPushModal(true)}
         />
       )}
+
+      <FirstStepsModal
+        isOpen={showFirstSteps}
+        displayName={profile?.display_name}
+        onSubmit={handleFirstStepsSubmit}
+        onClose={() => setShowFirstSteps(false)}
+      />
 
       <MessagePushPromptModal
         isOpen={Boolean(jitPushPrompt)}
