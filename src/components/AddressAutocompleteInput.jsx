@@ -117,6 +117,28 @@ function formatPhotonFeature(feat, fallbackHouseNum = '') {
   };
 }
 
+function formatNominatimResult(r, fallbackHouseNum = '') {
+  const lat = parseFloat(r?.lat);
+  const lng = parseFloat(r?.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const a = r.address || {};
+  const city = a.city || a.town || a.village || a.municipality || '';
+  const streetBase = a.road || a.pedestrian || r.name || '';
+  const house = a.house_number ? `${a.house_number}.` : fallbackHouseNum;
+  const withHouse =
+    streetBase && house && !/\d/.test(streetBase) ? `${streetBase} ${house}` : streetBase || city;
+  if (!withHouse) return null;
+  const rawLabel =
+    city && !stripAccents(withHouse).includes(stripAccents(city)) ? `${city}, ${withHouse}` : withHouse;
+  return {
+    source: 'nominatim',
+    label: deduplicateCityInLabel(rawLabel),
+    subtitle: [a.postcode, city, a.city_district || a.suburb].filter(Boolean).join(' • ') || 'Magyarország',
+    lat,
+    lng
+  };
+}
+
 export default function AddressAutocompleteInput({
   value,
   onChange,
@@ -174,27 +196,41 @@ export default function AddressAutocompleteInput({
       setLoading(true);
       try {
         const expandedStreet = expandStreetAbbreviations(streetPart);
-        const normQ = stripAccents(expandedStreet);
-        const normCity = stripAccents(cityContext);
-        const photonQ =
-          normCity &&
-          !normQ.includes(normCity) &&
-          !normQ.includes('budapest') &&
-          !normQ.includes('pomaz') &&
-          !normQ.includes('leanyfalu')
-            ? `${cityContext}, ${expandedStreet}`
-            : expandedStreet;
+        // Nem írunk "Szentendre, " elé: a lat/lon súlyozás amúgy is a környéket hozza előre,
+        // a kényszerített város viszont elrontotta a budapesti (és más városbeli) címeket.
+        let remoteHits = [];
+        try {
+          const res = await fetch(
+            `https://photon.komoot.io/api/?q=${encodeURIComponent(expandedStreet)}&lat=${
+              biasCoords.lat
+            }&lon=${biasCoords.lng}&limit=8`,
+            { signal: controller.signal }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            remoteHits = (data?.features || [])
+              .map((f) => formatPhotonFeature(f, houseNum))
+              .filter(Boolean);
+          }
+        } catch (photonErr) {
+          if (photonErr.name === 'AbortError') throw photonErr;
+        }
 
-        const res = await fetch(
-          `https://photon.komoot.io/api/?q=${encodeURIComponent(photonQ)}&lat=${
-            biasCoords.lat
-          }&lon=${biasCoords.lng}&limit=6`,
-          { signal: controller.signal }
-        );
-        const data = await res.json();
-        const remoteHits = (data?.features || [])
-          .map((f) => formatPhotonFeature(f, houseNum))
-          .filter(Boolean);
+        // Tartalék: ha a Photon nem válaszol (pl. túlterhelt) vagy nincs magyar találat.
+        if (remoteHits.length === 0) {
+          const nomRes = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=hu&accept-language=hu&limit=5&q=${encodeURIComponent(
+              expandedStreet
+            )}`,
+            { signal: controller.signal }
+          );
+          if (nomRes.ok) {
+            const nomData = await nomRes.json();
+            remoteHits = (Array.isArray(nomData) ? nomData : [])
+              .map((r) => formatNominatimResult(r, houseNum))
+              .filter(Boolean);
+          }
+        }
 
         const merged = [...localHits];
         const seenLabels = new Set(merged.map((m) => stripAccents(m.label)));
@@ -217,7 +253,7 @@ export default function AddressAutocompleteInput({
       } finally {
         setLoading(false);
       }
-    }, 180);
+    }, 300);
 
     return () => {
       clearTimeout(timer);
