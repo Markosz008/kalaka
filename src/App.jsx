@@ -45,6 +45,21 @@ import { useLiveData } from './hooks/useLiveData.js';
 
 const ProsDirectoryView = lazyWithRetry(() => import('./components/ProsDirectoryView.jsx'));
 
+function wasRidePushAsked(uid) {
+  try {
+    return window.localStorage.getItem(`kalaka_ride_push_asked_${uid}`) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markRidePushAsked(uid) {
+  if (!uid) return;
+  try {
+    window.localStorage.setItem(`kalaka_ride_push_asked_${uid}`, '1');
+  } catch {}
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('rides');
   const [authInitialMode, setAuthInitialMode] = useState('login');
@@ -288,6 +303,40 @@ export default function App() {
       active = false;
     };
   }, [session?.user?.id, showPushModal, showRoadModal]);
+
+  // Akinek már be van kapcsolva az értesítés, de fuvarokra nem iratkozott fel,
+  // egyszer megkérdezzük, kér-e fuvar-értesítést is.
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid || !pushEnabled || wasRidePushAsked(uid)) return;
+    let active = true;
+    let timer = null;
+    (async () => {
+      const sub = await getCurrentPushSubscription();
+      if (!active || !sub?.endpoint) return;
+      const { data } = await supabase
+        .from('push_subscriptions')
+        .select('categories')
+        .eq('user_id', uid)
+        .eq('endpoint', sub.endpoint)
+        .maybeSingle();
+      if (!active) return;
+      const cats = Array.isArray(data?.categories) ? data.categories : [];
+      if (cats.some((c) => c.startsWith('ride_'))) {
+        markRidePushAsked(uid);
+        return;
+      }
+      timer = setTimeout(() => {
+        if (!active) return;
+        markRidePushAsked(uid);
+        setJitPushPrompt((prev) => prev || { step: 'rides' });
+      }, 5000);
+    })();
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [session?.user?.id, pushEnabled]);
 
   const maybeOpenJitPushPrompt = (title, subtitle) => {
     const uid = session?.user?.id;
@@ -1038,11 +1087,12 @@ export default function App() {
           snoozeMessagePushPrompt(session?.user?.id);
           setJitPushPrompt(null);
         }}
+        initialStep={jitPushPrompt?.step || 'enable'}
         onEnabled={() => {
           setPushEnabled(true);
           showNotice('Üzenet-értesítések bekapcsolva ✓');
-          setJitPushPrompt(null);
         }}
+        onRideChoiceDone={() => markRidePushAsked(session?.user?.id)}
       />
 
       <InstallPushGuideModal
