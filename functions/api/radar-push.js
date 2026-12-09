@@ -241,6 +241,18 @@ async function verifyBetaMember(userId, env) {
   return Boolean(profile.beta_approved || profile.is_admin);
 }
 
+// Utólag kideríthető legyen, kinek ment ki a fuvar-értesítés és mit válaszolt a push-szolgáltató.
+// Nem kritikus: ha a mentés nem sikerül, az értesítés attól még kiment.
+async function saveRidePushResult(env, rideId, pushResult) {
+  try {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/rides?id=eq.${encodeURIComponent(rideId)}`, {
+      method: 'PATCH',
+      headers: getServiceHeaders(env),
+      body: JSON.stringify({ push_result: { ...pushResult, at: new Date().toISOString() } })
+    });
+  } catch {}
+}
+
 async function dispatchToSubscriptions(subs, payload, env) {
   let sent = 0;
   let failed = 0;
@@ -367,6 +379,7 @@ export async function onRequestPost(context) {
     );
     const subs = subRes.ok ? await subRes.json() : [];
     if (!subs.length) {
+      await saveRidePushResult(env, ride.id, { targets: 0, sent: 0, failed: 0 });
       return jsonResp({ ok: true, sent: 0, failed: 0 });
     }
 
@@ -426,7 +439,7 @@ export async function onRequestPost(context) {
     const subCat = ride.kind === 'ask' ? 'ride_ask' : 'ride_offer';
     const catFilter = encodeURIComponent(`{"${subCat}"}`);
     const subRes = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/push_subscriptions?categories=cs.${catFilter}&user_id=neq.${encodeURIComponent(user.id)}&select=endpoint,p256dh,auth`,
+      `${env.SUPABASE_URL}/rest/v1/push_subscriptions?categories=cs.${catFilter}&user_id=neq.${encodeURIComponent(user.id)}&select=id,endpoint,p256dh,auth`,
       { headers: getServiceHeaders(env) }
     );
     const subs = subRes.ok ? await subRes.json() : [];
@@ -456,6 +469,15 @@ export async function onRequestPost(context) {
       },
       env
     );
+    await saveRidePushResult(env, ride.id, {
+      targets: subs.length,
+      sent: result.sent,
+      failed: result.failed,
+      deliveries: subs.map((sub, i) => ({
+        subscription_id: sub.id,
+        ...(result.statuses?.[i] || {})
+      }))
+    });
     return jsonResp({ ok: true, ...result });
   }
 
@@ -509,7 +531,7 @@ export async function onRequestPost(context) {
     );
     const subs = subRes.ok ? await subRes.json() : [];
 
-    const cleanTitle = agr.ride_id
+    const genericTitle = agr.ride_id
       ? 'Új fuvar-üzenet'
       : agr.favor_id
       ? 'Új Kaláka-üzenet'
@@ -518,10 +540,27 @@ export async function onRequestPost(context) {
 
     let result = { sent: 0, failed: 0 };
     if (subs.length > 0) {
+      // A push címében a küldő neve áll, hogy több beszélgetésnél is látszódjon, ki írt.
+      let pushTitle = genericTitle;
+      try {
+        const nameRes = await fetch(
+          `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=display_name`,
+          { headers: getServiceHeaders(env) }
+        );
+        const nameRows = nameRes.ok ? await nameRes.json() : [];
+        const senderName = String(nameRows[0]?.display_name || '').trim().slice(0, 40);
+        if (senderName) {
+          pushTitle = agr.ride_id
+            ? `${senderName} írt (fuvar)`
+            : agr.favor_id
+            ? `${senderName} írt (Kaláka)`
+            : `${senderName} írt`;
+        }
+      } catch {}
       result = await dispatchToSubscriptions(
         subs,
         {
-          title: cleanTitle,
+          title: pushTitle,
           body: cleanBody,
           tag: `kalaka-agr-${agr.id}`,
           url: `/?open=messages&agr=${encodeURIComponent(agr.id)}`,
@@ -538,7 +577,7 @@ export async function onRequestPost(context) {
         senderId: user.id,
         agrId: agr.id,
         latestMsgId: latestMsg.id,
-        title: cleanTitle
+        title: genericTitle
       });
     }
 
