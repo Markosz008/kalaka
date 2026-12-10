@@ -1,0 +1,61 @@
+import React from 'react';
+import {
+  getDayChipLabel,
+  getUpcomingDayOffsets,
+  resolveEffectiveDayOffset,
+  toIsoDateInputValue,
+  dayOffsetFromDateInput,
+  MAX_DAY_OFFSET
+} from '../lib/appStorage.js';
+
+// Napválasztó sáv a fuvar kiírásához: Ma · Holnap · Szo 12. · … · Más nap…
+export default function DayChips({ value = 0, onChange, timeStr }) {
+  const { offset: effective, autoShifted } = resolveEffectiveDayOffset(timeStr, value);
+  const quickOffsets = getUpcomingDayOffsets(7);
+  const isCustom = effective >= 7;
+
+  const chipClass = (active) =>
+    `shrink-0 text-[0.6875rem] font-bold border px-2.5 py-1 rounded-lg transition ${
+      active
+        ? 'bg-pilis text-white border-pilis'
+        : 'bg-white hover:bg-pilis-soft text-pilis border-[#DFD9CE]'
+    }`;
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="Indulás napja">
+        {quickOffsets.map((off) => (
+          <button
+            key={off}
+            type="button"
+            aria-pressed={effective === off}
+            onClick={() => onChange(off)}
+            className={chipClass(effective === off)}
+          >
+            {getDayChipLabel(off)}
+          </button>
+        ))}
+        <label className={`${chipClass(isCustom)} relative cursor-pointer`}>
+          {isCustom ? getDayChipLabel(effective) : 'Más nap…'}
+          <input
+            type="date"
+            aria-label="Más nap választása"
+            min={toIsoDateInputValue(0)}
+            max={toIsoDateInputValue(MAX_DAY_OFFSET)}
+            value={toIsoDateInputValue(effective)}
+            onChange={(e) => {
+              const off = dayOffsetFromDateInput(e.target.value);
+              if (off !== null) onChange(off);
+            }}
+            className="absolute inset-0 opacity-0 cursor-pointer"
+          />
+        </label>
+      </div>
+      {autoShifted && (
+        <p className="text-[0.6875rem] font-semibold text-terracotta">
+          Ez az időpont ma már elmúlt, holnapra tettük.
+        </p>
+      )}
+    </div>
+  );
+}

@@ -443,6 +443,8 @@ export default function App() {
     setInlineComposerMode,
     inlineTime,
     setInlineTime,
+    inlineDayOffset,
+    setInlineDayOffset,
     inlineSchedule,
     setInlineSchedule,
     inlineSeats,
@@ -468,6 +470,8 @@ export default function App() {
     setNewToCoords,
     newTime,
     setNewTime,
+    newDayOffset,
+    setNewDayOffset,
     newScheduleText,
     setNewScheduleText,
     newSeats,
@@ -932,6 +936,8 @@ export default function App() {
           setInlineComposerMode={setInlineComposerMode}
           inlineTime={inlineTime}
           setInlineTime={setInlineTime}
+          inlineDayOffset={inlineDayOffset}
+          setInlineDayOffset={setInlineDayOffset}
           inlineSeats={inlineSeats}
           setInlineSeats={setInlineSeats}
           inlineSchedule={inlineSchedule}
@@ -993,6 +999,7 @@ export default function App() {
               setNewFromCoords(fromCoords);
               setNewToCoords(toCoords);
               setNewKind('offer');
+              setNewDayOffset(0);
               setShowNewModal(true);
             }}
           />
@@ -1084,6 +1091,7 @@ export default function App() {
             setNewFromCoords(fromCoords);
             setNewToCoords(toCoords);
           }
+          setNewDayOffset(0);
           setShowNewModal(true);
         }}
       />
@@ -1120,6 +1128,8 @@ export default function App() {
         setNewToCoords={setNewToCoords}
         newTime={newTime}
         setNewTime={setNewTime}
+        newDayOffset={newDayOffset}
+        setNewDayOffset={setNewDayOffset}
         newSeats={newSeats}
         setNewSeats={setNewSeats}
         newScheduleText={newScheduleText}

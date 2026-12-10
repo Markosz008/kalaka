@@ -270,3 +270,76 @@ export function formatDayLabelFromIso(isoStr, isRec = false, schedLabel = null) 
   if (diffDays === 1) return 'Holnap';
   return dt.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
 }
+
+// ---- Napválasztás a fuvar kiírásához ----
+// A napot "mától számított eltolásként" tároljuk (0 = ma, 1 = holnap, ...), így nincs időzóna-gond.
+const HU_WEEKDAY_SHORT = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+const HU_WEEKDAY_LONG = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
+export const MAX_DAY_OFFSET = 14;
+
+function dateForOffset(offset) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + offset);
+  return d;
+}
+
+export function getDayChipLabel(offset) {
+  if (offset === 0) return 'Ma';
+  if (offset === 1) return 'Holnap';
+  const d = dateForOffset(offset);
+  return `${HU_WEEKDAY_SHORT[d.getDay()]} ${d.getDate()}.`;
+}
+
+// Gombfeliratba: "ma", "holnap", "szombat", két héten belül hét napján túl dátummal.
+export function getDayPhrase(offset) {
+  if (offset === 0) return 'ma';
+  if (offset === 1) return 'holnap';
+  const d = dateForOffset(offset);
+  const weekday = HU_WEEKDAY_LONG[d.getDay()];
+  if (offset < 7) return weekday;
+  return `${d.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })} (${weekday})`;
+}
+
+export function getUpcomingDayOffsets(count = 7) {
+  return Array.from({ length: count }, (_, i) => i);
+}
+
+// Ha a választott nap "ma", de az időpont már elmúlt, holnapra kerül (ezt jelezzük is a felhasználónak).
+export function resolveEffectiveDayOffset(hhmm, dayOffset = 0) {
+  const offset = Number.isFinite(dayOffset) ? Math.max(0, Math.min(MAX_DAY_OFFSET, dayOffset)) : 0;
+  if (offset !== 0) return { offset, autoShifted: false };
+  if (!hhmm || !hhmm.includes(':')) return { offset: 0, autoShifted: false };
+  const [hh, mm] = hhmm.split(':').map(Number);
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return { offset: 0, autoShifted: false };
+  const target = new Date();
+  target.setHours(hh, mm, 0, 0);
+  return target.getTime() < Date.now() - 60000
+    ? { offset: 1, autoShifted: true }
+    : { offset: 0, autoShifted: false };
+}
+
+export function dayOffsetFromIso(isoStr) {
+  if (!isoStr) return 0;
+  const dt = new Date(isoStr);
+  if (Number.isNaN(dt.getTime())) return 0;
+  const target = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+  const diff = Math.round((target - dateForOffset(0).getTime()) / 86400000);
+  return Math.max(0, Math.min(MAX_DAY_OFFSET, diff));
+}
+
+export function toIsoDateInputValue(offset) {
+  const d = dateForOffset(offset);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+export function dayOffsetFromDateInput(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  if (!m) return null;
+  const picked = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+  const diff = Math.round((picked - dateForOffset(0).getTime()) / 86400000);
+  if (diff < 0 || diff > MAX_DAY_OFFSET) return null;
+  return diff;
+}

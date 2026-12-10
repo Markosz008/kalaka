@@ -2,11 +2,13 @@ import React from 'react';
 import AddressAutocompleteInput from './AddressAutocompleteInput.jsx';
 import InteractiveRouteMap from './InteractiveRouteMap.jsx';
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
+import DayChips from './DayChips.jsx';
 import {
   getUpcomingRoundTimeSlots,
-  resolveAutoDayForTime,
   recordPersonalRoutine,
-  getPersonalRoutines
+  getPersonalRoutines,
+  getDayChipLabel,
+  resolveEffectiveDayOffset
 } from '../lib/appStorage.js';
 
 export default function RidesRoutePanel({
@@ -48,6 +50,8 @@ export default function RidesRoutePanel({
   setInlineComposerMode,
   inlineTime,
   setInlineTime,
+  inlineDayOffset = 0,
+  setInlineDayOffset,
   inlineSeats,
   setInlineSeats,
   inlineSchedule,
@@ -400,7 +404,7 @@ export default function RidesRoutePanel({
                     />
                     {inlineComposerMode !== 'recurring' && (
                       <span className="text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis shrink-0">
-                        {resolveAutoDayForTime(inlineTime, false)}
+                        {getDayChipLabel(resolveEffectiveDayOffset(inlineTime, inlineDayOffset).offset)}
                       </span>
                     )}
                   </div>
@@ -418,6 +422,16 @@ export default function RidesRoutePanel({
                     </option>
                   ))}
                 </select>
+
+                {inlineComposerMode !== 'recurring' && (
+                  <div className="col-span-2">
+                    <DayChips
+                      value={inlineDayOffset}
+                      onChange={(off) => setInlineDayOffset && setInlineDayOffset(off)}
+                      timeStr={inlineTime}
+                    />
+                  </div>
+                )}
 
                 {inlineComposerMode !== 'recurring' ? (
                   <div className="col-span-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -475,7 +489,13 @@ export default function RidesRoutePanel({
                   disabled={inlineSaving}
                   className="shrink-0 bg-pilis hover:bg-pilis-light text-white font-bold text-xs px-4 py-2 rounded-xl shadow-sm transition"
                 >
-                  {inlineSaving ? 'Mentés...' : 'Közzététel'}
+                  {inlineSaving
+                    ? 'Mentés...'
+                    : inlineComposerMode === 'recurring'
+                    ? 'Közzététel'
+                    : `Közzététel · ${getDayChipLabel(
+                        resolveEffectiveDayOffset(inlineTime, inlineDayOffset).offset
+                      )} ${inlineTime}`}
                 </button>
               </div>
             </form>

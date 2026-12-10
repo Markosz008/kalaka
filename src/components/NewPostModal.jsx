@@ -1,7 +1,12 @@
 import React from 'react';
 import AddressAutocompleteInput from './AddressAutocompleteInput.jsx';
 import { VALIDITY_OPTIONS } from '../constants/szentendreData.js';
-import { getUpcomingRoundTimeSlots, resolveAutoDayForTime } from '../lib/appStorage.js';
+import {
+  getUpcomingRoundTimeSlots,
+  getDayChipLabel,
+  resolveEffectiveDayOffset
+} from '../lib/appStorage.js';
+import DayChips from './DayChips.jsx';
 import ScrollLock from './ScrollLock.jsx';
 
 export default function NewPostModal({
@@ -19,6 +24,8 @@ export default function NewPostModal({
   setNewToCoords,
   newTime,
   setNewTime,
+  newDayOffset = 0,
+  setNewDayOffset,
   newSeats,
   setNewSeats,
   newScheduleText,
@@ -171,7 +178,7 @@ export default function NewPostModal({
                 />
                 {newKind !== 'recurring' && (
                   <span className="text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis">
-                    {resolveAutoDayForTime(newTime, false)}
+                    {getDayChipLabel(resolveEffectiveDayOffset(newTime, newDayOffset).offset)}
                   </span>
                 )}
               </div>
@@ -188,6 +195,14 @@ export default function NewPostModal({
                 ))}
               </select>
             </div>
+
+            {newKind !== 'recurring' && (
+              <DayChips
+                value={newDayOffset}
+                onChange={(off) => setNewDayOffset && setNewDayOffset(off)}
+                timeStr={newTime}
+              />
+            )}
 
             {newKind !== 'recurring' ? (
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -287,7 +302,13 @@ export default function NewPostModal({
           type="submit"
           className="w-full bg-pilis text-white font-bold py-3 rounded-xl text-sm"
         >
-          {editingItemId ? 'Módosítások mentése' : 'Közzététel'}
+          {editingItemId
+            ? 'Módosítások mentése'
+            : newKind === 'offer' || newKind === 'ask'
+            ? `Közzététel · ${getDayChipLabel(
+                resolveEffectiveDayOffset(newTime, newDayOffset).offset
+              )} ${newTime}`
+            : 'Közzététel'}
         </button>
       </form>
     </div>

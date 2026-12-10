@@ -7,13 +7,18 @@ import {
   geocodeAddressFallback,
   getNextQuarterHourHHMM,
   getPersonalRoutines,
-  recordPersonalRoutine
+  recordPersonalRoutine,
+  resolveEffectiveDayOffset,
+  dayOffsetFromIso
 } from '../lib/appStorage.js';
 
-function computeRideTiming(timeStr, isRec, actualKind) {
+export function computeRideTiming(timeStr, isRec, actualKind, dayOffset = 0) {
   const [hh, mm] = (timeStr || '05:50').split(':').map(Number);
   const dep = new Date();
   dep.setHours(Number.isFinite(hh) ? hh : 5, Number.isFinite(mm) ? mm : 50, 0, 0);
+  // Rendszeres fuvarnál nincs napválasztás; egyébként a választott nap (ma esetén, ha elmúlt: holnap).
+  const { offset } = isRec ? { offset: 0 } : resolveEffectiveDayOffset(timeStr, dayOffset);
+  dep.setDate(dep.getDate() + offset);
   if (dep < new Date()) dep.setDate(dep.getDate() + 1);
 
   const exp = isRec
@@ -61,6 +66,7 @@ export function usePostCrud({
 }) {
   const [inlineComposerMode, setInlineComposerMode] = useState(null);
   const [inlineTime, setInlineTime] = useState(() => getNextQuarterHourHHMM());
+  const [inlineDayOffset, setInlineDayOffset] = useState(0);
   const [inlineSchedule, setInlineSchedule] = useState('Munkanapokon (H–P)');
   const [inlineSeats, setInlineSeats] = useState(3);
   const [inlineNote, setInlineNote] = useState('');
@@ -76,6 +82,7 @@ export function usePostCrud({
   const [newFromCoords, setNewFromCoords] = useState(null);
   const [newToCoords, setNewToCoords] = useState(null);
   const [newTime, setNewTime] = useState('05:50');
+  const [newDayOffset, setNewDayOffset] = useState(0);
   const [newScheduleText, setNewScheduleText] = useState('Munkanapokon (H–P)');
   const [newSeats, setNewSeats] = useState(3);
   const [newValidMins, setNewValidMins] = useState(720);
@@ -95,7 +102,7 @@ export function usePostCrud({
     try {
       const isRec = inlineComposerMode === 'recurring';
       const dbKind = inlineComposerMode === 'ask' ? 'ask' : 'offer';
-      const { depIso, expIso } = computeRideTiming(inlineTime, isRec, dbKind);
+      const { depIso, expIso } = computeRideTiming(inlineTime, isRec, dbKind, inlineDayOffset);
 
       const startPt = fromCoords || resolveCoordsFromText(filterFrom) || (await geocodeAddressFallback(filterFrom));
       const endPt = toCoords || resolveCoordsFromText(filterTo) || (await geocodeAddressFallback(filterTo));
@@ -141,6 +148,7 @@ export function usePostCrud({
       await fetchAllLiveData(session.user.id);
       setInlineComposerMode(null);
       setInlineNote('');
+      setInlineDayOffset(0);
       showNotice('Útvonal közzétéve ✓');
       maybeOpenJitPushPrompt(
         'Szóljunk, ha jelentkezik valaki az utadra?',
@@ -195,6 +203,7 @@ export function usePostCrud({
         : null
     );
     setNewTime(ride.time_label || '05:50');
+    setNewDayOffset(dayOffsetFromIso(ride.departure_at));
     setNewScheduleText(ride.schedule_text || 'Munkanapokon (H–P)');
     setNewSeats(ride.seats || 3);
     setNewNote(ride.note || '');
@@ -250,7 +259,7 @@ export function usePostCrud({
       if (!newFrom.trim() || !newTo.trim()) return;
       const isRec = newKind === 'recurring';
       const actualKind = isRec ? 'offer' : newKind;
-      const { depIso, expIso } = computeRideTiming(newTime, isRec, actualKind);
+      const { depIso, expIso } = computeRideTiming(newTime, isRec, actualKind, newDayOffset);
 
       const startPt = newFromCoords || resolveCoordsFromText(newFrom);
       const endPt = newToCoords || resolveCoordsFromText(newTo);
@@ -309,6 +318,7 @@ export function usePostCrud({
     setNewFrom('');
     setNewTo('');
     setNewNote('');
+    setNewDayOffset(0);
     showNotice(wasEditing ? 'Módosítások mentve ✓' : 'Közzétéve ✓');
     fetchAllLiveData(session.user.id);
     if (!wasEditing) {
@@ -326,6 +336,8 @@ export function usePostCrud({
     setInlineComposerMode,
     inlineTime,
     setInlineTime,
+    inlineDayOffset,
+    setInlineDayOffset,
     inlineSchedule,
     setInlineSchedule,
     inlineSeats,
@@ -351,6 +363,8 @@ export function usePostCrud({
     setNewToCoords,
     newTime,
     setNewTime,
+    newDayOffset,
+    setNewDayOffset,
     newScheduleText,
     setNewScheduleText,
     newSeats,

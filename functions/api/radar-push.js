@@ -241,6 +241,22 @@ async function verifyBetaMember(userId, env) {
   return Boolean(profile.beta_approved || profile.is_admin);
 }
 
+// Indulás a push szövegébe: "ma 07:40", "holnap 07:40", "szombat 07:40" vagy "dec. 20. 07:40".
+export function formatDepartureForPush(isoStr, now = new Date()) {
+  const dep = new Date(isoStr);
+  if (Number.isNaN(dep.getTime())) return '';
+  const tz = 'Europe/Budapest';
+  const time = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(dep);
+  const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(d); // YYYY-MM-DD
+  const diffDays = Math.round((Date.parse(dayKey(dep)) - Date.parse(dayKey(now))) / 86400000);
+  let day;
+  if (diffDays <= 0) day = 'ma';
+  else if (diffDays === 1) day = 'holnap';
+  else if (diffDays < 7) day = new Intl.DateTimeFormat('hu-HU', { weekday: 'long', timeZone: tz }).format(dep);
+  else day = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric', timeZone: tz }).format(dep);
+  return `${day} ${time}`;
+}
+
 // Utólag kideríthető legyen, kinek ment ki a fuvar-értesítés és mit válaszolt a push-szolgáltató.
 // Nem kritikus: ha a mentés nem sikerül, az értesítés attól még kiment.
 async function saveRidePushResult(env, rideId, pushResult) {
@@ -379,7 +395,6 @@ export async function onRequestPost(context) {
     );
     const subs = subRes.ok ? await subRes.json() : [];
     if (!subs.length) {
-      await saveRidePushResult(env, ride.id, { targets: 0, sent: 0, failed: 0 });
       return jsonResp({ ok: true, sent: 0, failed: 0 });
     }
 
@@ -444,17 +459,14 @@ export async function onRequestPost(context) {
     );
     const subs = subRes.ok ? await subRes.json() : [];
     if (!subs.length) {
+      await saveRidePushResult(env, ride.id, { targets: 0, sent: 0, failed: 0 });
       return jsonResp({ ok: true, sent: 0, failed: 0 });
     }
 
     let depLabel = '';
     if (ride.departure_at) {
       try {
-        depLabel = new Intl.DateTimeFormat('hu-HU', {
-          hour: '2-digit',
-          minute: '2-digit',
-          timeZone: 'Europe/Budapest'
-        }).format(new Date(ride.departure_at));
+        depLabel = formatDepartureForPush(ride.departure_at);
       } catch {}
     }
 
