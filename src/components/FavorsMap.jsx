@@ -84,6 +84,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
       map.remove();
       mapRef.current = null;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a térkép egyszer jön létre; a teljes képernyős váltást külön hatás kezeli
   }, [showMap]);
 
   useEffect(() => {

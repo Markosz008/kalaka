@@ -14,9 +14,7 @@ import {
   VECTOR_STYLE_URL,
   registerMapCategoryIcons,
   getSavedProIds,
-  isLivePresenceActive,
-  formatRemainingLiveTime,
-  buildNavigationUrl
+  isLivePresenceActive
 } from '../lib/prosHelpers.js';
 
 export default function ProsDirectoryView({
@@ -219,6 +217,7 @@ export default function ProsDirectoryView({
 
   useEffect(() => {
     loadInteractionAndEndorsementState();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a betöltő függvény minden rendereléskor új, de csak ezekre kell újratölteni
   }, [currentUserId, isAdminUser, pros?.length]);
 
   const handleSubmitClaim = async (e, pro) => {
@@ -267,6 +266,7 @@ export default function ProsDirectoryView({
     if (!selectedPro) return;
     const updated = (pros || []).find((p) => p.id === selectedPro.id);
     if (updated) setSelectedPro(updated);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a kiválasztott szakit csak új lista érkezésekor frissítjük
   }, [pros]);
 
   const filteredPros = useMemo(() => {

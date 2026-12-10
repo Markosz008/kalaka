@@ -133,6 +133,7 @@ export default function DetourPreviewMap({
       markers.forEach((m) => m.remove());
       map.remove();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a koordináta-mezőkre figyelünk, nem az objektumokra (különben minden rendereléskor újrarajzolna)
   }, [
     originCoords?.lat,
     originCoords?.lng,

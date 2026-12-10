@@ -98,6 +98,7 @@ export default function RideInlineMap({ originCoords, destCoords, pickupCoords, 
       map.remove();
       mapRef.current = null;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a koordináta-mezőkre figyelünk, nem az objektumokra
   }, [originCoords?.lat, originCoords?.lng, destCoords?.lat, destCoords?.lng]);
 
   // A felszállópont jelölője a kiválasztott megállóval együtt mozog, a térkép nem töltődik újra.
@@ -116,6 +117,7 @@ export default function RideInlineMap({ originCoords, destCoords, pickupCoords, 
     })
       .setLngLat([pickupCoords.lng, pickupCoords.lat])
       .addTo(map);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a koordináta-mezőkre figyelünk, nem az objektumokra
   }, [pickupCoords?.lat, pickupCoords?.lng, pickupLabel]);
 
   if (!originCoords || !destCoords) {

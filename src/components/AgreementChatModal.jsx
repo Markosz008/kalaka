@@ -41,7 +41,6 @@ export default function AgreementChatModal({
     liveAgr,
     setLiveAgr,
     gpsErrorMsg,
-    setGpsErrorMsg,
     gpsActive,
     isLiveDbAgreement
   } = useAgreementSync(agreement, currentUser?.id);
@@ -86,6 +85,7 @@ export default function AgreementChatModal({
     setEditingCar(false);
     setCarDraft(agreement?.car_info || '');
     setErrorBanner(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a piszkozatot csak másik megállapodás megnyitásakor töltjük újra
   }, [agreement?.id]);
 
   const handleSaveRideCar = async (e) => {

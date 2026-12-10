@@ -24,20 +24,6 @@ function createPinElement(letter, bgColor) {
   return el;
 }
 
-function resolveAlertCoords(msgText) {
-  const s = (msgText || '').toLowerCase();
-  if (s.includes('hév') || s.includes('hev') || s.includes('p+r')) {
-    return { lat: 47.6602, lng: 19.0738 };
-  }
-  if (s.includes('pismány') || s.includes('pismany') || s.includes('sztaravoda')) {
-    return { lat: 47.6852, lng: 19.0645 };
-  }
-  if (s.includes('izbég') || s.includes('izbeg') || s.includes('szarvashegy')) {
-    return { lat: 47.6782, lng: 19.0485 };
-  }
-  return { lat: 47.6761, lng: 19.0754 };
-}
-
 export default function InteractiveRouteMap({
   rides = [],
   roadAlerts = [],
@@ -56,8 +42,10 @@ export default function InteractiveRouteMap({
   const markerARef = useRef(null);
   const markerBRef = useRef(null);
   const rideMarkersRef = useRef([]);
-  const alertMarkersRef = useRef([]);
   const onPickLocationRef = useRef(onPickLocation);
+  // A térkép kattintáskezelője egyszer jön létre, ezért a kiválasztott fuvart refből olvassa (mindig a friss értéket).
+  const selectedRideRef = useRef(selectedRide);
+  selectedRideRef.current = selectedRide;
 
   useEffect(() => {
     onPickLocationRef.current = onPickLocation;
@@ -69,12 +57,14 @@ export default function InteractiveRouteMap({
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState(false);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a függő hatások a lat/lng mezőkre figyelnek
   const effectiveFrom = selectedRide
     ? selectedRide.origin_lat && selectedRide.origin_lng
       ? { lat: Number(selectedRide.origin_lat), lng: Number(selectedRide.origin_lng) }
       : resolveCoordsFromText(selectedRide.origin_text)
     : fromCoords;
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a függő hatások a lat/lng mezőkre figyelnek
   const effectiveTo = selectedRide
     ? selectedRide.dest_lat && selectedRide.dest_lng
       ? { lat: Number(selectedRide.dest_lat), lng: Number(selectedRide.dest_lng) }
@@ -126,7 +116,7 @@ export default function InteractiveRouteMap({
       });
 
       map.on('click', async (e) => {
-        if (!onPickLocationRef.current || selectedRide) return;
+        if (!onPickLocationRef.current || selectedRideRef.current) return;
         const { lat, lng } = e.lngLat;
         try {
           const res = await fetch(
@@ -328,6 +318,7 @@ export default function InteractiveRouteMap({
     return () => {
       cancelled = true;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a koordináta-mezőkre figyelünk; a visszahívást refen keresztül érjük el
   }, [effectiveFrom?.lat, effectiveFrom?.lng, effectiveTo?.lat, effectiveTo?.lng, mapReady, selectedRide]);
 
   useEffect(() => {

@@ -150,6 +150,7 @@ export function useAgreementSync(agreement, currentUserId) {
       }
       supabase.removeChannel(channel);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a feliratkozás csak másik megállapodás megnyitásakor épül újra
   }, [agreement?.id]);
 
   useEffect(() => {

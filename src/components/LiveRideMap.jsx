@@ -106,6 +106,7 @@ export default function LiveRideMap({
         map.easeTo({ center: [passengerCoord.lng, passengerCoord.lat], zoom: 15, duration: animate ? 500 : 0 });
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a koordináta-mezőkre figyelünk, nem az objektumokra
     [driverCoord?.lat, driverCoord?.lng, passengerCoord?.lat, passengerCoord?.lng]
   );
 
@@ -156,6 +157,7 @@ export default function LiveRideMap({
       }
       mapRef.current = null;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a térkép egyszer jön létre; a későbbi pozíciókat külön hatás kezeli
   }, []);
 
   useEffect(() => {
@@ -214,6 +216,7 @@ export default function LiveRideMap({
     } else if (!fittedPairRef.current && (driverCoord || passengerCoord)) {
       fitView(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a koordináta-mezőkre figyelünk, nem az objektumokra
   }, [
     mapReady,
     driverCoord?.lat,

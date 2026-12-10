@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { lazyWithRetry } from './lib/lazyWithRetry.js';
 import { supabase, isSupabaseConfigured } from './lib/supabase.js';
-import {
-  resolveCoordsFromText,
-  maskAddressForPublic
-} from './constants/szentendreData.js';
+import { resolveCoordsFromText } from './constants/szentendreData.js';
 import HeaderRoadBar from './components/HeaderRoadBar.jsx';
 import { stripAccents } from './components/AddressAutocompleteInput.jsx';
 import AgreementChatModal from './components/AgreementChatModal.jsx';
@@ -107,10 +104,6 @@ export default function App() {
   const [showRoadModal, setShowRoadModal] = useState(false);
   const [showLegalModal, setShowLegalModal] = useState(false);
 
-  const [customRoadText, setCustomRoadText] = useState('');
-  const [customRoadLevel, setCustomRoadLevel] = useState('warn');
-  const [selectedRoadHub, setSelectedRoadHub] = useState('11-es út');
-  const roadInputRef = useRef(null);
 
   const {
     session,
@@ -192,7 +185,7 @@ export default function App() {
       } catch {}
       showNotice('Elmentve a saját helyeid közé ★');
     },
-    [savedPlaces, session?.user?.id, showNotice]
+    [savedPlaces, session?.user?.id, showNotice, setSavedPlaces]
   );
 
   useEffect(() => {
@@ -709,18 +702,8 @@ export default function App() {
       setPendingNotifAgrId(null);
       handleOpenAgreement(target);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- csak az értesítés vagy a megállapodások változásakor kell lefutnia
   }, [pendingNotifAgrId, myAgreements]);
-
-  const handleSelectRoadPrefix = (prefix) => {
-    setSelectedRoadHub(prefix);
-    setCustomRoadText((prev) => {
-      const stripped = (prev || '')
-        .replace(/^(11-es út|HÉV \/ P\+R|Pismány \/ Sztaravoda|Izbég \/ Szarvashegy):\s*/i, '')
-        .trim();
-      return stripped ? `${prefix}: ${stripped}` : `${prefix}: `;
-    });
-    setTimeout(() => roadInputRef.current?.focus(), 20);
-  };
 
   const handleSubmitCityAlert = async ({ category, zone, level, message }) => {
     const cleanMsg = (message || '').trim();
