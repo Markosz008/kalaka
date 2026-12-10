@@ -3,7 +3,11 @@ import { computeStopsAlongRoute } from './routing.js';
 import {
   formatAgreementRideTitle,
   getReadTimestamps,
-  formatDayLabelFromIso
+  formatDayLabelFromIso,
+  parseScheduleDays,
+  nextRecurringDeparture,
+  formatScheduleShort,
+  dayChipForDate
 } from './appStorage.js';
 
 export const DEFAULT_PROFILE = {
@@ -92,14 +96,16 @@ export async function fetchLiveSnapshot(currentUserId) {
       const cleanNote = recMatch ? recMatch[2] : r.note;
 
       let effectiveDepIso = r.departure_at;
+      // Rendszeres útnál a következő olyan napra tesszük, ami szerepel a választott napok között
+      // (pl. csütörtöki kivételnél csütörtökön már a pénteki indulás látszik).
+      const scheduleDays = isRec ? parseScheduleDays(scheduleLabel) : null;
+      let recurringChip = null;
       if (isRec) {
-        const [hh, mm] = timeStr.split(':').map(Number);
-        const nextDep = new Date();
-        nextDep.setHours(hh || 6, mm || 0, 0, 0);
-        if (nextDep.getTime() < Date.now() - 15 * 60000) {
-          nextDep.setDate(nextDep.getDate() + 1);
+        const nextDep = nextRecurringDeparture(timeStr, scheduleDays, 15);
+        if (nextDep) {
+          effectiveDepIso = nextDep.toISOString();
+          recurringChip = `${dayChipForDate(nextDep)} · ${formatScheduleShort(scheduleDays)}`;
         }
-        effectiveDepIso = nextDep.toISOString();
       }
 
       let fixedOriginLat = r.origin_lat;
@@ -131,7 +137,8 @@ export async function fetchLiveSnapshot(currentUserId) {
         schedule_text: scheduleLabel,
         depart_time: timeStr,
         time_label: timeStr,
-        date_label: formatDayLabelFromIso(effectiveDepIso, isRec, scheduleLabel),
+        schedule_days: scheduleDays,
+        date_label: recurringChip || formatDayLabelFromIso(effectiveDepIso, isRec, scheduleLabel),
         stops: []
       };
     });

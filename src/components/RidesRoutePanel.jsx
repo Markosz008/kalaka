@@ -7,6 +7,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 const InteractiveRouteMap = lazyWithRetry(() => import('./InteractiveRouteMap.jsx'));
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
 import DayChips from './DayChips.jsx';
+import WeekdayToggles from './WeekdayToggles.jsx';
 import {
   getUpcomingRoundTimeSlots,
   recordPersonalRoutine,
@@ -465,18 +466,11 @@ export default function RidesRoutePanel({
                     ))}
                   </div>
                 ) : (
-                  <select
+                  <WeekdayToggles
                     value={inlineSchedule}
-                    onChange={(e) => setInlineSchedule(e.target.value)}
-                    aria-label="Rendszeres ütemezés"
-                    className="col-span-2 bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs font-bold"
-                  >
-                    <option value="Munkanapokon (H–P)">Munkanapokon (H–P)</option>
-                    <option value="Minden nap">Minden nap</option>
-                    <option value="Hétvégén (Szo–V)">Hétvégén (Szo–V)</option>
-                    <option value="Hétfő, Szerda, Péntek">Hétfő, Szerda, Péntek</option>
-                    <option value="Kedd, Csütörtök">Kedd, Csütörtök</option>
-                  </select>
+                    onChange={setInlineSchedule}
+                    className="col-span-2"
+                  />
                 )}
               </div>
 

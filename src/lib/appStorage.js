@@ -343,3 +343,85 @@ export function dayOffsetFromDateInput(value) {
   if (diff < 0 || diff > MAX_DAY_OFFSET) return null;
   return diff;
 }
+
+// ---- Rendszeres utak napjai ----
+// A napokat a JS getDay() szerint tároljuk: 0 = vasárnap, 1 = hétfő, ... 6 = szombat.
+// A címke ember által olvasható marad (a fuvar megjegyzésébe kerül), és visszafelé is értelmezhető.
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const HU_DAY_LONG_CAP = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'];
+const WORKDAYS = [1, 2, 3, 4, 5];
+
+const sameDays = (a, b) => a.length === b.length && a.every((d) => b.includes(d));
+const sortDays = (days) => WEEK_ORDER.filter((d) => days.includes(d));
+
+export function getWeekdayShort(day) {
+  return HU_WEEKDAY_SHORT[day];
+}
+
+export function parseScheduleDays(label) {
+  const raw = String(label || '').trim();
+  const low = stripAccents(raw);
+  if (!raw || low.startsWith('munkanap')) return [...WORKDAYS];
+  if (low.startsWith('minden nap')) return [...WEEK_ORDER];
+  if (low.startsWith('hetvege')) return [6, 0];
+  const tokenMap = {
+    h: 1, hetfo: 1, k: 2, kedd: 2, sze: 3, szerda: 3, cs: 4, csutortok: 4,
+    p: 5, pentek: 5, szo: 6, szombat: 6, v: 0, vasarnap: 0
+  };
+  const days = [];
+  for (const tok of low.split(/[,\s]+/).filter(Boolean)) {
+    const d = tokenMap[tok.replace(/[^a-z]/g, '')];
+    if (d !== undefined && !days.includes(d)) days.push(d);
+  }
+  return days.length ? sortDays(days) : [...WORKDAYS];
+}
+
+// A megjegyzésbe mentett címke (a régi formátumokkal kompatibilis).
+export function formatScheduleLabel(days) {
+  const d = sortDays(days);
+  if (sameDays(d, WORKDAYS)) return 'Munkanapokon (H–P)';
+  if (d.length === 7) return 'Minden nap';
+  if (sameDays(d, [6, 0])) return 'Hétvégén (Szo–V)';
+  return d.map((x) => HU_DAY_LONG_CAP[x]).join(', ');
+}
+
+// Rövid felirat a fuvarkártyára: "H–P", "Minden nap", "Szo–V" vagy "H, K, Sze, P".
+export function formatScheduleShort(days) {
+  const d = sortDays(days);
+  if (sameDays(d, WORKDAYS)) return 'H–P';
+  if (d.length === 7) return 'Minden nap';
+  if (sameDays(d, [6, 0])) return 'Szo–V';
+  return d.map((x) => HU_WEEKDAY_SHORT[x]).join(', ');
+}
+
+// Szöveges összefoglaló a napválasztó alá: "Munkanapokon", "hétfő, kedd, szerda, péntek".
+export function describeScheduleDays(days) {
+  const d = sortDays(days);
+  if (sameDays(d, WORKDAYS)) return 'Munkanapokon (hétfőtől péntekig)';
+  if (d.length === 7) return 'Minden nap';
+  if (sameDays(d, [6, 0])) return 'Hétvégén';
+  const names = d.map((x) => HU_WEEKDAY_LONG[x]);
+  const text = names.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// A következő indulás a választott napok közül (a mai is számít, ha még nem múlt el graceMin percnél régebben).
+export function nextRecurringDeparture(hhmm, days, graceMin = 15, now = new Date()) {
+  const [hh, mm] = String(hhmm || '06:00').split(':').map(Number);
+  const allowed = days && days.length ? days : WORKDAYS;
+  for (let i = 0; i < 8; i++) {
+    const cand = new Date(now);
+    cand.setHours(Number.isFinite(hh) ? hh : 6, Number.isFinite(mm) ? mm : 0, 0, 0);
+    cand.setDate(cand.getDate() + i);
+    if (!allowed.includes(cand.getDay())) continue;
+    if (cand.getTime() < now.getTime() - graceMin * 60000) continue;
+    return cand;
+  }
+  return null;
+}
+
+export function dayChipForDate(date, now = new Date()) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  return getDayChipLabel(Math.round((target - start) / 86400000));
+}

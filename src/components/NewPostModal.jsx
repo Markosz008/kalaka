@@ -7,6 +7,7 @@ import {
   resolveEffectiveDayOffset
 } from '../lib/appStorage.js';
 import DayChips from './DayChips.jsx';
+import WeekdayToggles from './WeekdayToggles.jsx';
 import ScrollLock from './ScrollLock.jsx';
 
 export default function NewPostModal({
@@ -222,18 +223,7 @@ export default function NewPostModal({
                 ))}
               </div>
             ) : (
-              <select
-                value={newScheduleText}
-                onChange={(e) => setNewScheduleText(e.target.value)}
-                aria-label="Rendszeres napok"
-                className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2.5 text-xs font-bold box-border"
-              >
-                <option value="Munkanapokon (H–P)">Munkanapokon (H–P)</option>
-                <option value="Minden nap">Minden nap</option>
-                <option value="Hétvégén (Szo–V)">Hétvégén (Szo–V)</option>
-                <option value="Hétfő, Szerda, Péntek">Hétfő, Szerda, Péntek</option>
-                <option value="Kedd, Csütörtök">Kedd, Csütörtök</option>
-              </select>
+              <WeekdayToggles value={newScheduleText} onChange={setNewScheduleText} />
             )}
           </div>
         ) : (

@@ -9,16 +9,23 @@ import {
   getPersonalRoutines,
   recordPersonalRoutine,
   resolveEffectiveDayOffset,
-  dayOffsetFromIso
+  dayOffsetFromIso,
+  parseScheduleDays,
+  nextRecurringDeparture
 } from '../lib/appStorage.js';
 
-export function computeRideTiming(timeStr, isRec, actualKind, dayOffset = 0) {
+export function computeRideTiming(timeStr, isRec, actualKind, dayOffset = 0, scheduleLabel = null) {
   const [hh, mm] = (timeStr || '05:50').split(':').map(Number);
-  const dep = new Date();
+  let dep = new Date();
   dep.setHours(Number.isFinite(hh) ? hh : 5, Number.isFinite(mm) ? mm : 50, 0, 0);
-  // Rendszeres fuvarnál nincs napválasztás; egyébként a választott nap (ma esetén, ha elmúlt: holnap).
-  const { offset } = isRec ? { offset: 0 } : resolveEffectiveDayOffset(timeStr, dayOffset);
-  dep.setDate(dep.getDate() + offset);
+  if (isRec) {
+    // Rendszeres fuvar: az első indulás a választott napok közül a legközelebbi.
+    dep = nextRecurringDeparture(timeStr, parseScheduleDays(scheduleLabel), 0) || dep;
+  } else {
+    // Egyszeri fuvar: a választott nap (ma esetén, ha elmúlt: holnap).
+    const { offset } = resolveEffectiveDayOffset(timeStr, dayOffset);
+    dep.setDate(dep.getDate() + offset);
+  }
   if (dep < new Date()) dep.setDate(dep.getDate() + 1);
 
   const exp = isRec
@@ -102,7 +109,7 @@ export function usePostCrud({
     try {
       const isRec = inlineComposerMode === 'recurring';
       const dbKind = inlineComposerMode === 'ask' ? 'ask' : 'offer';
-      const { depIso, expIso } = computeRideTiming(inlineTime, isRec, dbKind, inlineDayOffset);
+      const { depIso, expIso } = computeRideTiming(inlineTime, isRec, dbKind, inlineDayOffset, inlineSchedule);
 
       const startPt = fromCoords || resolveCoordsFromText(filterFrom) || (await geocodeAddressFallback(filterFrom));
       const endPt = toCoords || resolveCoordsFromText(filterTo) || (await geocodeAddressFallback(filterTo));
@@ -259,7 +266,7 @@ export function usePostCrud({
       if (!newFrom.trim() || !newTo.trim()) return;
       const isRec = newKind === 'recurring';
       const actualKind = isRec ? 'offer' : newKind;
-      const { depIso, expIso } = computeRideTiming(newTime, isRec, actualKind, newDayOffset);
+      const { depIso, expIso } = computeRideTiming(newTime, isRec, actualKind, newDayOffset, newScheduleText);
 
       const startPt = newFromCoords || resolveCoordsFromText(newFrom);
       const endPt = newToCoords || resolveCoordsFromText(newTo);
