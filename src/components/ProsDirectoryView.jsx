@@ -260,7 +260,7 @@ export default function ProsDirectoryView({
     }
     setProBanner(approve ? 'Profilátvétel jóváhagyva ✓' : 'Profilátvétel elutasítva');
     await loadInteractionAndEndorsementState();
-    if (onRefresh) onRefresh();
+    if (onRefreshPros) await onRefreshPros();
   };
 
   useEffect(() => {
