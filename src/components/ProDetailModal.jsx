@@ -39,7 +39,13 @@ export default function ProDetailModal({
   onToggleStrengthTag,
   onSubmitEndorsement
 }) {
+  // Hosszú bemutatkozásnál alapból csak az eleje látszik, hogy a Hívás gomb ne csússzon le
+  const [bioOpenId, setBioOpenId] = React.useState(null);
   if (!pro) return null;
+
+  const bioText = pro.bio || '';
+  const bioIsLong = bioText.length > 260 || bioText.split('\n').length > 5;
+  const bioOpen = bioOpenId === pro.id;
 
   const isOwner = Boolean(currentUserId && pro.owner_id === currentUserId);
   const liveNow = isLivePresenceActive(pro);
@@ -118,9 +124,22 @@ export default function ProDetailModal({
               <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
                 Bemutatkozás
               </div>
-              <p className="text-xs text-[#18261F] mt-1 leading-relaxed whitespace-pre-line">
+              <p
+                className={`text-xs text-[#18261F] mt-1 leading-relaxed whitespace-pre-line ${
+                  bioIsLong && !bioOpen ? 'line-clamp-4' : ''
+                }`}
+              >
                 {pro.bio}
               </p>
+              {bioIsLong && (
+                <button
+                  type="button"
+                  onClick={() => setBioOpenId(bioOpen ? null : pro.id)}
+                  className="mt-1 text-xs font-bold text-pilis"
+                >
+                  {bioOpen ? 'Kevesebb ▴' : 'Tovább olvasom ▾'}
+                </button>
+              )}
             </div>
           )}
         </div>
