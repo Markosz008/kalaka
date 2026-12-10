@@ -12,6 +12,9 @@ import {
 } from '../lib/webPush.js';
 import ScrollLock from './ScrollLock.jsx';
 
+const RIDE_CATS = ['ride_ask', 'ride_offer'];
+const RADAR_IDS = RADAR_CATEGORIES.map((c) => c.id);
+
 export default function InstallPushGuideModal({
   isOpen,
   onClose,
@@ -30,6 +33,7 @@ export default function InstallPushGuideModal({
   const [feedback, setFeedback] = useState(null);
   const [guideTab, setGuideTab] = useState(() => (getDeviceInstallInfo().isAndroid ? 'android' : 'ios'));
   const [showOtherGuide, setShowOtherGuide] = useState(false);
+  const [showRadarTopics, setShowRadarTopics] = useState(initialFocus === 'radar');
 
   useEffect(() => {
     return onInstallPromptChange((avail) => setCanNativeInstall(avail));
@@ -73,13 +77,17 @@ export default function InstallPushGuideModal({
   if (!isOpen) return null;
 
   const isSubscribed = Boolean(subEndpoint) && info.permission === 'granted';
+  const ridesOn = RIDE_CATS.some((c) => selectedCats.includes(c));
+  const favorsOn = !selectedCats.includes('favor_off');
+  const radarOn = RADAR_IDS.some((c) => selectedCats.includes(c));
   const needsIosInstall = info.isIOS && !info.isStandalone;
 
-  const handleToggleCategory = async (catId) => {
+  const handleToggleCategory = (catId) => {
     const exists = selectedCats.includes(catId);
-    const next = exists
-      ? selectedCats.filter((c) => c !== catId)
-      : [...selectedCats, catId];
+    return saveCats(exists ? selectedCats.filter((c) => c !== catId) : [...selectedCats, catId]);
+  };
+
+  const saveCats = async (next) => {
     setSelectedCats(next);
 
     if (isSubscribed && supabase && currentUserId && subEndpoint) {
@@ -304,136 +312,112 @@ export default function InstallPushGuideModal({
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl p-3.5 space-y-2.5 text-xs border border-[#DFD9CE]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#18261F]">Új fuvar-értesítések (külön választható)</span>
-                  <span
-                    className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
-                      isSubscribed &&
-                      selectedCats.some((id) => id === 'ride_ask' || id === 'ride_offer')
-                        ? 'bg-pilis-soft text-pilis'
-                        : 'bg-limestone text-[#5C6B62]'
-                    }`}
-                  >
-                    {isSubscribed &&
-                    selectedCats.some((id) => id === 'ride_ask' || id === 'ride_offer')
-                      ? `${selectedCats.filter((id) => id === 'ride_ask' || id === 'ride_offer').length} aktív`
-                      : 'Kikapcsolva'}
-                  </span>
-                </div>
-
-                <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
-                  Szólunk, ha egy szomszéd épp fuvart kér vagy szabad helyet hirdet, hogy ne kelljen percenként megnyitnod az appot.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  {[
-                    { id: 'ride_ask', label: 'Fuvar-kérések (sofőröknek)' },
-                    { id: 'ride_offer', label: 'Szabad helyek (utasoknak)' }
-                  ].map((opt) => {
-                    const on = selectedCats.includes(opt.id);
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => handleToggleCategory(opt.id)}
-                        className={`py-2 px-2.5 rounded-xl border text-left font-bold text-[0.6875rem] flex items-center justify-between transition ${
-                          on
-                            ? 'bg-pilis-soft text-pilis border-pilis/40'
-                            : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
-                        }`}
-                      >
-                        <span>{opt.label}</span>
-                        <span>{on ? '✓' : '+'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Új Kaláka-kiírások: alapból bekapcsolva, a 'favor_off' jelöli, ha valaki nem kéri */}
-              <div className="bg-white rounded-2xl p-3.5 space-y-2.5 text-xs border border-[#DFD9CE]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#18261F]">Új Kaláka-kiírások</span>
-                  <span
-                    className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
-                      isSubscribed && !selectedCats.includes('favor_off')
-                        ? 'bg-pilis-soft text-pilis'
-                        : 'bg-limestone text-[#5C6B62]'
-                    }`}
-                  >
-                    {isSubscribed && !selectedCats.includes('favor_off') ? 'Bekapcsolva' : 'Kikapcsolva'}
-                  </span>
-                </div>
-                <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
-                  Szólunk, ha egy szomszéd segítséget kér vagy felajánl valamit a Kalákán.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleToggleCategory('favor_off')}
-                  className={`w-full py-2 px-2.5 rounded-xl border text-left font-bold text-[0.6875rem] flex items-center justify-between transition ${
-                    !selectedCats.includes('favor_off')
-                      ? 'bg-pilis-soft text-pilis border-pilis/40'
-                      : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
-                  }`}
-                >
-                  <span>Kaláka-kérések és felajánlások</span>
-                  <span>{!selectedCats.includes('favor_off') ? '✓' : '+'}</span>
-                </button>
-              </div>
-
+              {/* Egy dobozban, egyszerű kapcsolókkal. A Radar témái összecsukva, aki finomhangolna. */}
               <div
-                className={`bg-white rounded-2xl p-3.5 space-y-2.5 text-xs border ${
-                  initialFocus === 'radar'
-                    ? 'border-pilis ring-1 ring-pilis/30'
-                    : 'border-[#DFD9CE]'
+                className={`bg-white rounded-2xl p-3.5 space-y-2 text-xs border ${
+                  initialFocus === 'radar' ? 'border-pilis ring-1 ring-pilis/30' : 'border-[#DFD9CE]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#18261F]">Városi Radar témák (külön választható)</span>
-                  <span
-                    className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
-                      isSubscribed &&
-                      selectedCats.some((id) => !['ride_ask', 'ride_offer', 'favor_off'].includes(id))
-                        ? 'bg-pilis-soft text-pilis'
-                        : 'bg-limestone text-[#5C6B62]'
-                    }`}
-                  >
-                    {isSubscribed &&
-                    selectedCats.some((id) => !['ride_ask', 'ride_offer', 'favor_off'].includes(id))
-                      ? `${selectedCats.filter((id) => !['ride_ask', 'ride_offer', 'favor_off'].includes(id)).length} aktív`
-                      : 'Kikapcsolva'}
-                  </span>
+                <div className="font-extrabold text-[#18261F]">Miről szóljunk?</div>
+
+                <div className="flex items-center justify-between gap-3 py-1.5">
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#18261F]">Üzeneteim</div>
+                    <div className="text-[0.6875rem] text-[#5C6B62]">Ha írnak neked vagy jelentkeznek a kiírásodra</div>
+                  </div>
+                  <span className="shrink-0 text-[0.6875rem] font-bold text-pilis">Mindig</span>
                 </div>
 
-                <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
-                  Csak akkor küldünk városi riasztást, ha legalább 3-an megerősítik. Ha mindet kikapcsolod, a Radar elnémul, de a saját üzeneteid továbbra is megérkeznek.
-                </p>
-
-                <div className="grid grid-cols-2 gap-1.5">
-                  {RADAR_CATEGORIES.map((c) => {
-                    const on = selectedCats.includes(c.id);
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => handleToggleCategory(c.id)}
-                        className={`py-2 px-2.5 rounded-xl border text-left font-bold text-[0.6875rem] flex items-center justify-between transition ${
-                          on
-                            ? 'bg-pilis-soft text-pilis border-pilis/40'
-                            : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
+                {[
+                  {
+                    key: 'rides',
+                    title: 'Új fuvarok',
+                    hint: 'Ha valaki szabad helyet hirdet vagy fuvart keres',
+                    on: ridesOn,
+                    onToggle: () =>
+                      saveCats(
+                        ridesOn
+                          ? selectedCats.filter((c) => !RIDE_CATS.includes(c))
+                          : [...selectedCats.filter((c) => !RIDE_CATS.includes(c)), ...RIDE_CATS]
+                      )
+                  },
+                  {
+                    key: 'favors',
+                    title: 'Új Kaláka-kiírások',
+                    hint: 'Ha egy szomszéd segítséget kér vagy felajánl valamit',
+                    on: favorsOn,
+                    onToggle: () => handleToggleCategory('favor_off')
+                  },
+                  {
+                    key: 'radar',
+                    title: 'Városi Radar',
+                    hint: 'Forgalom, HÉV és városi hírek, ha legalább 3-an jelzik',
+                    on: radarOn,
+                    onToggle: () =>
+                      saveCats(
+                        radarOn
+                          ? selectedCats.filter((c) => !RADAR_IDS.includes(c))
+                          : [...selectedCats.filter((c) => !RADAR_IDS.includes(c)), ...RADAR_IDS]
+                      )
+                  }
+                ].map((row) => (
+                  <div key={row.key} className="flex items-center justify-between gap-3 py-1.5 border-t border-[#ECE7DC]">
+                    <div className="min-w-0">
+                      <div className="font-bold text-[#18261F]">{row.title}</div>
+                      <div className="text-[0.6875rem] text-[#5C6B62]">{row.hint}</div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={row.on}
+                      aria-label={row.title}
+                      onClick={row.onToggle}
+                      className={`shrink-0 w-11 h-6 rounded-full relative transition ${
+                        row.on ? 'bg-pilis' : 'bg-[#DFD9CE]'
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                          row.on ? 'translate-x-5' : ''
                         }`}
-                      >
-                        <span>{c.label}</span>
-                        <span>{on ? '✓' : '+'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      />
+                    </button>
+                  </div>
+                ))}
 
-                {!isSubscribed && selectedCats.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowRadarTopics((v) => !v)}
+                  className="text-[0.6875rem] font-bold text-pilis"
+                >
+                  {showRadarTopics ? 'Radar-témák ▴' : 'Radar-témák egyenként ▾'}
+                </button>
+                {showRadarTopics && (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {RADAR_CATEGORIES.map((c) => {
+                      const on = selectedCats.includes(c.id);
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => handleToggleCategory(c.id)}
+                          className={`py-2 px-2.5 rounded-xl border text-left font-bold text-[0.6875rem] flex items-center justify-between transition ${
+                            on
+                              ? 'bg-pilis-soft text-pilis border-pilis/40'
+                              : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
+                          }`}
+                        >
+                          <span>{c.label}</span>
+                          <span>{on ? '✓' : '+'}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {!isSubscribed && (
                   <p className="text-[0.6875rem] font-semibold text-pilis">
-                    Nyomj fent az „Értesítések bekapcsolása” gombra a kiválasztott témák mentéséhez.
+                    A beállítások akkor lépnek életbe, ha fent bekapcsolod az értesítéseket.
                   </p>
                 )}
               </div>
