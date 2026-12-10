@@ -5,6 +5,7 @@ import PickupSelectorModal from './PickupSelectorModal.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { lazyWithRetry } from '../lib/lazyWithRetry.js';
 import { resolvePointCoords } from '../lib/detourCalc.js';
+import { getDayPhrase, dayOffsetFromIso } from '../lib/appStorage.js';
 
 const RideInlineMap = lazyWithRetry(() => import('./RideInlineMap.jsx'));
 
@@ -318,12 +319,16 @@ export default function RideCard({
           >
             {hasExistingAgreement
               ? 'Egyeztetés megnyitása ›'
-              : isAsk
-              ? 'Elviszem'
-              : 'Csatlakozom'}
+              : `${isAsk ? 'Elviszem' : 'Csatlakozom'} · ${getDayPhrase(dayOffsetFromIso(ride.departure_at))}`}
           </button>
         )}
       </div>
+
+      {isRecurring && !isOwnRide && !hasExistingAgreement && (
+        <p className="mt-1.5 text-right text-[0.6875rem] text-[#5C6B62]">
+          Csak erre az egy útra jelentkezel, a többi napot külön beszélitek meg.
+        </p>
+      )}
 
       <PickupSelectorModal
         isOpen={showPickupModal}

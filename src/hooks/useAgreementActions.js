@@ -2,9 +2,7 @@ import { supabase } from '../lib/supabase.js';
 import { triggerAgreementPush } from '../lib/webPush.js';
 import {
   formatAgreementRideTitle,
-  markAgreementReadStorage,
-  getDayPhrase,
-  dayOffsetFromIso
+  markAgreementReadStorage
 } from '../lib/appStorage.js';
 
 export function useAgreementActions({
@@ -90,10 +88,14 @@ export function useAgreementActions({
     }
 
     // Melyik indulásra szól a jelentkezés (rendszeres útnál ez a következő érvényes nap).
+    // Pontos dátummal írjuk, mert a "holnap" pár nap múlva visszaolvasva már félrevezető lenne.
     const depDate = ride.departure_at ? new Date(ride.departure_at) : null;
     const when =
       depDate && !Number.isNaN(depDate.getTime())
-        ? `${getDayPhrase(dayOffsetFromIso(ride.departure_at))} ${depDate.toTimeString().slice(0, 5)}`
+        ? `${depDate.toLocaleDateString('hu-HU', { weekday: 'long' })}, ${depDate.toLocaleDateString('hu-HU', {
+            month: 'short',
+            day: 'numeric'
+          })} ${depDate.toTimeString().slice(0, 5)}`
         : '';
 
     const initialRideMsg =
