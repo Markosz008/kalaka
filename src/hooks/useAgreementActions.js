@@ -2,7 +2,9 @@ import { supabase } from '../lib/supabase.js';
 import { triggerAgreementPush } from '../lib/webPush.js';
 import {
   formatAgreementRideTitle,
-  markAgreementReadStorage
+  markAgreementReadStorage,
+  getDayPhrase,
+  dayOffsetFromIso
 } from '../lib/appStorage.js';
 
 export function useAgreementActions({
@@ -87,13 +89,24 @@ export function useAgreementActions({
       return;
     }
 
+    // Melyik indulásra szól a jelentkezés (rendszeres útnál ez a következő érvényes nap).
+    const depDate = ride.departure_at ? new Date(ride.departure_at) : null;
+    const when =
+      depDate && !Number.isNaN(depDate.getTime())
+        ? `${getDayPhrase(dayOffsetFromIso(ride.departure_at))} ${depDate.toTimeString().slice(0, 5)}`
+        : '';
+
     const initialRideMsg =
       ride.kind === 'ask'
-        ? 'Szia! Szívesen elviszlek erre az útra.'
+        ? when
+          ? `Szia! Szívesen elviszlek erre az útra (${when}).`
+          : 'Szia! Szívesen elviszlek erre az útra.'
         : stopLabel
         ? selectedStop?.detourLabel
-          ? `Szia! Felszállnék itt: ${stopLabel} (${selectedStop.detourLabel}).`
-          : `Szia! Felszállnék itt: ${stopLabel}.`
+          ? `Szia! Felszállnék itt: ${stopLabel} (${selectedStop.detourLabel})${when ? `, ${when}` : ''}.`
+          : `Szia! Felszállnék itt: ${stopLabel}${when ? `, ${when}` : ''}.`
+        : when
+        ? `Szia! Csatlakoznék az úthoz: ${when}.`
         : 'Szia! Csatlakoznék az úthoz.';
 
     await supabase.from('messages').insert({
