@@ -16,7 +16,8 @@ export function useAgreementActions({
   setActiveAgreement,
   setShowAuthModal,
   showNotice,
-  fetchAllLiveData
+  fetchAllLiveData,
+  onJoinRequestSent
 }) {
   const handleOpenAgreement = (agr) => {
     if (session?.user?.id && agr?.id) {
@@ -137,6 +138,7 @@ export function useAgreementActions({
       title: formatAgreementRideTitle(ride.origin_text, ride.dest_text, 'chatting')
     });
     fetchAllLiveData(session.user.id);
+    if (onJoinRequestSent) onJoinRequestSent();
   };
 
   const handleStartFavorAgreement = async (favor) => {
@@ -209,6 +211,7 @@ export function useAgreementActions({
       title: favor.title
     });
     fetchAllLiveData(session.user.id);
+    if (onJoinRequestSent) onJoinRequestSent();
   };
 
   const handleStartProAgreement = async (pro) => {

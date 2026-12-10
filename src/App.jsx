@@ -16,6 +16,7 @@ import {
 import MessagesTabView from './components/MessagesTabView.jsx';
 import RoadAlertsModal from './components/RoadAlertsModal.jsx';
 import InstallPushGuideModal from './components/InstallPushGuideModal.jsx';
+import RidePushBanner from './components/RidePushBanner.jsx';
 import MessagePushPromptModal from './components/MessagePushPromptModal.jsx';
 import FirstStepsModal from './components/FirstStepsModal.jsx';
 import {
@@ -300,13 +301,17 @@ export default function App() {
   const [showPushModal, setShowPushModal] = useState(false);
   const [jitPushPrompt, setJitPushPrompt] = useState(null);
   const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushChecked, setPushChecked] = useState(false);
 
   useEffect(() => {
     let active = true;
     (async () => {
       const info = getDeviceInstallInfo();
       const sub = await getCurrentPushSubscription();
-      if (active) setPushEnabled(Boolean(sub?.endpoint) && info.permission === 'granted');
+      if (active) {
+        setPushEnabled(Boolean(sub?.endpoint) && info.permission === 'granted');
+        setPushChecked(true);
+      }
     })();
     return () => {
       active = false;
@@ -317,6 +322,7 @@ export default function App() {
   // felajánljuk, hogy adja meg a gyakori útját. Így nem egy üres listával találkozik.
   const [showFirstSteps, setShowFirstSteps] = useState(false);
   const firstStepsOpenRef = useRef(false);
+  const pendingJoinPushRef = useRef(false);
   useEffect(() => {
     firstStepsOpenRef.current = showFirstSteps;
   }, [showFirstSteps]);
@@ -517,8 +523,26 @@ export default function App() {
     setActiveAgreement,
     setShowAuthModal,
     showNotice,
-    fetchAllLiveData
+    fetchAllLiveData,
+    onJoinRequestSent: () => {
+      pendingJoinPushRef.current = true;
+    }
   });
+
+  // Jelentkezés után, amikor bezárja a csevegést, felajánljuk az értesítést
+  // (iPhone-on a főképernyőre tétellel együtt): ilyenkor van tétje, hiszen választ vár.
+  useEffect(() => {
+    if (activeAgreement || !pendingJoinPushRef.current) return;
+    pendingJoinPushRef.current = false;
+    const timer = setTimeout(() => {
+      maybeOpenJitPushPrompt(
+        'Szóljunk, ha válaszol?',
+        'Ha bekapcsolod az értesítést, azonnal látod, ha elfogadták a jelentkezésed, és nem kell az appot figyelned.'
+      );
+    }, 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- csak a csevegés bezárására kell lefutnia
+  }, [activeAgreement]);
 
   useEffect(() => {
     syncAppBadge(unreadCount);
@@ -937,6 +961,20 @@ export default function App() {
       )}
 
       <main className="px-3 sm:px-4 mt-4 space-y-3">
+        {activeTab === 'rides' && pushChecked && (
+          <RidePushBanner
+            userId={session?.user?.id}
+            pushEnabled={pushEnabled}
+            onEnable={() =>
+              setJitPushPrompt({
+                title: 'Szóljunk új fuvarról?',
+                subtitle:
+                  'Bekapcsolás után azt is kiválaszthatod, milyen fuvarokról kérsz jelzést. Az üzeneteidről is azonnal tudni fogsz.'
+              })
+            }
+          />
+        )}
+
         {activeTab === 'rides' && (
           <RidesFeedView
             nowTick={nowTick}
