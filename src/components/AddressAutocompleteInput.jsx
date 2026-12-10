@@ -173,10 +173,14 @@ export default function AddressAutocompleteInput({
   }, []);
 
   useEffect(() => {
-    if (!isUserTypingRef.current) return;
+    if (!isUserTypingRef.current) {
+      setLoading(false);
+      return;
+    }
 
     const q = (value || '').trim();
     if (q.length < 2) {
+      setLoading(false);
       isUserTypingRef.current = false;
       setSuggestions([]);
       setOpen(false);
@@ -185,35 +189,55 @@ export default function AddressAutocompleteInput({
 
     const { streetPart, houseNum } = extractHouseNumber(q);
     const localHits = findLocalMatches(streetPart, houseNum);
-    if (localHits.length > 0) {
-      setSuggestions(localHits);
-      setOpen(true);
-    }
+    // A korábbi gépelés találatai ne maradjanak kint, amíg az új keresés fut.
+    setSuggestions(localHits);
+    setOpen(true);
+    setLoading(true);
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       isUserTypingRef.current = false;
-      setLoading(true);
       try {
         const expandedStreet = expandStreetAbbreviations(streetPart);
-        // Nem írunk "Szentendre, " elé: a lat/lon súlyozás amúgy is a környéket hozza előre,
-        // a kényszerített város viszont elrontotta a budapesti (és más városbeli) címeket.
         let remoteHits = [];
-        try {
-          const res = await fetch(
-            `https://photon.komoot.io/api/?q=${encodeURIComponent(expandedStreet)}&lat=${
-              biasCoords.lat
-            }&lon=${biasCoords.lng}&limit=8`,
-            { signal: controller.signal }
-          );
-          if (res.ok) {
-            const data = await res.json();
-            remoteHits = (data?.features || [])
-              .map((f) => formatPhotonFeature(f, houseNum))
-              .filter(Boolean);
+
+        // 1. Saját címkereső (Geoapify a szerveren keresztül, gyorsítótárral).
+        if (q.length >= 3) {
+          try {
+            const res = await fetch(
+              `/api/geocode?q=${encodeURIComponent(expandStreetAbbreviations(q))}&lat=${
+                biasCoords.lat
+              }&lng=${biasCoords.lng}`,
+              { signal: controller.signal }
+            );
+            if (res.ok) {
+              const data = await res.json();
+              remoteHits = Array.isArray(data?.results) ? data.results : [];
+            }
+          } catch (geoErr) {
+            if (geoErr.name === 'AbortError') throw geoErr;
           }
-        } catch (photonErr) {
-          if (photonErr.name === 'AbortError') throw photonErr;
+        }
+
+        // 2. Tartalék: a nyilvános Photon, ha a saját kereső nem adott találatot.
+        // Nem írunk "Szentendre, " elé: a lat/lon súlyozás amúgy is a környéket hozza előre.
+        if (remoteHits.length === 0) {
+          try {
+            const res = await fetch(
+              `https://photon.komoot.io/api/?q=${encodeURIComponent(expandedStreet)}&lat=${
+                biasCoords.lat
+              }&lon=${biasCoords.lng}&limit=8`,
+              { signal: controller.signal }
+            );
+            if (res.ok) {
+              const data = await res.json();
+              remoteHits = (data?.features || [])
+                .map((f) => formatPhotonFeature(f, houseNum))
+                .filter(Boolean);
+            }
+          } catch (photonErr) {
+            if (photonErr.name === 'AbortError') throw photonErr;
+          }
         }
 
         // Tartalék: ha a Photon nem válaszol (pl. túlterhelt) vagy nincs magyar találat.
@@ -232,7 +256,9 @@ export default function AddressAutocompleteInput({
           }
         }
 
-        const merged = [...localHits];
+        // Ha van távoli találat, a helyi (szentendrei) pontokból csak kettő maradjon elöl,
+        // különben elnyomják a ténylegesen keresett címet.
+        const merged = remoteHits.length > 0 ? localHits.slice(0, 2) : [...localHits];
         const seenLabels = new Set(merged.map((m) => stripAccents(m.label)));
         for (const rItem of remoteHits) {
           const k = stripAccents(rItem.label);
@@ -245,13 +271,13 @@ export default function AddressAutocompleteInput({
 
         setSuggestions(merged);
         setOpen(merged.length > 0);
+        setLoading(false);
       } catch (err) {
         if (err.name !== 'AbortError') {
           setSuggestions(localHits);
           setOpen(localHits.length > 0);
+          setLoading(false);
         }
-      } finally {
-        setLoading(false);
       }
     }, 300);
 
@@ -263,6 +289,7 @@ export default function AddressAutocompleteInput({
 
   const handleSelect = (item) => {
     isUserTypingRef.current = false;
+    setLoading(false);
     setSuggestions([]);
     setOpen(false);
     onChange(item.label);
@@ -331,6 +358,12 @@ export default function AddressAutocompleteInput({
         )}
       </div>
 
+      {open && suggestions.length === 0 && loading && (
+        <div className="absolute left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-[#DFD9CE] z-[1000] px-4 py-3 text-sm font-semibold text-[#5C6B62]">
+          Keresés…
+        </div>
+      )}
+
       {open && suggestions.length > 0 && (
         <ul
           role="listbox"
@@ -357,6 +390,18 @@ export default function AddressAutocompleteInput({
               </button>
             </li>
           ))}
+          {suggestions.some((item) => item.source === 'geoapify') && (
+            <li className="px-4 py-1.5 text-right text-[0.625rem] text-[#7A867E]">
+              <a
+                href="https://www.geoapify.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                Powered by Geoapify
+              </a>
+            </li>
+          )}
         </ul>
       )}
     </div>

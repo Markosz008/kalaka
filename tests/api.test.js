@@ -5,6 +5,7 @@ import {
   onRequestGet as pushGet,
   onRequestPost as pushPost
 } from '../functions/api/radar-push.js';
+import { onRequestGet as geocodeGet } from '../functions/api/geocode.js';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -370,5 +371,49 @@ describe('Radar Push API (security gate)', () => {
     expect(res.status).toBe(200);
     expect(data.emailFallback).toEqual({ sent: false, reason: 'opted_out' });
     expect(mockFetch).toHaveBeenCalledTimes(8);
+  });
+});
+
+describe('Geocode API (címkereső proxy)', () => {
+  const makeCtx = (q, headers = {}, env = { GEOAPIFY_API_KEY: 'test-key' }) => ({
+    request: new Request(`https://kalakazz.hu/api/geocode?q=${encodeURIComponent(q)}&lat=47.67&lng=19.08`, {
+      headers
+    }),
+    env,
+    waitUntil: () => {}
+  });
+
+  it('idegen oldalról érkező kérést 403-mal elutasít, a Geoapify-t nem hívja', async () => {
+    const mockFetch = vi.fn();
+    vi.stubGlobal('fetch', mockFetch);
+    const res = await geocodeGet(makeCtx('Katona József utca', { Referer: 'https://mas-oldal.hu/' }));
+    expect(res.status).toBe(403);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('hiányzó kulcsnál 503-at ad, hogy a böngésző tartalékra váltson', async () => {
+    const res = await geocodeGet(makeCtx('Katona József utca', { Referer: 'https://kalakazz.hu/' }, {}));
+    expect(res.status).toBe(503);
+  });
+
+  it('a Geoapify találatait magyar címkékké alakítja, a külföldieket kiszűri', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          results: [
+            { country_code: 'hu', city: 'Budapest', street: 'Katona József utca', housenumber: '33', postcode: '1137', district: 'XIII. kerület', lat: 47.51, lon: 19.05 },
+            { country_code: 'sk', city: 'Komárno', street: 'Katona József utca', lat: 47.76, lon: 18.12 }
+          ]
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal('fetch', mockFetch);
+    const res = await geocodeGet(makeCtx('Katona József utca 33', { Referer: 'https://kalakazz.hu/' }));
+    const data = await res.json();
+    expect(res.status).toBe(200);
+    expect(data.results).toHaveLength(1);
+    expect(data.results[0]).toMatchObject({ label: 'Budapest, Katona József utca 33.', lat: 47.51, lng: 19.05 });
+    expect(mockFetch.mock.calls[0][0]).toContain('filter=countrycode:hu');
   });
 });

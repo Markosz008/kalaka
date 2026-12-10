@@ -11,3 +11,6 @@ client_secret_*.json
 apply_gemini_patch.py
 
 kalaka_*.txt
+
+# Helyi AWS-jegyzetek, DNS-exportok
+aws/
