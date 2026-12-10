@@ -8,12 +8,12 @@ const FavorsMap = lazyWithRetry(() => import('./FavorsMap.jsx'));
 
 // Példák, hogy az új tag lássa, mire jó a Kaláka. Kattintásra kitöltik a fenti mezőt.
 const FAVOR_EXAMPLES = [
-  { mode: 'ask', label: 'Létra kölcsön', title: 'Kölcsönkérnék egy magasabb létrát pár órára' },
-  { mode: 'ask', label: 'Csomag a postáról', title: 'Valaki el tudná hozni a csomagomat a postáról?' },
-  { mode: 'ask', label: 'Fúró / szerszám', title: 'Kölcsönkérnék egy ütvefúrót egy délutánra' },
-  { mode: 'ask', label: 'Segítség pakolásban', title: 'Elkelne egy kis segítség pakolásban, kb. 1 óra' },
-  { mode: 'offer', label: 'Bevásárlás a városban', title: 'Holnap megyek a belvárosba, szívesen hozok valamit' },
-  { mode: 'offer', label: 'Felesleges dolog', title: 'Elajándékoznám, ami nekem már nem kell:' }
+  { mode: 'ask', label: 'Létrát', title: 'Kölcsönkérnék egy magasabb létrát pár órára' },
+  { mode: 'ask', label: 'Fúrót, szerszámot', title: 'Kölcsönkérnék egy ütvefúrót egy délutánra' },
+  { mode: 'ask', label: 'Csomagátvételt', title: 'Valaki el tudná hozni a csomagomat a postáról?' },
+  { mode: 'ask', label: 'Segítséget pakoláshoz', title: 'Elkelne egy kis segítség pakolásban, kb. 1 óra' },
+  { mode: 'offer', label: 'Bevásárlást a városból', title: 'Holnap megyek a belvárosba, szívesen hozok valamit' },
+  { mode: 'offer', label: 'Egy holmit ajándékba', title: 'Elajándékoznám, ami nekem már nem kell:' }
 ];
 
 export default function FavorsTabView({
@@ -80,23 +80,32 @@ export default function FavorsTabView({
               egy óra segítség. Válassz egy példát, és a fenti mezőben még átírhatod, mielőtt közzéteszed.
             </p>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {FAVOR_EXAMPLES.map((ex) => (
-              <button
-                key={ex.label}
-                type="button"
-                onClick={() => pickExample(ex)}
-                className={`text-[0.6875rem] font-bold border px-2.5 py-1.5 rounded-lg transition ${
-                  ex.mode === 'offer'
-                    ? 'bg-pilis-soft text-pilis border-pilis/20 hover:bg-pilis hover:text-white'
-                    : 'bg-white text-[#18261F] border-[#DFD9CE] hover:bg-limestone'
-                }`}
-              >
-                {ex.mode === 'offer' ? '+ ' : ''}
-                {ex.label}
-              </button>
-            ))}
-          </div>
+          {[
+            ['ask', 'Kérnék:'],
+            ['offer', 'Felajánlanék:']
+          ].map(([mode, heading]) => (
+            <div key={mode} className="space-y-1.5">
+              <div className="text-[0.6875rem] font-bold uppercase tracking-wide text-[#5C6B62]">
+                {heading}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {FAVOR_EXAMPLES.filter((ex) => ex.mode === mode).map((ex) => (
+                  <button
+                    key={ex.label}
+                    type="button"
+                    onClick={() => pickExample(ex)}
+                    className={`text-[0.6875rem] font-bold border px-2.5 py-1.5 rounded-lg transition ${
+                      mode === 'offer'
+                        ? 'bg-pilis-soft text-pilis border-pilis/20 hover:bg-pilis hover:text-white'
+                        : 'bg-white text-[#18261F] border-[#DFD9CE] hover:bg-limestone'
+                    }`}
+                  >
+                    {ex.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       ) : (
         favors.map((fav) => (
