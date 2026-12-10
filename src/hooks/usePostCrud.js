@@ -88,7 +88,7 @@ export function usePostCrud({
   const [newTo, setNewTo] = useState('');
   const [newFromCoords, setNewFromCoords] = useState(null);
   const [newToCoords, setNewToCoords] = useState(null);
-  const [newTime, setNewTime] = useState('05:50');
+  const [newTime, setNewTime] = useState(() => getNextQuarterHourHHMM());
   const [newDayOffset, setNewDayOffset] = useState(0);
   const [newScheduleText, setNewScheduleText] = useState('Munkanapokon (H–P)');
   const [newSeats, setNewSeats] = useState(3);
@@ -209,7 +209,7 @@ export function usePostCrud({
         ? { lat: Number(ride.dest_lat), lng: Number(ride.dest_lng) }
         : null
     );
-    setNewTime(ride.time_label || '05:50');
+    setNewTime(ride.time_label || getNextQuarterHourHHMM());
     setNewDayOffset(dayOffsetFromIso(ride.departure_at));
     setNewScheduleText(ride.schedule_text || 'Munkanapokon (H–P)');
     setNewSeats(ride.seats || 3);
@@ -326,6 +326,7 @@ export function usePostCrud({
     setNewTo('');
     setNewNote('');
     setNewDayOffset(0);
+    setNewTime(getNextQuarterHourHHMM());
     showNotice(wasEditing ? 'Módosítások mentve ✓' : 'Közzétéve ✓');
     fetchAllLiveData(session.user.id);
     if (!wasEditing) {

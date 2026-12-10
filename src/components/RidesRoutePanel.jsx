@@ -13,7 +13,9 @@ import {
   recordPersonalRoutine,
   getPersonalRoutines,
   getDayChipLabel,
-  resolveEffectiveDayOffset
+  resolveEffectiveDayOffset,
+  formatScheduleShort,
+  parseScheduleDays
 } from '../lib/appStorage.js';
 
 export default function RidesRoutePanel({
@@ -70,6 +72,7 @@ export default function RidesRoutePanel({
   onOpenLegalModal,
   showNotice
 }) {
+  const [showInlineDetails, setShowInlineDetails] = React.useState(false);
   return (
     <section className="mx-3 sm:mx-4 -mt-3 bg-white rounded-2xl p-3 sm:p-3.5 shadow-lg border border-[#DFD9CE] relative z-20 space-y-2.5 box-border">
       {!session?.user && (
@@ -474,38 +477,65 @@ export default function RidesRoutePanel({
                 )}
               </div>
 
-              {inlineComposerMode !== 'ask' && (
-                <input
-                  type="text"
-                  value={inlineCarInfo}
-                  onChange={(e) => setInlineCarInfo(e.target.value)}
-                  placeholder="Autód erre az útra (opcionális, pl. Fehér Suzuki)"
-                  className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-pilis"
-                />
-              )}
+              {/* Autó és megjegyzés: alapból összecsukva, hogy a kiírás rövid maradjon */}
+              {(() => {
+                const carText = inlineComposerMode !== 'ask' ? inlineCarInfo || profile?.car_info || '' : '';
+                const open = showInlineDetails || Boolean(inlineNote);
+                return (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowInlineDetails((v) => !v)}
+                      aria-expanded={open}
+                      className="w-full flex items-center justify-between gap-2 text-left text-xs font-semibold text-[#5C6B62] px-1"
+                    >
+                      <span className="truncate">
+                        {inlineComposerMode !== 'ask'
+                          ? carText
+                            ? `Autó: ${carText}`
+                            : 'Autó megadása'
+                          : 'Megjegyzés'}
+                        {inlineNote ? ' · van megjegyzés' : inlineComposerMode !== 'ask' ? ' · megjegyzés' : ' hozzáadása'}
+                      </span>
+                      <span className="shrink-0 font-bold text-pilis">{open ? 'Kevesebb ▴' : 'Módosítás ▾'}</span>
+                    </button>
+                    {open && (
+                      <>
+                        {inlineComposerMode !== 'ask' && (
+                          <input
+                            type="text"
+                            value={inlineCarInfo}
+                            onChange={(e) => setInlineCarInfo(e.target.value)}
+                            placeholder={profile?.car_info ? `Autód (alapból: ${profile.car_info})` : 'Autód erre az útra (pl. Fehér Suzuki)'}
+                            className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-pilis"
+                          />
+                        )}
+                        <input
+                          type="text"
+                          value={inlineNote}
+                          onChange={(e) => setInlineNote(e.target.value)}
+                          placeholder="Megjegyzés (nem kötelező)..."
+                          className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-pilis"
+                        />
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
 
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={inlineNote}
-                  onChange={(e) => setInlineNote(e.target.value)}
-                  placeholder="Megjegyzés (nem kötelező)..."
-                  className="flex-1 min-w-0 bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-pilis"
-                />
-                <button
-                  type="submit"
-                  disabled={inlineSaving}
-                  className="shrink-0 bg-pilis hover:bg-pilis-light text-white font-bold text-xs px-4 py-2 rounded-xl shadow-sm transition"
-                >
-                  {inlineSaving
-                    ? 'Mentés...'
-                    : inlineComposerMode === 'recurring'
-                    ? 'Közzététel'
-                    : `Közzététel · ${getDayChipLabel(
-                        resolveEffectiveDayOffset(inlineTime, inlineDayOffset).offset
-                      )} ${inlineTime}`}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={inlineSaving}
+                className="w-full bg-pilis hover:bg-pilis-light text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition"
+              >
+                {inlineSaving
+                  ? 'Mentés...'
+                  : inlineComposerMode === 'recurring'
+                  ? `Közzététel · ${formatScheduleShort(parseScheduleDays(inlineSchedule))} ${inlineTime}`
+                  : `Közzététel · ${getDayChipLabel(
+                      resolveEffectiveDayOffset(inlineTime, inlineDayOffset).offset
+                    )} ${inlineTime}`}
+              </button>
             </form>
           )}
         </div>

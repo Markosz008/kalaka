@@ -42,7 +42,10 @@ export default function NewPostModal({
   onClose,
   onSubmit
 }) {
+  // A megjegyzés mező alapból rejtve, hogy rövidebb legyen az űrlap
+  const [showNote, setShowNote] = React.useState(false);
   if (!isOpen) return null;
+  const noteOpen = showNote || Boolean(newNote);
 
   return (
     <div
@@ -280,13 +283,23 @@ export default function NewPostModal({
           </>
         )}
 
-        <input
-          type="text"
-          value={newNote}
-          onChange={(e) => setNewNote(e.target.value)}
-          placeholder="Megjegyzés (nem kötelező)"
-          className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
-        />
+        {noteOpen ? (
+          <input
+            type="text"
+            value={newNote}
+            onChange={(e) => setNewNote(e.target.value)}
+            placeholder="Megjegyzés (nem kötelező)"
+            className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowNote(true)}
+            className="text-xs font-bold text-pilis px-1"
+          >
+            + Megjegyzés hozzáadása
+          </button>
+        )}
 
         <button
           type="submit"
