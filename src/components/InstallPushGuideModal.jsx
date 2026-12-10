@@ -170,7 +170,7 @@ export default function InstallPushGuideModal({
               {initialFocus === 'radar' ? 'Városi Radar értesítések' : 'Telefonos értesítések'}
             </h3>
             <p className="text-[0.6875rem] text-[#5C6B62]">
-              A privát üzenetek alapból külön működnek a Városi Radar riasztásaitól.
+              Itt állíthatod be, miről jelezzen a telefonod.
             </p>
           </div>
           <button
@@ -257,7 +257,7 @@ export default function InstallPushGuideModal({
             <>
               <div className="bg-white border border-[#DFD9CE] rounded-2xl p-3.5 space-y-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#18261F]">Privát üzenetek és fuvarok</span>
+                  <span className="font-extrabold text-[#18261F]">Értesítések ezen a telefonon</span>
                   <span
                     className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
                       isSubscribed
@@ -269,9 +269,11 @@ export default function InstallPushGuideModal({
                   </span>
                 </div>
 
-                <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
-                  Zárt appnál is azonnal szólunk új üzenetről, elfogadásról és indulásról. Városi hírekkel alapból nem zavarunk.
-                </p>
+                {!isSubscribed && (
+                  <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
+                    Kapcsold be, és akkor is szólunk, ha a Kaláka nincs megnyitva.
+                  </p>
+                )}
 
                 {info.permission === 'denied' && (
                   <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 text-[0.6875rem] text-red-900">
