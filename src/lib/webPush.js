@@ -213,6 +213,11 @@ export function triggerNewRidePush(supabase, rideId) {
   callRadarPushEndpoint(supabase, { mode: 'new_ride', ride_id: rideId }).catch(() => {});
 }
 
+export function triggerNewFavorPush(supabase, favorId) {
+  if (!supabase || !favorId) return;
+  callRadarPushEndpoint(supabase, { mode: 'new_favor', favor_id: favorId }).catch(() => {});
+}
+
 export function triggerAgreementPush(supabase, agreementId, title, body) {
   if (!supabase || !agreementId) return;
   callRadarPushEndpoint(supabase, {

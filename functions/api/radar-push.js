@@ -493,6 +493,72 @@ export async function onRequestPost(context) {
     return jsonResp({ ok: true, ...result });
   }
 
+  // Új Kaláka-kiírás: most még mindenki megkapja, akinek van értesítése, kivéve aki
+  // kikapcsolta ('favor_off'). Ha sok lesz a kiírás, városrészre szűkítjük.
+  if (body.mode === 'new_favor' && body.favor_id) {
+    const favorId = String(body.favor_id).trim();
+    const favRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/favors?id=eq.${encodeURIComponent(favorId)}&select=id,user_id,title,zone,created_at,push_sent_at`,
+      { headers: getServiceHeaders(env) }
+    );
+    const favRows = favRes.ok ? await favRes.json() : [];
+    const favor = favRows[0];
+    if (!favor) return jsonResp({ skipped: true, reason: 'not_found' });
+    if (favor.user_id !== user.id) return jsonResp({ error: 'Nincs jogosultság' }, 403);
+    if (favor.push_sent_at) return jsonResp({ skipped: true, reason: 'already_sent' });
+    if (Date.now() - new Date(favor.created_at).getTime() > 5 * 60 * 1000) {
+      return jsonResp({ skipped: true, reason: 'too_old' });
+    }
+
+    // Tagonként óránként legfeljebb 3 Kaláka-értesítés, hogy senkit ne árasszunk el.
+    const oneHourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
+    const recentRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/favors?user_id=eq.${encodeURIComponent(user.id)}&push_sent_at=gt.${encodeURIComponent(oneHourAgo)}&select=id&limit=3`,
+      { headers: getServiceHeaders(env) }
+    );
+    const recentRows = recentRes.ok ? await recentRes.json() : [];
+    if (recentRows.length >= 3) {
+      return jsonResp({ skipped: true, reason: 'rate_limited' });
+    }
+
+    const claimRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/favors?id=eq.${encodeURIComponent(favorId)}&push_sent_at=is.null`,
+      {
+        method: 'PATCH',
+        headers: getServiceHeaders(env, { Prefer: 'return=representation' }),
+        body: JSON.stringify({ push_sent_at: new Date().toISOString() })
+      }
+    );
+    const claimed = claimRes.ok ? await claimRes.json() : [];
+    if (!claimed.length) {
+      return jsonResp({ skipped: true, reason: 'already_claimed' });
+    }
+
+    const offFilter = encodeURIComponent('{"favor_off"}');
+    const subRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/push_subscriptions?categories=not.cs.${offFilter}&user_id=neq.${encodeURIComponent(user.id)}&select=id,endpoint,p256dh,auth`,
+      { headers: getServiceHeaders(env) }
+    );
+    const subs = subRes.ok ? await subRes.json() : [];
+    if (!subs.length) return jsonResp({ ok: true, sent: 0, failed: 0 });
+
+    const rawTitle = String(favor.title || '');
+    const isOffer = /^\[Felajánlás\]/i.test(rawTitle);
+    const cleanTitle = rawTitle.replace(/^\[(Felajánlás|Kérés)\]\s*/i, '').trim();
+    const zone = favor.zone ? ` (${favor.zone})` : '';
+    const result = await dispatchToSubscriptions(
+      subs,
+      {
+        title: isOffer ? `Új Kaláka-felajánlás${zone}` : `Segítséget kér egy szomszéd${zone}`,
+        body: cleanTitle.slice(0, 160),
+        tag: `kalaka-favor-${favor.id}`,
+        url: '/?open=favors'
+      },
+      env
+    );
+    return jsonResp({ ok: true, ...result });
+  }
+
   if (body.mode === 'agreement' && body.agreement_id) {
     const agrId = String(body.agreement_id).trim();
     const agrRes = await fetch(

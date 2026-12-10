@@ -351,6 +351,37 @@ export default function InstallPushGuideModal({
                 </div>
               </div>
 
+              {/* Új Kaláka-kiírások: alapból bekapcsolva, a 'favor_off' jelöli, ha valaki nem kéri */}
+              <div className="bg-white rounded-2xl p-3.5 space-y-2.5 text-xs border border-[#DFD9CE]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-extrabold text-[#18261F]">Új Kaláka-kiírások</span>
+                  <span
+                    className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
+                      isSubscribed && !selectedCats.includes('favor_off')
+                        ? 'bg-pilis-soft text-pilis'
+                        : 'bg-limestone text-[#5C6B62]'
+                    }`}
+                  >
+                    {isSubscribed && !selectedCats.includes('favor_off') ? 'Bekapcsolva' : 'Kikapcsolva'}
+                  </span>
+                </div>
+                <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
+                  Szólunk, ha egy szomszéd segítséget kér vagy felajánl valamit a Kalákán.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleToggleCategory('favor_off')}
+                  className={`w-full py-2 px-2.5 rounded-xl border text-left font-bold text-[0.6875rem] flex items-center justify-between transition ${
+                    !selectedCats.includes('favor_off')
+                      ? 'bg-pilis-soft text-pilis border-pilis/40'
+                      : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
+                  }`}
+                >
+                  <span>Kaláka-kérések és felajánlások</span>
+                  <span>{!selectedCats.includes('favor_off') ? '✓' : '+'}</span>
+                </button>
+              </div>
+
               <div
                 className={`bg-white rounded-2xl p-3.5 space-y-2.5 text-xs border ${
                   initialFocus === 'radar'
@@ -363,14 +394,14 @@ export default function InstallPushGuideModal({
                   <span
                     className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
                       isSubscribed &&
-                      selectedCats.some((id) => id !== 'ride_ask' && id !== 'ride_offer')
+                      selectedCats.some((id) => !['ride_ask', 'ride_offer', 'favor_off'].includes(id))
                         ? 'bg-pilis-soft text-pilis'
                         : 'bg-limestone text-[#5C6B62]'
                     }`}
                   >
                     {isSubscribed &&
-                    selectedCats.some((id) => id !== 'ride_ask' && id !== 'ride_offer')
-                      ? `${selectedCats.filter((id) => id !== 'ride_ask' && id !== 'ride_offer').length} aktív`
+                    selectedCats.some((id) => !['ride_ask', 'ride_offer', 'favor_off'].includes(id))
+                      ? `${selectedCats.filter((id) => !['ride_ask', 'ride_offer', 'favor_off'].includes(id)).length} aktív`
                       : 'Kikapcsolva'}
                   </span>
                 </div>

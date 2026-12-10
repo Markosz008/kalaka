@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
 import { parseFavorTag } from '../components/FavorCard.jsx';
-import { triggerNewRidePush } from '../lib/webPush.js';
+import { triggerNewRidePush, triggerNewFavorPush } from '../lib/webPush.js';
 import {
   geocodeAddressFallback,
   getNextQuarterHourHHMM,
@@ -254,13 +254,18 @@ export function usePostCrud({
         expires_at: expIso
       };
 
-      const { error } = editingItemId
-        ? await supabase.from('favors').update(favPayload).eq('id', editingItemId)
-        : await supabase.from('favors').insert({ ...favPayload, user_id: session.user.id });
+      const { data: savedFavor, error } = editingItemId
+        ? await supabase.from('favors').update(favPayload).eq('id', editingItemId).select('id').maybeSingle()
+        : await supabase
+            .from('favors')
+            .insert({ ...favPayload, user_id: session.user.id })
+            .select('id')
+            .single();
       if (error) {
         showNotice(`${editingItemId ? 'Szerkesztési' : 'Mentési'} hiba: ${error.message}`, 'err');
         return;
       }
+      if (!editingItemId && savedFavor?.id) triggerNewFavorPush(supabase, savedFavor.id);
       setActiveTab('favors');
     } else {
       if (!newFrom.trim() || !newTo.trim()) return;

@@ -1,6 +1,7 @@
 import React from 'react';
 import { lazyWithRetry } from '../lib/lazyWithRetry.js';
 import { supabase } from '../lib/supabase.js';
+import { triggerNewFavorPush } from '../lib/webPush.js';
 import KalakaQuickComposer from './KalakaQuickComposer.jsx';
 import FavorCard from './FavorCard.jsx';
 
@@ -47,18 +48,23 @@ export default function FavorsTabView({
             return false;
           }
           const expIso = new Date(Date.now() + validMins * 60 * 1000).toISOString();
-          const { error } = await supabase.from('favors').insert({
-            user_id: session.user.id,
-            title,
-            description,
-            zone: profile?.zone || 'Pismány',
-            min_favor_hearts: minHearts,
-            expires_at: expIso
-          });
+          const { data: inserted, error } = await supabase
+            .from('favors')
+            .insert({
+              user_id: session.user.id,
+              title,
+              description,
+              zone: profile?.zone || 'Pismány',
+              min_favor_hearts: minHearts,
+              expires_at: expIso
+            })
+            .select('id')
+            .single();
           if (error) {
             showNotice(`Mentési hiba: ${error.message}`, 'err');
             return false;
           }
+          if (inserted?.id) triggerNewFavorPush(supabase, inserted.id);
           showNotice('Kaláka-kiírás közzétéve ✓');
           await onRefreshData(session.user.id);
           return true;

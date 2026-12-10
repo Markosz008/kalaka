@@ -567,6 +567,8 @@ export default function App() {
         const agrId = parsed.searchParams.get('agr');
         if (open === 'radar') {
           setShowRoadModal(true);
+        } else if (open === 'favors') {
+          setActiveTab('favors');
         } else if (open === 'messages') {
           setActiveTab('messages');
           if (agrId) setPendingNotifAgrId(agrId);
