@@ -3,6 +3,49 @@ import SzentendrePulseBar from './SzentendrePulseBar.jsx';
 import RideCard from './RideCard.jsx';
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
 
+// Ha a beírt útvonalra senki nem írt még ki utat: ne csak a hiányt mutassuk, hanem kínáljuk fel,
+// hogy ő legyen az első. A gomb a fenti kiíró dobozt nyitja meg a már beírt útvonallal.
+function FirstToPostCard({ filterFrom, filterTo, setInlineComposerMode }) {
+  const openComposer = (mode) => {
+    setInlineComposerMode(mode);
+    if (typeof document !== 'undefined') {
+      requestAnimationFrame(() => {
+        document.getElementById('route-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+  const short = (t) => String(t || '').split(',').slice(-1)[0].trim() || t;
+  return (
+    <div className="bg-white rounded-2xl p-4 border-2 border-dashed border-pilis/30 space-y-3">
+      <div className="space-y-1">
+        <div className="text-sm font-bold text-[#18261F]">
+          Erre még senki nem írt ki utat. Légy te az első!
+        </div>
+        <p className="text-xs text-[#4A5850] leading-relaxed">
+          <strong>{short(filterFrom)}</strong> → <strong>{short(filterTo)}</strong>. Ha kiírod, a
+          szomszédok látják a listában, és aki kérte, értesítést is kap róla.
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => openComposer('offer')}
+          className="bg-pilis hover:bg-pilis-light text-white font-bold text-xs px-3 py-2.5 rounded-xl shadow-sm transition"
+        >
+          Van helyem, kiírom
+        </button>
+        <button
+          type="button"
+          onClick={() => openComposer('ask')}
+          className="bg-terracotta/10 hover:bg-terracotta/20 text-terracotta border border-terracotta/30 font-bold text-xs px-3 py-2.5 rounded-xl transition"
+        >
+          Fuvart keresek erre
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function RidesFeedView({
   nowTick,
   profile,
@@ -165,6 +208,14 @@ export default function RidesFeedView({
         ))}
       </div>
 
+      {showingCityFallbackRides && hasBothRouteEnds && !initialLoading && (
+        <FirstToPostCard
+          filterFrom={filterFrom}
+          filterTo={filterTo}
+          setInlineComposerMode={setInlineComposerMode}
+        />
+      )}
+
       {showingCityFallbackRides && (
         <div className="bg-pilis-soft/60 border border-pilis/20 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-[#18261F]">
           <span>
@@ -199,6 +250,12 @@ export default function RidesFeedView({
             </div>
           ))}
         </div>
+      ) : displayedRides.length === 0 && hasBothRouteEnds && !showingCityFallbackRides ? (
+        <FirstToPostCard
+          filterFrom={filterFrom}
+          filterTo={filterTo}
+          setInlineComposerMode={setInlineComposerMode}
+        />
       ) : displayedRides.length === 0 ? (
         <div className="bg-white rounded-2xl p-5 sm:p-6 text-center border border-[#DFD9CE] space-y-2.5">
           <div className="text-sm font-bold text-[#18261F]">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { VALIDITY_OPTIONS } from '../constants/szentendreData.js';
 
 const PLACEHOLDERS_ASK = [
@@ -15,7 +15,8 @@ const PLACEHOLDERS_OFFER = [
 
 export default function KalakaQuickComposer({
   userZone = 'Pismány',
-  onSubmitFavor
+  onSubmitFavor,
+  prefill = null
 }) {
   const [mode, setMode] = useState('ask');
   const [title, setTitle] = useState('');
@@ -25,6 +26,7 @@ export default function KalakaQuickComposer({
   const [minHearts, setMinHearts] = useState(0);
   const [saving, setSaving] = useState(false);
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
+  const titleInputRef = useRef(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -32,6 +34,14 @@ export default function KalakaQuickComposer({
     }, 5000);
     return () => clearInterval(timer);
   }, []);
+
+  // Példa-kérés kiválasztásakor kitöltjük a mezőt (a felhasználó még átírhatja, mielőtt közzéteszi).
+  useEffect(() => {
+    if (!prefill?.title) return;
+    setMode(prefill.mode === 'offer' ? 'offer' : 'ask');
+    setTitle(prefill.title);
+    requestAnimationFrame(() => titleInputRef.current?.focus({ preventScroll: true }));
+  }, [prefill]);
 
   const currentPlaceholder =
     mode === 'offer'
@@ -65,6 +75,7 @@ export default function KalakaQuickComposer({
 
   return (
     <form
+      id="kalaka-composer"
       onSubmit={handleSubmit}
       className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] shadow-sm space-y-2.5"
     >
@@ -102,6 +113,7 @@ export default function KalakaQuickComposer({
       <div className="flex gap-2">
         <input
           type="text"
+          ref={titleInputRef}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={currentPlaceholder}

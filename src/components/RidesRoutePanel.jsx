@@ -281,7 +281,7 @@ export default function RidesRoutePanel({
       )}
 
       {hasBothRouteEnds && (
-        <div className="pt-2.5 border-t border-[#ECE7DC]">
+        <div id="route-composer" className="pt-2.5 border-t border-[#ECE7DC] scroll-mt-24">
           {!inlineComposerMode ? (
             <div className="space-y-2 bg-limestone p-2.5 rounded-xl border border-[#DFD9CE]">
               <div className="flex items-center justify-between gap-2 px-1">
