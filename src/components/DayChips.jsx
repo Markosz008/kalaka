@@ -23,7 +23,11 @@ export default function DayChips({ value = 0, onChange, timeStr }) {
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="Indulás napja">
+      <div
+        className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar"
+        role="group"
+        aria-label="Indulás napja"
+      >
         {quickOffsets.map((off) => (
           <button
             key={off}
@@ -35,7 +39,7 @@ export default function DayChips({ value = 0, onChange, timeStr }) {
             {getDayChipLabel(off)}
           </button>
         ))}
-        <label className={`${chipClass(isCustom)} relative cursor-pointer`}>
+        <label className={`${chipClass(isCustom)} relative overflow-hidden cursor-pointer`}>
           {isCustom ? getDayChipLabel(effective) : 'Más nap…'}
           <input
             type="date"
@@ -47,7 +51,7 @@ export default function DayChips({ value = 0, onChange, timeStr }) {
               const off = dayOffsetFromDateInput(e.target.value);
               if (off !== null) onChange(off);
             }}
-            className="absolute inset-0 opacity-0 cursor-pointer"
+            className="absolute inset-0 w-full h-full min-h-0 appearance-none opacity-0 cursor-pointer"
           />
         </label>
       </div>
