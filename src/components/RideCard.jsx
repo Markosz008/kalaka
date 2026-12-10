@@ -180,10 +180,21 @@ export default function RideCard({
       {!isAsk && Array.isArray(ride.stops) && ride.stops.length > 0 && (
         <div className="mt-3 pt-2.5 border-t border-[#ECE7DC]">
           <div className="text-xs font-bold text-[#4A5850] mb-1.5">
-            Útba eső megállók (válassz felszállópontot):
+            {/* A saját útnál nincs mit kiválasztani, ott csak tájékoztató lista */}
+            {isOwnRide ? 'Útba eső megállók:' : 'Útba eső megállók (válassz felszállópontot):'}
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {ride.stops.map((st, idx) => {
+              if (isOwnRide) {
+                return (
+                  <span
+                    key={`${st.name}-${idx}`}
+                    className="shrink-0 text-xs px-3 py-1.5 rounded-lg bg-limestone text-[#4A5850]"
+                  >
+                    {st.time} {st.name}
+                  </span>
+                );
+              }
               const active = selectedStop?.name === st.name;
               return (
                 <button
