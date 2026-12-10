@@ -309,7 +309,7 @@ export default function UserProfileModal({
       <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border"
+        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 border border-[#DFD9CE] shadow-2xl kalaka-sheet overflow-y-auto box-border"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

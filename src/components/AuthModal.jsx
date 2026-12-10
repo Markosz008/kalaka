@@ -263,7 +263,7 @@ export default function AuthModal({
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <ScrollLock />
-      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border">
+      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl kalaka-sheet overflow-y-auto box-border">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h3 className="font-display font-extrabold text-lg text-[#18261F] truncate">
             {mode === 'recovery'

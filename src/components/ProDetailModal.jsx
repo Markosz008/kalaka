@@ -52,9 +52,33 @@ export default function ProDetailModal({
       <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5 border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border"
+        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5 border border-[#DFD9CE] shadow-2xl kalaka-sheet overflow-y-auto box-border"
       >
-        <div className="flex items-start justify-between gap-2">
+        {/* Mentés és Bezárás görgetéskor is fent marad, így az ablak mindig becsukható */}
+        <div className="sticky -top-4 sm:-top-5 z-10 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-1 pb-1.5 bg-limestone flex justify-end">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={(e) => onToggleFavorite(e, pro.id)}
+              className={`text-xs font-bold px-2.5 py-1.5 rounded-xl border transition ${
+                isFav
+                  ? 'bg-amber-50 text-amber-700 border-amber-300'
+                  : 'bg-white text-[#5C6B62] border-[#DFD9CE]'
+              }`}
+            >
+              {isFav ? '★ Kedvenc' : '☆ Mentés'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-sm font-bold text-[#5C6B62] hover:text-black px-2 py-1 shrink-0"
+            >
+              Bezárás ✕
+            </button>
+          </div>
+        </div>
+
+        <div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 mb-1">
               {pro.profession_name && (
@@ -76,27 +100,6 @@ export default function ProDetailModal({
                 ? `Most a közelben van (${formatRemainingLiveTime(pro.live_until)})`
                 : pro.address_text || pro.base_zone || 'Szentendre'}
             </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={(e) => onToggleFavorite(e, pro.id)}
-              className={`text-xs font-bold px-2.5 py-1.5 rounded-xl border transition ${
-                isFav
-                  ? 'bg-amber-50 text-amber-700 border-amber-300'
-                  : 'bg-white text-[#5C6B62] border-[#DFD9CE]'
-              }`}
-            >
-              {isFav ? '★ Kedvenc' : '☆ Mentés'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm font-bold text-[#5C6B62] hover:text-black px-2 py-1 shrink-0"
-            >
-              Bezárás ✕
-            </button>
           </div>
         </div>
 

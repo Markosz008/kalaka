@@ -45,7 +45,7 @@ export default function ProFormModal({
       <ScrollLock />
       <form
         onSubmit={onSubmit}
-        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 border border-[#DFD9CE] shadow-2xl max-h-[90vh] overflow-y-auto box-border"
+        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 border border-[#DFD9CE] shadow-2xl kalaka-sheet overflow-y-auto box-border"
       >
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display font-extrabold text-lg text-[#18261F]">

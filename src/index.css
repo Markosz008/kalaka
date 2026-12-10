@@ -51,3 +51,11 @@ body.kalaka-map-expanded nav {
   z-index: 100;
   pointer-events: none;
 }
+
+/* Alulról felnyíló ablakok magassága. iPhone-on a 90vh túl magas: az ablak teteje
+   (a Bezárás gombbal) az állapotsor alá csúszik. Itt az állapotsornak és egy kis
+   sávnak mindig marad hely. Ahol a dvh nem ismert, ott a 90vh marad érvényben. */
+.kalaka-sheet {
+  max-height: 90vh;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
+}
