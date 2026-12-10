@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { COOPERATIVE_GESTURE_LOCALE, setCooperativeGestures } from '../lib/mapGestures.js';
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
 
 const VECTOR_STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
@@ -90,7 +91,9 @@ export default function InteractiveRouteMap({
         style: VECTOR_STYLE_URL,
         center: [19.068, 47.675],
         zoom: 13.2,
-        attributionControl: false
+        attributionControl: false,
+        cooperativeGestures: true,
+        locale: COOPERATIVE_GESTURE_LOCALE
       });
 
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -156,6 +159,11 @@ export default function InteractiveRouteMap({
       setMapReady(false);
     };
   }, []);
+
+  // Teljes képernyőn egy ujjal is mozgatható, beágyazva csak két ujjal.
+  useEffect(() => {
+    setCooperativeGestures(mapRef.current, !isExpanded);
+  }, [isExpanded]);
 
   useEffect(() => {
     if ((isVisible || isExpanded) && mapRef.current) {

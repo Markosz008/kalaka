@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { COOPERATIVE_GESTURE_LOCALE, setCooperativeGestures } from '../lib/mapGestures.js';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { SZENTENDRE_ZONES } from '../constants/szentendreData';
 
@@ -52,6 +53,11 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
     };
   }, [expanded, showMap]);
 
+  // Teljes képernyőn egy ujjal is mozgatható, beágyazva csak két ujjal.
+  useEffect(() => {
+    setCooperativeGestures(mapRef.current, !expanded);
+  }, [expanded]);
+
   useEffect(() => {
     if (!showMap || !containerRef.current || mapRef.current) return undefined;
 
@@ -60,7 +66,9 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
       style: OPENFREEMAP_BRIGHT_STYLE,
       center: [19.062, 47.674],
       zoom: 12.1,
-      attributionControl: false
+      attributionControl: false,
+      cooperativeGestures: !expanded,
+      locale: COOPERATIVE_GESTURE_LOCALE
     });
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');

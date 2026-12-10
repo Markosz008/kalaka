@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { COOPERATIVE_GESTURE_LOCALE } from '../lib/mapGestures.js';
 import { fetchDrivingRoute } from '../lib/routing.js';
 
 const VECTOR_STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
@@ -33,11 +34,7 @@ export default function RideInlineMap({ originCoords, destCoords, pickupCoords, 
       zoom: 11,
       attributionControl: false,
       cooperativeGestures: true,
-      locale: {
-        'CooperativeGesturesHandler.MobileHelpText': 'Két ujjal mozgasd a térképet',
-        'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + görgetés a nagyításhoz',
-        'CooperativeGesturesHandler.MacHelpText': '⌘ + görgetés a nagyításhoz'
-      }
+      locale: COOPERATIVE_GESTURE_LOCALE
     });
     mapRef.current = map;
 
