@@ -147,7 +147,7 @@ export default function ProDetailModal({
 
         {!isOwner ? (
           <div>
-            {Boolean(pro.owner_id) ? (
+            {pro.owner_id ? (
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
