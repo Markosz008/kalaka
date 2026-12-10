@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import AddressAutocompleteInput from './AddressAutocompleteInput.jsx';
-import InteractiveRouteMap from './InteractiveRouteMap.jsx';
+import { lazyWithRetry } from '../lib/lazyWithRetry.js';
+import ErrorBoundary from './ErrorBoundary.jsx';
+
+// A térképmotor (kb. 300 KB tömörítve) csak akkor töltődik be, amikor valaki először kinyitja a térképet.
+const InteractiveRouteMap = lazyWithRetry(() => import('./InteractiveRouteMap.jsx'));
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
 import DayChips from './DayChips.jsx';
 import {
@@ -244,6 +248,14 @@ export default function RidesRoutePanel({
 
       {hasOpenedMap && (
         <div className={showMap ? 'block' : 'hidden'}>
+          <ErrorBoundary compact message="A térkép most nem tölthető be.">
+          <Suspense
+            fallback={
+              <div className="h-56 rounded-2xl border border-[#DFD9CE] bg-limestone grid place-items-center text-xs font-semibold text-[#5C6B62]">
+                Térkép betöltése…
+              </div>
+            }
+          >
           <InteractiveRouteMap
             isVisible={showMap}
             rides={filteredRides}
@@ -263,6 +275,8 @@ export default function RidesRoutePanel({
               else setToCoords(coordsObj);
             }}
           />
+          </Suspense>
+          </ErrorBoundary>
         </div>
       )}
 

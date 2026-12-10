@@ -270,10 +270,16 @@ export function useLiveData({
     window.addEventListener('pageshow', handleWakeOrFocus);
     window.addEventListener('online', handleWakeOrFocus);
 
+    // Biztonsági frissítés. Ha az élő kapcsolat (Realtime) működik, a változásokról úgyis azonnal
+    // tudunk, ezért ilyenkor elég percenként frissíteni; ha nincs élő kapcsolat, marad a 15 másodperc.
+    let realtimeOk = false;
+    let lastPollAt = Date.now();
     const feedPollTimer = setInterval(() => {
-      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-        fetchAllLiveData(uid);
-      }
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      const minGap = realtimeOk ? 60000 : 15000;
+      if (Date.now() - lastPollAt < minGap - 500) return;
+      lastPollAt = Date.now();
+      fetchAllLiveData(uid);
     }, 15000);
 
     const globalChannel = supabase
@@ -331,7 +337,10 @@ export function useLiveData({
       )
       .subscribe((subStatus) => {
         if (subStatus === 'SUBSCRIBED') {
+          realtimeOk = true;
           scheduleDebouncedRefresh(uid);
+        } else if (subStatus === 'CHANNEL_ERROR' || subStatus === 'TIMED_OUT' || subStatus === 'CLOSED') {
+          realtimeOk = false;
         }
       });
 
