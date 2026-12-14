@@ -42,8 +42,17 @@ export default function AgreementChatModal({
     setLiveAgr,
     gpsErrorMsg,
     gpsActive,
-    isLiveDbAgreement
+    isLiveDbAgreement,
+    partnerReadAt
   } = useAgreementSync(agreement, currentUser?.id);
+
+  // Az utolsó saját üzenet alatt jelezzük, hogy megérkezett-e és látta-e a másik fél.
+  const lastOwnMsg = [...messages]
+    .reverse()
+    .find((m) => !m.is_system_event && m.sender_id === currentUser?.id && !m.deleted_at);
+  const lastOwnSeen = Boolean(
+    lastOwnMsg && partnerReadAt && new Date(partnerReadAt) >= new Date(lastOwnMsg.created_at)
+  );
 
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -809,6 +818,11 @@ export default function AgreementChatModal({
               onConfirmDelete={() => handleDeleteMessage(m.id)}
             />
           ))}
+          {lastOwnMsg && isLiveDbAgreement && !String(lastOwnMsg.id).startsWith('local-') && (
+            <div className="text-right text-[0.6875rem] text-[#5C6B62] -mt-1 pr-1">
+              {lastOwnSeen ? 'Olvasva ✓✓' : 'Kézbesítve ✓'}
+            </div>
+          )}
           <div ref={bottomRef} />
         </div>
 

@@ -13,6 +13,7 @@ export function useAgreementSync(agreement, currentUserId) {
   const [liveAgr, setLiveAgr] = useState(agreement || null);
   const [gpsErrorMsg, setGpsErrorMsg] = useState(null);
   const [gpsActive, setGpsActive] = useState(false);
+  const [partnerReadAt, setPartnerReadAt] = useState(null);
   const watchIdRef = useRef(null);
 
   const isLiveDbAgreement = Boolean(supabase && isUuid(agreement?.id));
@@ -23,12 +24,35 @@ export function useAgreementSync(agreement, currentUserId) {
   useEffect(() => {
     setLiveAgr(agreement || null);
     setGpsErrorMsg(null);
+    setPartnerReadAt(null);
     if (!agreement?.id || !supabase || !isUuid(agreement.id)) {
       setMessages([]);
       return;
     }
 
     let mounted = true;
+    // Az utolsó üzenet ideje, amit már olvasottnak jelöltünk, hogy ne írjunk feleslegesen.
+    let lastMarkedAt = null;
+
+    // "Olvasva" jelzés: ha a beszélgetés látszik, elmentjük, hogy megnéztük.
+    // Ha a tábla még nincs létrehozva, a hiba csendben elnyelődik.
+    const markReadIfVisible = async (msgs) => {
+      if (!currentUserId) return;
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      const latest = msgs && msgs.length ? msgs[msgs.length - 1].created_at : 'open';
+      if (lastMarkedAt === latest) return;
+      lastMarkedAt = latest;
+      try {
+        await supabase
+          .from('agreement_reads')
+          .upsert(
+            { agreement_id: agreement.id, user_id: currentUserId },
+            { onConflict: 'agreement_id,user_id' }
+          );
+      } catch {
+        // nem kritikus
+      }
+    };
     let isTerminal = ['completed', 'cancelled'].includes(agreement.status);
     let syncing = false;
 
@@ -49,7 +73,20 @@ export function useAgreementSync(agreement, currentUserId) {
             .maybeSingle()
         ]);
         if (!mounted) return;
-        if (msgData) setMessages(msgData);
+        if (msgData) {
+          setMessages(msgData);
+          markReadIfVisible(msgData);
+        }
+        if (currentUserId) {
+          const { data: readRows } = await supabase
+            .from('agreement_reads')
+            .select('user_id,last_read_at')
+            .eq('agreement_id', agreement.id)
+            .neq('user_id', currentUserId);
+          if (mounted && Array.isArray(readRows)) {
+            setPartnerReadAt(readRows[0]?.last_read_at || null);
+          }
+        }
         if (agrData) {
           isTerminal = ['completed', 'cancelled'].includes(agrData.status);
           setLiveAgr((prev) => (prev ? { ...prev, ...agrData } : agrData));
@@ -76,6 +113,7 @@ export function useAgreementSync(agreement, currentUserId) {
           setMessages((prev) =>
             prev.some((m) => m.id === payload.new.id) ? prev : [...prev, payload.new]
           );
+          if (payload.new.sender_id !== currentUserId) markReadIfVisible([payload.new]);
         }
       )
       .on(
@@ -210,6 +248,7 @@ export function useAgreementSync(agreement, currentUserId) {
     gpsErrorMsg,
     setGpsErrorMsg,
     gpsActive,
-    isLiveDbAgreement
+    isLiveDbAgreement,
+    partnerReadAt
   };
 }

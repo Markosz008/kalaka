@@ -593,6 +593,8 @@ export default function App() {
     if (!uid) return 0;
     return visibleAgreements.filter((a) => {
       if (['completed', 'cancelled'].includes(a.status)) return false;
+      // Szakinak írt érdeklődés: ott nincs mit "elfogadni", csak válaszolni, ezért nem jár felkiáltójel.
+      if (a.pro_id) return false;
       const postOwnerId = a.post_owner_id || a.helper_id;
       const isPostOwner = postOwnerId === uid;
       const ownerIsHelper = postOwnerId === a.helper_id;
