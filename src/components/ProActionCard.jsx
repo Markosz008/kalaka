@@ -51,7 +51,7 @@ export default function ProActionCard({
   }
 
   if (status === 'completed' && isRequester) {
-    if (endorsed === null) return null;
+    if (endorsed === null || endorsed === 'deleted') return null;
     if (endorsed) {
       return (
         <div className="mx-4 mb-2 text-center text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-2xl py-2">

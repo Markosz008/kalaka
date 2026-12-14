@@ -39,7 +39,9 @@ export default function ProDetailModal({
   onToggleStrengthTag,
   onSubmitEndorsement,
   verification = { canRequest: false, myVerified: false },
-  onRequestVerification
+  onRequestVerification,
+  onUpdateEndorsement,
+  onDeleteEndorsement
 }) {
   // Hosszú bemutatkozásnál alapból csak az eleje látszik, hogy a Hívás gomb ne csússzon le
   const [bioOpenId, setBioOpenId] = React.useState(null);
@@ -390,44 +392,173 @@ export default function ProDetailModal({
           ) : (
             <div className="space-y-2 pt-1">
               {proEndorsements.map((item) => (
-                <div
+                <EndorsementItem
                   key={item.id}
-                  className="bg-limestone rounded-xl p-2.5 border border-[#ECE7DC] space-y-1"
-                >
-                  <div className="flex items-center justify-between gap-2 text-[0.6875rem]">
-                    <span className="font-bold text-[#18261F]">
-                      {item.authorName}
-                      {item.authorZone ? ` • ${item.authorZone}` : ''}
-                    </span>
-                    {item.verified && (
-                      <span className="shrink-0 font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
-                        Igazolt munka ✓
-                      </span>
-                    )}
-                  </div>
-                  {item.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {item.tags.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {item.comment && (
-                    <p className="text-xs text-[#18261F] leading-relaxed">
-                      „{item.comment}”
-                    </p>
-                  )}
-                </div>
+                  item={item}
+                  isMine={Boolean(currentUserId) && item.userId === currentUserId}
+                  onUpdate={onUpdateEndorsement}
+                  onDelete={onDeleteEndorsement}
+                />
               ))}
             </div>
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+const EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Egy ajánlás a listában. A sajátját a szerző 7 napig szerkesztheti, törölni bármikor törölheti.
+function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
+  const [editing, setEditing] = React.useState(false);
+  const [tags, setTags] = React.useState(item.tags);
+  const [note, setNote] = React.useState(item.comment);
+  const [saving, setSaving] = React.useState(false);
+  const [confirmDelete, setConfirmDelete] = React.useState(false);
+
+  const canEdit = isMine && onUpdate && Date.now() - new Date(item.createdAt).getTime() < EDIT_WINDOW_MS;
+
+  const startEdit = () => {
+    setTags(item.tags);
+    setNote(item.comment);
+    setEditing(true);
+    setConfirmDelete(false);
+  };
+
+  const save = async () => {
+    setSaving(true);
+    const ok = await onUpdate(item, { tags, comment: note.trim() });
+    setSaving(false);
+    if (ok) setEditing(false);
+  };
+
+  return (
+    <div className="bg-limestone rounded-xl p-2.5 border border-[#ECE7DC] space-y-1">
+      <div className="flex items-center justify-between gap-2 text-[0.6875rem]">
+        <span className="font-bold text-[#18261F]">
+          {item.authorName}
+          {item.authorZone ? ` • ${item.authorZone}` : ''}
+          {item.editedAt && <span className="font-normal text-[#7A867E]"> · szerkesztve</span>}
+        </span>
+        {item.verified && (
+          <span className="shrink-0 font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+            Igazolt munka ✓
+          </span>
+        )}
+      </div>
+
+      {editing ? (
+        <div className="space-y-2 pt-1">
+          <div className="flex flex-wrap gap-1.5">
+            {ENDORSEMENT_STRENGTH_TAGS.map((tag) => {
+              const on = tags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setTags((prev) => (on ? prev.filter((t) => t !== tag) : [...prev, tag]))}
+                  className={`text-[0.6875rem] font-bold px-2.5 py-1 rounded-full border transition ${
+                    on ? 'bg-pilis text-white border-pilis' : 'bg-white text-[#18261F] border-[#DFD9CE]'
+                  }`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+          <input
+            type="text"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={500}
+            className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-base box-border"
+          />
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={save}
+              className="flex-1 bg-pilis text-white font-bold text-xs py-2 rounded-xl disabled:opacity-60"
+            >
+              {saving ? 'Mentés...' : 'Mentés'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="px-3 bg-white border border-[#DFD9CE] text-[#5C6B62] font-bold text-xs py-2 rounded-xl"
+            >
+              Mégse
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {item.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {item.tags.map((t) => (
+                <span
+                  key={t}
+                  className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+          {item.comment && (
+            <p className="text-xs text-[#18261F] leading-relaxed">„{item.comment}”</p>
+          )}
+        </>
+      )}
+
+      {isMine && !editing && (
+        <div className="flex items-center gap-1.5 pt-1 text-[0.6875rem]">
+          {confirmDelete ? (
+            <>
+              <span className="text-[#5C6B62] font-semibold">
+                Törlöd? Utána erről a szakiról nem írhatsz újat.
+              </span>
+              <button
+                type="button"
+                onClick={() => onDelete && onDelete(item)}
+                className="px-2.5 py-1 rounded-lg bg-red-700 text-white font-bold"
+              >
+                Igen
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="px-2 py-1 rounded-lg bg-white border border-[#DFD9CE] text-[#5C6B62] font-bold"
+              >
+                Mégse
+              </button>
+            </>
+          ) : (
+            <>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={startEdit}
+                  className="px-2.5 py-1 rounded-lg bg-white border border-[#DFD9CE] text-[#18261F] font-bold"
+                >
+                  Szerkesztés
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-bold"
+                >
+                  Törlés
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

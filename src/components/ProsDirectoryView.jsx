@@ -44,6 +44,7 @@ export default function ProsDirectoryView({
   const [agreementsByPro, setAgreementsByPro] = useState({});
   const [endorsedProIds, setEndorsedProIds] = useState(new Set());
   const [endorsementsByPro, setEndorsementsByPro] = useState({});
+  const [deletedEndorsementProIds, setDeletedEndorsementProIds] = useState(new Set());
 
   const [selectedTags, setSelectedTags] = useState([]);
   const [endorseNote, setEndorseNote] = useState('');
@@ -146,7 +147,7 @@ export default function ProsDirectoryView({
 
     const { data: allEndorsements } = await supabase
       .from('pro_endorsements')
-      .select('id, pro_id, user_id, comment, tags, verified, created_at, author:profiles!pro_endorsements_user_id_fkey(display_name, zone)')
+      .select('id, pro_id, user_id, comment, tags, verified, created_at, edited_at, author:profiles!pro_endorsements_user_id_fkey(display_name, zone)')
       .order('created_at', { ascending: false });
 
     if (allEndorsements) {
@@ -160,7 +161,10 @@ export default function ProsDirectoryView({
         grouped[e.pro_id].push({
           id: e.id,
           userId: e.user_id,
+          proId: e.pro_id,
           verified: Boolean(e.verified),
+          createdAt: e.created_at,
+          editedAt: e.edited_at || null,
           authorName: e.author?.display_name || 'Szentendrei szomszéd',
           authorZone: e.author?.zone || '',
           tags: Array.isArray(e.tags) ? e.tags : [],
@@ -171,6 +175,14 @@ export default function ProsDirectoryView({
       Object.values(grouped).forEach((list) => list.sort((a, b) => Number(b.verified) - Number(a.verified)));
       setEndorsedProIds(myEndorsed);
       setEndorsementsByPro(grouped);
+    }
+
+    if (currentUserId) {
+      const { data: deletedRows } = await supabase
+        .from('pro_endorsement_deletions')
+        .select('pro_id')
+        .eq('user_id', currentUserId);
+      setDeletedEndorsementProIds(new Set((deletedRows || []).map((r) => r.pro_id)));
     }
 
     if (currentUserId) {
@@ -731,6 +743,34 @@ export default function ProsDirectoryView({
     };
   };
 
+  const handleUpdateEndorsement = async (item, { tags, comment }) => {
+    const { error } = await supabase
+      .from('pro_endorsements')
+      .update({ tags, comment: comment || null })
+      .eq('id', item.id);
+    if (error) {
+      setProBanner(`Nem sikerült menteni a módosítást: ${error.message}`);
+      return false;
+    }
+    await loadInteractionAndEndorsementState();
+    return true;
+  };
+
+  const handleDeleteEndorsement = async (item) => {
+    const { error } = await supabase.from('pro_endorsements').delete().eq('id', item.id);
+    if (error) {
+      setProBanner(`Nem sikerült törölni az ajánlást: ${error.message}`);
+      return;
+    }
+    setEndorsedProIds((prev) => {
+      const next = new Set(prev);
+      next.delete(item.proId);
+      return next;
+    });
+    await loadInteractionAndEndorsementState();
+    if (onRefreshPros) await onRefreshPros();
+  };
+
   const toggleStrengthTag = (tag) => {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
@@ -746,6 +786,9 @@ export default function ProsDirectoryView({
     }
     if (endorsedProIds.has(pro.id)) {
       return { canEndorse: false, alreadyEndorsed: true, reason: 'Már ajánlottad ezt a szakembert.' };
+    }
+    if (deletedEndorsementProIds.has(pro.id)) {
+      return { canEndorse: false, reason: 'Erről a szakiról korábban töröltél egy ajánlást, újat már nem írhatsz.' };
     }
 
     const agr = agreementsByPro[pro.id];
@@ -1358,6 +1401,8 @@ export default function ProsDirectoryView({
         onSubmitEndorsement={handleSubmitEndorsement}
         verification={getVerificationState(selectedPro)}
         onRequestVerification={handleRequestVerification}
+        onUpdateEndorsement={handleUpdateEndorsement}
+        onDeleteEndorsement={handleDeleteEndorsement}
       />
 
       <ProFormModal

@@ -145,15 +145,23 @@ export default function AgreementChatModal({
   useEffect(() => {
     if (!needsEndorseCheck || !currentUser?.id) return;
     let active = true;
-    supabase
-      .from('pro_endorsements')
-      .select('id')
-      .eq('pro_id', proIdForEndorse)
-      .eq('user_id', currentUser.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (active) setProEndorsed(Boolean(data));
-      });
+    Promise.all([
+      supabase
+        .from('pro_endorsements')
+        .select('id')
+        .eq('pro_id', proIdForEndorse)
+        .eq('user_id', currentUser.id)
+        .maybeSingle(),
+      supabase
+        .from('pro_endorsement_deletions')
+        .select('pro_id')
+        .eq('pro_id', proIdForEndorse)
+        .eq('user_id', currentUser.id)
+        .maybeSingle()
+    ]).then(([{ data }, { data: deleted }]) => {
+      // 'deleted': korábban törölt ajánlást erről a szakiról, újat nem írhat
+      if (active) setProEndorsed(data ? true : deleted ? 'deleted' : false);
+    });
     return () => {
       active = false;
     };
