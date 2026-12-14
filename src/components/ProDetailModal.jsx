@@ -37,7 +37,9 @@ export default function ProDetailModal({
   onOpenEditForm,
   onDeletePro,
   onToggleStrengthTag,
-  onSubmitEndorsement
+  onSubmitEndorsement,
+  verification = { canRequest: false, myVerified: false },
+  onRequestVerification
 }) {
   // Hosszú bemutatkozásnál alapból csak az eleje látszik, hogy a Hívás gomb ne csússzon le
   const [bioOpenId, setBioOpenId] = React.useState(null);
@@ -299,13 +301,39 @@ export default function ProDetailModal({
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#18261F]">
               Helyi ajánlások ({pro.endorsement_count || 0})
+              {pro.verified_endorsement_count > 0 && (
+                <span className="font-semibold text-emerald-800"> · {pro.verified_endorsement_count} igazolt</span>
+              )}
             </span>
             {eligibility.alreadyEndorsed && (
               <span className="text-[0.6875rem] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                Ajánlva ✓
+                {verification.myVerified ? 'Igazolt ajánlás ✓' : 'Ajánlva ✓'}
               </span>
             )}
           </div>
+
+          <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
+            Az „Igazolt munka” jelölésű ajánlások mögött a Kalákán lezárt munka áll: a szaki elvállalta, a megrendelő pedig lezárta.
+          </p>
+
+          {/* Telefonon egyeztetett munkánál: igazolás kérése a szakitól */}
+          {!isOwner && verification.canRequest && onRequestVerification &&
+            (eligibility.canEndorse || (eligibility.alreadyEndorsed && !verification.myVerified)) && (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+                <p className="text-[0.6875rem] text-emerald-900 leading-snug">
+                  {verification.agreementStatus === 'agreed'
+                    ? 'A szaki már elvállalta. Ha elkészült, a csevegésben nyomd meg az „Elkészült, ajánlom” gombot, és az ajánlásod igazolt lesz.'
+                    : 'Telefonon egyeztettetek? Kérd meg a szakit, hogy jelölje a munkát a Kalákán, és az ajánlásod igazolt lesz.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onRequestVerification(pro)}
+                  className="w-full bg-white border border-emerald-300 text-emerald-900 font-bold text-xs py-2 rounded-xl"
+                >
+                  {verification.agreementStatus === 'agreed' ? 'Csevegés megnyitása' : 'Igazolást kérek a szakitól'}
+                </button>
+              </div>
+            )}
 
           {!isOwner && !eligibility.alreadyEndorsed && (
             eligibility.canEndorse ? (
@@ -366,11 +394,16 @@ export default function ProDetailModal({
                   key={item.id}
                   className="bg-limestone rounded-xl p-2.5 border border-[#ECE7DC] space-y-1"
                 >
-                  <div className="flex items-center justify-between text-[0.6875rem]">
+                  <div className="flex items-center justify-between gap-2 text-[0.6875rem]">
                     <span className="font-bold text-[#18261F]">
                       {item.authorName}
                       {item.authorZone ? ` • ${item.authorZone}` : ''}
                     </span>
+                    {item.verified && (
+                      <span className="shrink-0 font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                        Igazolt munka ✓
+                      </span>
+                    )}
                   </div>
                   {item.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1">

@@ -214,7 +214,7 @@ export function useAgreementActions({
     if (onJoinRequestSent) onJoinRequestSent();
   };
 
-  const handleStartProAgreement = async (pro) => {
+  const handleStartProAgreement = async (pro, initialMessage = null) => {
     if (!session?.user) {
       setShowAuthModal(true);
       return;
@@ -228,6 +228,15 @@ export function useAgreementActions({
       .maybeSingle();
 
     if (existingAgr) {
+      // Igazoláskérésnél a meglévő beszélgetésbe is beküldjük a kérést.
+      if (initialMessage && !['completed', 'cancelled'].includes(existingAgr.status)) {
+        await supabase.from('messages').insert({
+          agreement_id: existingAgr.id,
+          sender_id: session.user.id,
+          body: initialMessage
+        });
+        triggerAgreementPush(supabase, existingAgr.id, 'Új üzenet a Kalákán', initialMessage);
+      }
       handleOpenAgreement({
         ...existingAgr,
         partner_name: pro.business_name,
@@ -252,11 +261,15 @@ export function useAgreementActions({
       return;
     }
 
+    const firstMessage = initialMessage || 'Szia! Szeretnék érdeklődni, mikor lenne szabad időpontod.';
     await supabase.from('messages').insert({
       agreement_id: createdAgr.id,
       sender_id: session.user.id,
-      body: 'Szia! Szeretnék érdeklődni, mikor lenne szabad időpontod.'
+      body: firstMessage
     });
+    if (initialMessage) {
+      triggerAgreementPush(supabase, createdAgr.id, 'Új üzenet a Kalákán', initialMessage);
+    }
 
     handleOpenAgreement({
       ...createdAgr,

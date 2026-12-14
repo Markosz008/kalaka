@@ -34,15 +34,15 @@ export default function AgreementStatusBar({
         <div className="text-xs font-semibold text-[#18261F] min-w-0">
           {status === 'chatting' && (
             isHelper
-              ? 'Érdeklődés érkezett • Fogadd el, ha elvállalod'
+              ? 'Ha elvállalod vagy már elvégezted a munkát, jelöld meg: így igazolt ajánlást kaphatsz'
               : 'Egyeztetés folyamatban a szakemberrel'
           )}
           {status === 'agreed' && (
             isRequester
-              ? 'Elvállalva • Ha elkészült a munka, zárd le és ajánld'
+              ? 'Elvállalva • Ha elkészült, zárd le: így igazolt lesz az ajánlásod'
               : 'Elvállalva • Várakozás a megrendelő lezárására'
           )}
-          {status === 'completed' && 'Munka lezárva ✓ • Ajánlás megnyitva'}
+          {status === 'completed' && 'Munka lezárva ✓ • Igazolt ajánlást írhatsz'}
         </div>
 
         <div className="shrink-0">

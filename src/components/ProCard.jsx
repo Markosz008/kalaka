@@ -129,6 +129,9 @@ export default function ProCard({
         <div className="min-w-0">
           <div className="text-xs font-bold text-[#18261F]">
             {pro.endorsement_count || 0} helyi ajánlás
+            {pro.verified_endorsement_count > 0 && (
+              <span className="font-semibold text-emerald-800"> · {pro.verified_endorsement_count} igazolt</span>
+            )}
           </div>
           {firstRecommender && (
             <div className="text-[0.6875rem] text-[#5C6B62] truncate">

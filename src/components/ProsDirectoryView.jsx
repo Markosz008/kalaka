@@ -146,7 +146,7 @@ export default function ProsDirectoryView({
 
     const { data: allEndorsements } = await supabase
       .from('pro_endorsements')
-      .select('id, pro_id, user_id, comment, tags, created_at, author:profiles!pro_endorsements_user_id_fkey(display_name, zone)')
+      .select('id, pro_id, user_id, comment, tags, verified, created_at, author:profiles!pro_endorsements_user_id_fkey(display_name, zone)')
       .order('created_at', { ascending: false });
 
     if (allEndorsements) {
@@ -159,12 +159,16 @@ export default function ProsDirectoryView({
         if (!grouped[e.pro_id]) grouped[e.pro_id] = [];
         grouped[e.pro_id].push({
           id: e.id,
+          userId: e.user_id,
+          verified: Boolean(e.verified),
           authorName: e.author?.display_name || 'Szentendrei szomszéd',
           authorZone: e.author?.zone || '',
           tags: Array.isArray(e.tags) ? e.tags : [],
           comment: (e.comment || '').trim()
         });
       });
+      // Az igazolt munkán alapuló ajánlások kerülnek előre.
+      Object.values(grouped).forEach((list) => list.sort((a, b) => Number(b.verified) - Number(a.verified)));
       setEndorsedProIds(myEndorsed);
       setEndorsementsByPro(grouped);
     }
@@ -696,6 +700,37 @@ export default function ProsDirectoryView({
     }
   };
 
+  // Telefonon egyeztetett munkánál: üzenetben megkérjük a szakit, hogy jelölje a munkát,
+  // így az ajánlás igazolt lesz.
+  const handleRequestVerification = async (pro) => {
+    if (!currentUserId) {
+      setSelectedPro(null);
+      onOpenAuthModal();
+      return;
+    }
+    setSelectedPro(null);
+    if (onStartProAgreement) {
+      await onStartProAgreement(
+        pro,
+        'Szia! Elkészült nálam a munka, amit egyeztettünk. Megnyomnád itt az „Elvállaltam” gombot? Utána lezárom, és igazolt ajánlást írok rólad.'
+      );
+    }
+  };
+
+  const getVerificationState = (pro) => {
+    if (!pro || !currentUserId || !pro.owner_id || pro.owner_id === currentUserId) {
+      return { canRequest: false, myVerified: false };
+    }
+    const agr = agreementsByPro[pro.id];
+    const mine = (endorsementsByPro[pro.id] || []).find((e) => e.userId === currentUserId);
+    const completed = Boolean(agr && agr.status === 'completed');
+    return {
+      canRequest: !completed,
+      myVerified: Boolean(mine?.verified),
+      agreementStatus: agr?.status || null
+    };
+  };
+
   const toggleStrengthTag = (tag) => {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
@@ -768,10 +803,7 @@ export default function ProsDirectoryView({
           comment: cleanComment || null
         });
         if (error) throw error;
-        await supabase
-          .from('local_pros')
-          .update({ endorsement_count: (pro.endorsement_count || 0) + 1 })
-          .eq('id', pro.id);
+        // A számlálót az adatbázis frissíti magától.
       }
 
       setEndorsedProIds((prev) => new Set([...prev, pro.id]));
@@ -1324,6 +1356,8 @@ export default function ProsDirectoryView({
         onDeletePro={handleDeletePro}
         onToggleStrengthTag={toggleStrengthTag}
         onSubmitEndorsement={handleSubmitEndorsement}
+        verification={getVerificationState(selectedPro)}
+        onRequestVerification={handleRequestVerification}
       />
 
       <ProFormModal
