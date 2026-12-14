@@ -9,6 +9,7 @@ import ChatEmojiPicker from './ChatEmojiPicker.jsx';
 import ChatMessageBubble from './ChatMessageBubble.jsx';
 import AgreementStatusBar from './AgreementStatusBar.jsx';
 import AgreementChatHeader from './AgreementChatHeader.jsx';
+import ProActionCard from './ProActionCard.jsx';
 import { useAgreementSync } from '../hooks/useAgreementSync.js';
 import ScrollLock from './ScrollLock.jsx';
 
@@ -133,6 +134,51 @@ export default function AgreementChatModal({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, status]);
+
+  // Szakis munka lezárása után: írt-e már ajánlást a megrendelő?
+  const [proEndorsed, setProEndorsed] = useState(null);
+  const [proEndorseSaving, setProEndorseSaving] = useState(false);
+  const proIdForEndorse = liveAgr?.pro_id || null;
+  const needsEndorseCheck = Boolean(
+    proIdForEndorse && isRequester && status === 'completed' && isLiveDbAgreement
+  );
+  useEffect(() => {
+    if (!needsEndorseCheck || !currentUser?.id) return;
+    let active = true;
+    supabase
+      .from('pro_endorsements')
+      .select('id')
+      .eq('pro_id', proIdForEndorse)
+      .eq('user_id', currentUser.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active) setProEndorsed(Boolean(data));
+      });
+    return () => {
+      active = false;
+    };
+  }, [needsEndorseCheck, proIdForEndorse, currentUser?.id]);
+
+  const handleSubmitProEndorsement = async ({ tags, comment }) => {
+    if (!proIdForEndorse || !currentUser?.id) return;
+    setProEndorseSaving(true);
+    try {
+      const { error } = await supabase.from('pro_endorsements').insert({
+        pro_id: proIdForEndorse,
+        user_id: currentUser.id,
+        tags,
+        comment: comment || null
+      });
+      if (error) {
+        setErrorBanner(`Nem sikerült menteni az ajánlást: ${error.message}`);
+        return;
+      }
+      setProEndorsed(true);
+      if (onAgreementUpdated) onAgreementUpdated();
+    } finally {
+      setProEndorseSaving(false);
+    }
+  };
 
   if (!liveAgr) return null;
 
@@ -423,7 +469,7 @@ export default function AgreementChatModal({
       await supabase.from('messages').insert({
         agreement_id: liveAgr.id,
         sender_id: currentUser.id,
-        body: 'Munka lezárva – az ajánlás megnyílt a szakember adatlapján.',
+        body: 'Munka lezárva ✓ Az ajánlást lent, itt a csevegésben is megírhatod.',
         is_system_event: true
       });
     } finally {
@@ -689,8 +735,6 @@ export default function AgreementChatModal({
           sharingPassengerPin={sharingPassengerPin}
           kudosTag={kudosTag}
           onChangeKudosTag={setKudosTag}
-          onProAccept={handleProAccept}
-          onProComplete={handleProComplete}
           onCancelAgreement={handleCancelAgreement}
           onSequentialApproval={handleSequentialApproval}
           onUpdateStatus={handleUpdateStatus}
@@ -826,7 +870,22 @@ export default function AgreementChatModal({
           <div ref={bottomRef} />
         </div>
 
-        {!editingMsg && (
+        {isProInquiry && isLiveDbAgreement && liveAgr.helper_id && !editingMsg && (
+          <ProActionCard
+            status={status}
+            isHelper={isHelper}
+            isRequester={isRequester}
+            partnerName={agreement?.partner_name}
+            busy={busy}
+            endorsed={proEndorsed}
+            endorseSaving={proEndorseSaving}
+            onAccept={handleProAccept}
+            onComplete={handleProComplete}
+            onSubmitEndorsement={handleSubmitProEndorsement}
+          />
+        )}
+
+        {!editingMsg && !(isProInquiry && status === 'completed') && (
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-4 pb-2">
             {quickReplies.map((q) => (
               <button

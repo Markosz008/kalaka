@@ -19,8 +19,6 @@ export default function AgreementStatusBar({
   sharingPassengerPin,
   kudosTag,
   onChangeKudosTag,
-  onProAccept,
-  onProComplete,
   onCancelAgreement,
   onSequentialApproval,
   onUpdateStatus,
@@ -29,43 +27,25 @@ export default function AgreementStatusBar({
 }) {
   if (isProInquiry) {
     if (!liveAgr.helper_id) return null;
+    // Itt csak az állapot látszik; a teendő gombja lent, a beírómező fölött van.
+    const label =
+      status === 'chatting'
+        ? isHelper
+          ? 'Érdeklődés'
+          : 'Egyeztetés a szakival'
+        : status === 'agreed'
+        ? isRequester
+          ? 'Elvállalva'
+          : 'Elvállalva • a megrendelő zárja le'
+        : status === 'completed'
+        ? 'Lezárva ✓'
+        : null;
+    if (!label) return null;
     return (
-      <div className="bg-[#ECE7DC] px-4 py-2.5 border-b border-[#DFD9CE] flex items-center justify-between gap-2">
-        <div className="text-xs font-semibold text-[#18261F] min-w-0">
-          {status === 'chatting' && (
-            isHelper
-              ? 'Ha elvállalod vagy már elvégezted a munkát, jelöld meg: így igazolt ajánlást kaphatsz'
-              : 'Egyeztetés folyamatban a szakemberrel'
-          )}
-          {status === 'agreed' && (
-            isRequester
-              ? 'Elvállalva • Ha elkészült, zárd le: így igazolt lesz az ajánlásod'
-              : 'Elvállalva • Várakozás a megrendelő lezárására'
-          )}
-          {status === 'completed' && 'Munka lezárva ✓ • Igazolt ajánlást írhatsz'}
-        </div>
-
-        <div className="shrink-0">
-          {status === 'chatting' && isHelper && (
-            <button
-              disabled={busy}
-              onClick={onProAccept}
-              className="bg-pilis hover:bg-pilis-light text-white text-xs font-bold px-3 py-1.5 rounded-xl"
-            >
-              Elvállaltam
-            </button>
-          )}
-
-          {status === 'agreed' && isRequester && (
-            <button
-              disabled={busy}
-              onClick={onProComplete}
-              className="bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow"
-            >
-              Elkészült, ajánlom
-            </button>
-          )}
-        </div>
+      <div className="bg-[#ECE7DC] px-4 py-1.5 border-b border-[#DFD9CE]">
+        <span className="text-[0.6875rem] font-bold text-[#18261F] bg-white/70 px-2 py-0.5 rounded-full">
+          {label}
+        </span>
       </div>
     );
   }
