@@ -516,25 +516,27 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
       {isMine && !editing && (
         <div className="flex items-center gap-1.5 pt-1 text-[0.6875rem]">
           {confirmDelete ? (
-            <>
-              <span className="text-[#5C6B62] font-semibold">
-                Törlöd? Utána erről a szakiról nem írhatsz újat.
-              </span>
-              <button
-                type="button"
-                onClick={() => onDelete && onDelete(item)}
-                className="px-2.5 py-1 rounded-lg bg-red-700 text-white font-bold"
-              >
-                Igen
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="px-2 py-1 rounded-lg bg-white border border-[#DFD9CE] text-[#5C6B62] font-bold"
-              >
-                Mégse
-              </button>
-            </>
+            <div className="w-full bg-red-50 border border-red-200 rounded-xl p-2.5 space-y-2">
+              <p className="text-xs text-red-900 leading-snug">
+                <span className="font-bold">Biztosan törlöd az ajánlásodat?</span> A törlés végleges, és erről a szakiról később nem írhatsz új ajánlást.
+              </p>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onDelete && onDelete(item)}
+                  className="flex-1 py-2 rounded-lg bg-red-700 text-white font-bold text-xs"
+                >
+                  Igen, végleg törlöm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="px-3 py-2 rounded-lg bg-white border border-[#DFD9CE] text-[#5C6B62] font-bold text-xs"
+                >
+                  Mégse
+                </button>
+              </div>
+            </div>
           ) : (
             <>
               {canEdit && (
