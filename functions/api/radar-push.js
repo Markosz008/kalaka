@@ -404,7 +404,15 @@ export async function onRequestPost(context) {
         title: `${alert.zone} (${alert.confirm_count}+ jelzés)`,
         body: alert.message,
         tag: `kalaka-radar-${alert.category}-${alert.zone}`,
-        url: '/?open=radar'
+        url: `/?open=radar&alert=${encodeURIComponent(alert.id)}`,
+        actions: [
+          { action: 'confirm', title: 'Még így van' },
+          { action: 'clear', title: 'Megoldódott' }
+        ],
+        actionUrls: {
+          confirm: `/?open=radar&alert=${encodeURIComponent(alert.id)}&vote=confirm`,
+          clear: `/?open=radar&alert=${encodeURIComponent(alert.id)}&vote=clear`
+        }
       },
       env
     );

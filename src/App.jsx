@@ -103,6 +103,10 @@ export default function App() {
 
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showRoadModal, setShowRoadModal] = useState(false);
+  // Radar-értesítésből: melyik jelzéshez ugorjunk, és (Androidon) melyik gombot nyomták meg.
+  const [radarFocusId, setRadarFocusId] = useState(null);
+  const [pendingRadarVote, setPendingRadarVote] = useState(null);
+  const clearRadarFocus = useCallback(() => setRadarFocusId(null), []);
   const [showLegalModal, setShowLegalModal] = useState(false);
 
 
@@ -567,6 +571,12 @@ export default function App() {
         const agrId = parsed.searchParams.get('agr');
         if (open === 'radar') {
           setShowRoadModal(true);
+          const alertId = parsed.searchParams.get('alert');
+          const vote = parsed.searchParams.get('vote');
+          if (alertId) {
+            setRadarFocusId(alertId);
+            if (vote === 'confirm' || vote === 'clear') setPendingRadarVote({ alertId, vote });
+          }
         } else if (open === 'favors') {
           setActiveTab('favors');
         } else if (open === 'messages') {
@@ -809,6 +819,15 @@ export default function App() {
     await supabase.from('road_alerts').delete().eq('id', alertId);
     await fetchAllLiveData(session?.user?.id);
   };
+
+  // Az értesítés gombjával leadott szavazat, amint be vagyunk jelentkezve.
+  useEffect(() => {
+    if (!pendingRadarVote || !session?.user || !supabase) return;
+    const { alertId, vote } = pendingRadarVote;
+    setPendingRadarVote(null);
+    handleVoteCityAlert(alertId, vote);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- egyszeri művelet a függő szavazatra
+  }, [pendingRadarVote, session?.user?.id]);
 
   const hasBothRouteEnds = Boolean(filterFrom.trim() && filterTo.trim());
   const isFromSaved = savedPlaces.some(
@@ -1139,6 +1158,8 @@ export default function App() {
         onSubmitCityAlert={handleSubmitCityAlert}
         onVoteCityAlert={handleVoteCityAlert}
         onDeleteRoadAlert={handleDeleteRoadAlert}
+        focusAlertId={radarFocusId}
+        onFocusHandled={clearRadarFocus}
       />
 
       <NewPostModal

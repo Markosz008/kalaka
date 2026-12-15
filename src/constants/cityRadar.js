@@ -86,3 +86,63 @@ export function formatMinutesLeft(expiresAtIso) {
   const mins = diffMin % 60;
   return mins > 0 ? `még ${hrs} ó ${mins} percig látható` : `még ${hrs} óráig látható`;
 }
+
+// A Radar-zónák közelítő középpontjai (térképhez és helymeghatározáshoz).
+// Szándékosan durvák: a zóna egy városrészt vagy útszakaszt jelöl, nem pontos címet.
+export const RADAR_ZONE_COORDS = {
+  '11-es út': [47.6761, 19.0754],
+  'Pismány / Sztaravoda': [47.689, 19.0535],
+  'Izbég / Bükkös': [47.6745, 19.06],
+  'Belváros / Dunakorzó': [47.6679, 19.077],
+  'Pannóniatelep / Papírgyár': [47.6512, 19.0715],
+  'H5 HÉV': [47.6602, 19.0738],
+  'HÉV P+R parkoló': [47.6609, 19.0726],
+  '878 / 879 busz': [47.6894, 19.0762],
+  'Volánbusz / 11-es': [47.6752, 19.0762],
+  'Izbég / Szarvashegy': [47.6818, 19.0377],
+  Belváros: [47.6673, 19.0756],
+  'Püspökmajor': [47.6635, 19.0645],
+  'Pannóniatelep / Tyúkosdűlő': [47.6512, 19.0715],
+  Pismány: [47.6895, 19.0555],
+  'Belváros / Duna-part': [47.6685, 19.0785],
+  Pannóniatelep: [47.6512, 19.0715]
+};
+
+// A 11-es út szentendrei szakaszának néhány pontja (déltől északig).
+const ROUTE_11_POINTS = [
+  [47.6455, 19.0705],
+  [47.6512, 19.0715],
+  [47.6602, 19.0738],
+  [47.6761, 19.0754],
+  [47.6894, 19.0762],
+  [47.7005, 19.0795]
+];
+
+export function distanceKm(a, b) {
+  if (!a || !b) return Infinity;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+// GPS-pozícióból a legvalószínűbb forgalmi zóna. Ha a 11-es közelében vagy, az nyer.
+export function nearestTrafficZone(pos) {
+  if (!pos) return null;
+  const near11 = ROUTE_11_POINTS.some((p) => distanceKm(pos, p) < 0.35);
+  if (near11) return '11-es út';
+  let best = null;
+  let bestD = Infinity;
+  for (const z of RADAR_CATEGORY_MAP.traffic.zones) {
+    if (z === '11-es út') continue;
+    const d = distanceKm(pos, RADAR_ZONE_COORDS[z]);
+    if (d < bestD) {
+      bestD = d;
+      best = z;
+    }
+  }
+  return bestD < 4 ? best : null;
+}

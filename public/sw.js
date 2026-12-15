@@ -37,8 +37,12 @@ self.addEventListener('push', (event) => {
     tag: data.tag || 'kalaka-notif',
     renotify: true,
     vibrate: [120, 60, 120],
-    data: { url: data.url || '/' }
+    data: { url: data.url || '/', actionUrls: data.actionUrls || null }
   };
+  // Androidon a Radar-értesítésen gombok is lehetnek (iPhone-on ezeket a rendszer nem mutatja).
+  if (Array.isArray(data.actions) && data.actions.length) {
+    options.actions = data.actions.slice(0, 2);
+  }
 
   const badgeCount = Number(data.badge || 1);
   const tasks = [
@@ -56,7 +60,9 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification?.data?.url || '/';
+  const notifData = event.notification?.data || {};
+  const targetUrl =
+    (event.action && notifData.actionUrls && notifData.actionUrls[event.action]) || notifData.url || '/';
   const tasks = [];
 
   if (self.navigator && typeof self.navigator.clearAppBadge === 'function') {
