@@ -358,6 +358,30 @@ export default function RoadAlertsModal({
 
                   {al.status_level !== 'ok' && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {/* A saját jelzésnél nincs "Még tart": azt a bejelentés már beleszámolta. */}
+                      {currentUserId && al.reporter_id === currentUserId ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNoteOpenId(noteOpenId === al.id ? null : al.id);
+                              setNoteText('');
+                            }}
+                            className="flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border border-[#DFD9CE] bg-limestone text-[#18261F]"
+                          >
+                            Frissítem
+                          </button>
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => onVoteCityAlert(al.id, 'clear')}
+                            className="flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900"
+                          >
+                            Megoldódott, lezárom
+                          </button>
+                        </>
+                      ) : (
+                        <>
                       <button
                         type="button"
                         disabled={submitting}
@@ -392,6 +416,8 @@ export default function RoadAlertsModal({
                       >
                         + Frissítés
                       </button>
+                        </>
+                      )}
                     </div>
                   )}
 
@@ -478,7 +504,9 @@ export default function RoadAlertsModal({
 
           {matchingActiveAlert && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[0.6875rem] text-amber-950">
-              Erről már szóltak mások — a jelzésedet ehhez adjuk hozzá.
+              {currentUserId && matchingActiveAlert.reporter_id === currentUserId
+                ? 'Erről már te szóltál, az új sorod frissítésként kerül a jelzésed alá.'
+                : 'Erről már szóltak mások — a jelzésedet ehhez adjuk hozzá.'}
             </div>
           )}
 
