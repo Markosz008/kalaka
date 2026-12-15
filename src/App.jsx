@@ -733,7 +733,8 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- csak az értesítés vagy a megállapodások változásakor kell lefutnia
   }, [pendingNotifAgrId, myAgreements]);
 
-  const handleSubmitCityAlert = async ({ category, zone, level, message }) => {
+  // A Radar ablak saját visszajelzést mutat (silent), és a szerver válaszát kéri vissza a visszavonáshoz.
+  const handleSubmitCityAlert = async ({ category, zone, level, message }, { silent = false } = {}) => {
     const cleanMsg = (message || '').trim();
     if (cleanMsg.length < 4) return false;
 
@@ -758,12 +759,14 @@ export default function App() {
         triggerRadarPushIfNeeded(supabase, data.alert_id);
       }
       await fetchAllLiveData(session.user.id);
-      showNotice(
-        data?.action === 'merged'
-          ? 'Csatolva a meglévő jelzéshez (+1) ✓'
-          : 'Jelzés közzétéve ✓'
-      );
-      return true;
+      if (!silent) {
+        showNotice(
+          data?.action === 'merged'
+            ? 'Csatolva a meglévő jelzéshez (+1) ✓'
+            : 'Jelzés közzétéve ✓'
+        );
+      }
+      return data && typeof data === 'object' ? data : true;
     }
     return false;
   };
@@ -804,7 +807,7 @@ export default function App() {
   const handleDeleteRoadAlert = async (alertId) => {
     if (!supabase || alertId === 'default-ok') return;
     await supabase.from('road_alerts').delete().eq('id', alertId);
-    fetchAllLiveData(session?.user?.id);
+    await fetchAllLiveData(session?.user?.id);
   };
 
   const hasBothRouteEnds = Boolean(filterFrom.trim() && filterTo.trim());

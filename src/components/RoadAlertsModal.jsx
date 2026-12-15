@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import {
   RADAR_CATEGORIES,
   RADAR_CATEGORY_MAP,
-  formatMinutesLeft,
   formatShortTime
 } from '../constants/cityRadar.js';
 import { getCurrentPushSubscription, getDeviceInstallInfo } from '../lib/webPush.js';
@@ -10,6 +9,54 @@ import InstallPushGuideModal from './InstallPushGuideModal.jsx';
 import ScrollLock from './ScrollLock.jsx';
 
 const SEVERITY_RANK = { danger: 3, warn: 2, ok: 1 };
+const PLACE_STORAGE_KEY = 'kalaka_radar_place';
+const TRAFFIC_ZONES = RADAR_CATEGORY_MAP.traffic.zones;
+
+// Az egykoppintásos gombok. A zóna a forgalomnál a kiválasztott hely,
+// a HÉV-nél mindig a H5.
+const QUICK_ACTIONS = [
+  { id: 'dugo', label: 'Dugó', icon: '🚗', category: 'traffic', level: 'warn', text: 'Dugó, lassan halad a sor', tone: 'amber' },
+  { id: 'baleset', label: 'Baleset', icon: '⚠️', category: 'traffic', level: 'danger', text: 'Baleset, áll a forgalom', tone: 'red' },
+  { id: 'hev', label: 'HÉV késik', icon: '🚆', category: 'transit', level: 'danger', text: 'Késik a HÉV', fixedZone: 'H5 HÉV', tone: 'red' },
+  { id: 'jeges', label: 'Csúszós út', icon: '❄️', category: 'traffic', level: 'warn', text: 'Csúszós, jeges útszakasz', tone: 'sky' }
+];
+
+const QUICK_TONES = {
+  amber: 'bg-amber-50 border-amber-200 text-amber-950 active:bg-amber-100',
+  red: 'bg-red-50 border-red-200 text-red-950 active:bg-red-100',
+  sky: 'bg-sky-50 border-sky-200 text-sky-950 active:bg-sky-100'
+};
+
+const LEVEL_STYLE = {
+  danger: { dot: 'bg-red-600', tag: 'bg-red-100 text-red-900', tile: 'bg-red-50 border-red-200', label: 'Áll' },
+  warn: { dot: 'bg-amber-500', tag: 'bg-amber-100 text-amber-950', tile: 'bg-amber-50 border-amber-200', label: 'Lassú' },
+  ok: { dot: 'bg-emerald-500', tag: 'bg-emerald-100 text-emerald-900', tile: 'bg-emerald-50 border-emerald-200', label: 'Rendben' }
+};
+
+function minutesAgo(iso) {
+  if (!iso) return '';
+  const diff = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (diff < 1) return 'most';
+  if (diff < 60) return `${diff} perce`;
+  return formatShortTime(iso);
+}
+
+// 0–1: mennyi van még hátra a jelzés idejéből (a legutóbbi megerősítéstől számolva).
+function freshness(al) {
+  const start = new Date(al.last_confirmed_at || al.created_at).getTime();
+  const end = new Date(al.expires_at).getTime();
+  if (!start || !end || end <= start) return 0;
+  return Math.max(0, Math.min(1, (end - Date.now()) / (end - start)));
+}
+
+function readStoredPlace() {
+  try {
+    const v = window.localStorage.getItem(PLACE_STORAGE_KEY);
+    return TRAFFIC_ZONES.includes(v) ? v : TRAFFIC_ZONES[0];
+  } catch {
+    return TRAFFIC_ZONES[0];
+  }
+}
 
 export default function RoadAlertsModal({
   isOpen,
@@ -24,9 +71,13 @@ export default function RoadAlertsModal({
   onVoteCityAlert,
   onDeleteRoadAlert
 }) {
-  const [filterCat, setFilterCat] = useState('all');
-  const [formCat, setFormCat] = useState('traffic');
-  const [formZone, setFormZone] = useState(RADAR_CATEGORIES[0].zones[0]);
+  const [sheet, setSheet] = useState(null); // null | 'quick' | 'other'
+  const [place, setPlace] = useState(() => (typeof window === 'undefined' ? TRAFFIC_ZONES[0] : readStoredPlace()));
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [focusId, setFocusId] = useState(null);
+  const [formCat, setFormCat] = useState('utility');
+  const [formZone, setFormZone] = useState(RADAR_CATEGORY_MAP.utility.zones[0]);
   const [formLevel, setFormLevel] = useState('warn');
   const [formText, setFormText] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -37,6 +88,7 @@ export default function RoadAlertsModal({
   const [pushActive, setPushActive] = useState(false);
   const [radarCatCount, setRadarCatCount] = useState(0);
   const scrollAreaRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
   const scrollFocusedInput = useCallback((explicitEl) => {
     const run = () => {
@@ -74,7 +126,7 @@ export default function RoadAlertsModal({
           .maybeSingle();
         if (alive) {
           const activeRadar = Array.isArray(data?.categories)
-            ? data.categories.filter((id) => id !== 'ride_ask' && id !== 'ride_offer')
+            ? data.categories.filter((id) => RADAR_CATEGORY_MAP[id])
             : [];
           setRadarCatCount(activeRadar.length);
         }
@@ -86,8 +138,6 @@ export default function RoadAlertsModal({
       alive = false;
     };
   }, [isOpen, showPushGuide, supabase, currentUserId]);
-
-  // A háttér görgetését a <ScrollLock /> zárja.
 
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined' || !window.visualViewport) {
@@ -111,13 +161,25 @@ export default function RoadAlertsModal({
     };
   }, [isOpen, scrollFocusedInput]);
 
-  const activeCategoryConfig = RADAR_CATEGORY_MAP[formCat] || RADAR_CATEGORIES[0];
+  // Bezáráskor minden ideiglenes állapotot alaphelyzetbe teszünk.
+  useEffect(() => {
+    if (isOpen) return;
+    setSheet(null);
+    setPlaceOpen(false);
+    setToast(null);
+    setFocusId(null);
+    setNoteOpenId(null);
+  }, [isOpen]);
+
+  useEffect(() => () => clearTimeout(toastTimerRef.current), []);
+
+  const formCategoryConfig = RADAR_CATEGORY_MAP[formCat] || RADAR_CATEGORIES[0];
 
   useEffect(() => {
-    if (!activeCategoryConfig.zones.includes(formZone)) {
-      setFormZone(activeCategoryConfig.zones[0]);
+    if (!formCategoryConfig.zones.includes(formZone)) {
+      setFormZone(formCategoryConfig.zones[0]);
     }
-  }, [formCat, activeCategoryConfig, formZone]);
+  }, [formCat, formCategoryConfig, formZone]);
 
   const realAlerts = useMemo(() => {
     return (roadAlerts || [])
@@ -131,37 +193,117 @@ export default function RoadAlertsModal({
       });
   }, [roadAlerts]);
 
-  const visibleAlerts = useMemo(() => {
-    if (filterCat === 'all') return realAlerts;
-    return realAlerts.filter((a) => (a.category || 'traffic') === filterCat);
-  }, [realAlerts, filterCat]);
+  const findActive = useCallback(
+    (category, zone) =>
+      realAlerts.find(
+        (a) => (a.category || 'traffic') === category && a.zone === zone && a.status_level !== 'ok'
+      ),
+    [realAlerts]
+  );
 
-  const matchingActiveAlert = useMemo(() => {
-    return realAlerts.find(
-      (a) =>
-        (a.category || 'traffic') === formCat &&
-        a.zone === formZone &&
-        a.status_level !== 'ok'
-    );
-  }, [realAlerts, formCat, formZone]);
+  // Csempék: kategóriánként a legsúlyosabb élő jelzés.
+  const tiles = useMemo(
+    () =>
+      RADAR_CATEGORIES.map((c) => {
+        const list = realAlerts.filter((a) => (a.category || 'traffic') === c.id);
+        return { cat: c, top: list[0] || null, extra: Math.max(0, list.length - 1) };
+      }),
+    [realAlerts]
+  );
+
+  const formMatch = useMemo(() => findActive(formCat, formZone), [findActive, formCat, formZone]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (levelOverride, textOverride) => {
-    const finalLevel = levelOverride || formLevel;
-    const finalText = (textOverride !== undefined ? textOverride : formText).trim();
-    if (finalText.length < 4 || submitting) return;
-    setSubmitting(true);
-    const ok = await onSubmitCityAlert({
-      category: formCat,
-      zone: formZone,
-      level: finalLevel,
-      message: finalText
-    });
-    setSubmitting(false);
-    if (ok) {
-      setFormText('');
+  const isMine = (al) => Boolean(currentUserId && al.reporter_id === currentUserId);
+
+  const showToast = (next) => {
+    clearTimeout(toastTimerRef.current);
+    setToast(next);
+    toastTimerRef.current = setTimeout(() => setToast(null), 6000);
+  };
+
+  const choosePlace = (z) => {
+    setPlace(z);
+    setPlaceOpen(false);
+    try {
+      window.localStorage.setItem(PLACE_STORAGE_KEY, z);
+    } catch {
+      /* privát módban nem baj */
     }
+  };
+
+  const focusCard = (id) => {
+    setFocusId(id);
+    setTimeout(() => {
+      const el = document.getElementById(`radar-card-${id}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
+  };
+
+  const quickHint = (q) => {
+    const zone = q.fixedZone || place;
+    const existing = findActive(q.category, zone);
+    if (!existing) return q.fixedZone ? 'Új jelzés' : `Új jelzés · ${zone}`;
+    if (isMine(existing)) return 'Ezt te jelezted · frissítjük';
+    const n = Math.max(1, Number(existing.confirm_count) || 1);
+    return `Már ${n}-en jelezték · megerősíted`;
+  };
+
+  const handleQuick = async (q) => {
+    if (submitting) return;
+    const zone = q.fixedZone || place;
+    setSubmitting(true);
+    const res = await onSubmitCityAlert(
+      { category: q.category, zone, level: q.level, message: q.text },
+      { silent: true }
+    );
+    setSubmitting(false);
+    if (!res) return;
+    setSheet(null);
+    setPlaceOpen(false);
+    const created = res?.action !== 'merged';
+    const n = Number(res?.confirm_count) || 1;
+    showToast({
+      text: created
+        ? `Elküldve: ${q.label}, ${zone}. Köszi, hogy szóltál!`
+        : `Megerősítetted: ${q.label}, ${zone}. Már ${n} szomszéd jelezte.`,
+      alertId: created ? res?.alert_id : null,
+      reopenPlace: created && !q.fixedZone
+    });
+    if (res?.alert_id) setFocusId(res.alert_id);
+  };
+
+  const handleUndo = async (reopenPlace) => {
+    const id = toast?.alertId;
+    clearTimeout(toastTimerRef.current);
+    setToast(null);
+    if (!id) return;
+    await onDeleteRoadAlert(id);
+    if (reopenPlace) {
+      setSheet('quick');
+      setPlaceOpen(true);
+    }
+  };
+
+  const handleOtherSubmit = async () => {
+    const clean = formText.trim();
+    if (clean.length < 4 || submitting) return;
+    setSubmitting(true);
+    const res = await onSubmitCityAlert(
+      { category: formCat, zone: formZone, level: formLevel, message: clean },
+      { silent: true }
+    );
+    setSubmitting(false);
+    if (!res) return;
+    setFormText('');
+    setSheet(null);
+    showToast({
+      text: res?.action === 'merged' ? 'Hozzáírtuk a meglévő jelzéshez ✓' : 'Jelzés elküldve, köszi! ✓',
+      alertId: res?.action === 'merged' ? null : res?.alert_id,
+      reopenPlace: false
+    });
+    if (res?.alert_id) setFocusId(res.alert_id);
   };
 
   const handleNoteSubmit = async (alertId) => {
@@ -176,23 +318,28 @@ export default function RoadAlertsModal({
     }
   };
 
+  const toggleNote = (id) => {
+    setNoteOpenId(noteOpenId === id ? null : id);
+    setNoteText('');
+  };
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Szentendrei Városi Radar"
+      aria-label="Szentendre most – Városi Radar"
       style={vpStyle || undefined}
       className="fixed inset-x-0 top-0 h-[100dvh] bg-black/50 z-50 flex items-end sm:items-center justify-center pt-[calc(env(safe-area-inset-top)+0.75rem)] px-0 pb-0 sm:p-4"
     >
       <ScrollLock />
-      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 border border-[#DFD9CE] shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
+      <div className="relative bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 border border-[#DFD9CE] shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
         <div className="flex justify-between items-start gap-2 pb-3 shrink-0">
           <div>
-            <h3 className="font-display font-extrabold text-lg text-[#18261F]">
-              Szentendrei Városi Radar
+            <h3 className="font-display font-extrabold text-xl text-[#18261F] leading-tight">
+              Szentendre most
             </h3>
             <p className="text-[0.6875rem] text-[#5C6B62]">
-              Forgalom, HÉV és fontos helyi hírek Szentendréről.
+              Szomszédok jelzései forgalomról, HÉV-ről, közműről.
             </p>
           </div>
           <button
@@ -207,219 +354,162 @@ export default function RoadAlertsModal({
 
         <div
           ref={scrollAreaRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pb-[calc(1.75rem+env(safe-area-inset-bottom))]"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pb-28"
         >
-
-        <button
-          type="button"
-          onClick={() => setShowPushGuide(true)}
-          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border text-left text-xs transition ${
-            pushActive && radarCatCount > 0
-              ? 'bg-pilis-soft/70 border-pilis/30 text-[#18261F]'
-              : 'bg-white border-[#DFD9CE] text-[#18261F] hover:border-pilis'
-          }`}
-        >
-          <div className="min-w-0">
-            <div className="font-bold text-[0.6875rem] truncate">
-              {pushActive && radarCatCount > 0
-                ? `Radar értesítések aktívak (${radarCatCount} téma)`
-                : 'Kérj külön értesítést dugóról és városi hírekről'}
-            </div>
-            <div className="text-[0.6875rem] text-[#5C6B62] truncate">
-              {pushActive && radarCatCount > 0
-                ? 'Bármikor módosíthatod a témákat — az üzeneteidtől függetlenül'
-                : 'A Radar külön választható, nem keveredik a saját üzeneteiddel'}
-            </div>
+          <div className="grid grid-cols-2 gap-2">
+            {tiles.map(({ cat, top, extra }) => {
+              const style = top ? LEVEL_STYLE[top.status_level] || LEVEL_STYLE.warn : LEVEL_STYLE.ok;
+              const n = top ? Math.max(1, Number(top.confirm_count) || 1) : 0;
+              const Tag = top ? 'button' : 'div';
+              return (
+                <Tag
+                  key={cat.id}
+                  {...(top ? { type: 'button', onClick: () => focusCard(top.id) } : {})}
+                  className={`text-left rounded-2xl border p-3 min-h-[5.25rem] ${style.tile} ${top ? 'active:scale-[0.98] transition' : ''}`}
+                >
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-[#3F4B44]">
+                    <span className={`w-2 h-2 rounded-full ${style.dot}`} />
+                    {cat.shortLabel}
+                  </div>
+                  <div className="font-bold text-sm text-[#18261F] mt-1 leading-snug line-clamp-2">
+                    {top ? `${top.zone}: ${top.message}` : 'Nyugodt'}
+                  </div>
+                  <div className="text-[0.6875rem] text-[#5C6B62] mt-0.5">
+                    {top
+                      ? `${n} szomszéd · ${minutesAgo(top.last_confirmed_at || top.created_at)}${extra ? ` · +${extra}` : ''}`
+                      : 'Nincs jelzés'}
+                  </div>
+                </Tag>
+              );
+            })}
           </div>
-          <span
-            className={`shrink-0 text-[0.6875rem] font-bold px-2.5 py-1 rounded-full ${
-              pushActive && radarCatCount > 0
-                ? 'bg-white text-pilis'
-                : 'bg-limestone text-pilis'
-            }`}
-          >
-            {pushActive && radarCatCount > 0 ? 'Módosítás ›' : 'Beállítás ›'}
-          </span>
-        </button>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          {[
-            { id: 'all', label: `Mind (${realAlerts.length})` },
-            ...RADAR_CATEGORIES.map((c) => ({
-              id: c.id,
-              label: c.shortLabel
-            }))
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilterCat(tab.id)}
-              className={`shrink-0 text-[0.6875rem] font-bold px-3 py-1.5 rounded-full border transition ${
-                filterCat === tab.id
-                  ? 'bg-pilis text-white border-pilis'
-                  : 'bg-white text-[#5C6B62] border-[#DFD9CE] hover:border-pilis'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-2.5 max-h-64 overflow-y-auto pr-0.5">
-          {visibleAlerts.length === 0 ? (
-            <div className="bg-white rounded-2xl p-3.5 border border-emerald-200/80 text-xs flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-              <div>
-                <div className="font-bold text-[#18261F]">
-                  Minden rendben
-                </div>
-                <div className="text-[0.6875rem] text-[#5C6B62]">
-                  Jelenleg nyugodt a helyzet. Ha látsz valamit, szólj a többieknek alul!
-                </div>
+          {realAlerts.length === 0 ? (
+            <div className="bg-white rounded-2xl p-4 border border-emerald-200 text-sm">
+              <div className="font-bold text-[#18261F]">Minden nyugodt 👌</div>
+              <div className="text-xs text-[#5C6B62] mt-0.5">
+                Ha látsz valamit útközben, a „Mit látsz?” gombbal egy koppintás szólni.
               </div>
             </div>
           ) : (
-            visibleAlerts.map((al) => {
+            realAlerts.map((al) => {
+              const style = LEVEL_STYLE[al.status_level] || LEVEL_STYLE.warn;
               const catInfo = RADAR_CATEGORY_MAP[al.category] || RADAR_CATEGORIES[0];
               const myVote = myAlertVotes?.[al.id];
               const confirms = Math.max(1, Number(al.confirm_count) || 1);
               const clears = Number(al.clear_count) || 0;
               const updates = Array.isArray(al.updates) ? al.updates.slice(-3) : [];
-              const isDanger = al.status_level === 'danger';
-              const isWarn = al.status_level === 'warn';
-              const badgeTone = isDanger
-                ? 'bg-red-100 text-red-900 border-red-200'
-                : isWarn
-                ? 'bg-amber-100 text-amber-950 border-amber-200'
-                : 'bg-emerald-100 text-emerald-900 border-emerald-200';
+              const mine = isMine(al);
+              const fresh = freshness(al);
+              const focused = focusId === al.id;
 
               return (
                 <div
                   key={al.id}
-                  className="bg-white rounded-2xl p-3 border border-[#DFD9CE] text-xs space-y-2"
+                  id={`radar-card-${al.id}`}
+                  className={`bg-white rounded-2xl p-3.5 text-xs space-y-2 transition-shadow ${
+                    focused ? 'border-2 border-pilis shadow-[0_0_0_4px_rgba(30,70,53,0.12)]' : 'border border-[#DFD9CE]'
+                  }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`text-[0.6875rem] font-extrabold px-2 py-0.5 rounded-full border ${badgeTone}`}
-                      >
-                        {al.zone || catInfo.shortLabel}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className={`text-[0.6875rem] font-extrabold px-2 py-0.5 rounded-full ${style.tag}`}>
+                        {al.status_level === 'ok' ? 'Rendben' : catInfo.shortLabel}
                       </span>
-                      <span className="text-[0.6875rem] font-bold text-[#5C6B62] bg-limestone px-2 py-0.5 rounded-full">
-                        {catInfo.shortLabel}
-                      </span>
-                      <span
-                        className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
-                          confirms >= 3
-                            ? 'bg-pilis-soft text-pilis'
-                            : 'bg-limestone text-[#5C6B62]'
-                        }`}
-                      >
-                        {confirms >= 3 ? `${confirms}-en megerősítették ✓` : `${confirms} jelzés`}
-                      </span>
+                      <span className="text-[0.75rem] font-bold text-[#18261F] truncate">{al.zone}</span>
                     </div>
-
-                    {currentUserId && al.reporter_id === currentUserId && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteRoadAlert(al.id)}
-                        className="text-[0.6875rem] font-bold text-red-700 hover:underline shrink-0"
-                      >
-                        Törlés
-                      </button>
-                    )}
+                    <span className="text-[0.6875rem] text-[#5C6B62] shrink-0">
+                      {minutesAgo(al.last_confirmed_at || al.created_at)}
+                    </span>
                   </div>
 
-                  <div className="font-semibold text-[#18261F] leading-snug break-words">
-                    {al.message}
+                  <div className="font-bold text-sm text-[#18261F] leading-snug break-words">{al.message}</div>
+
+                  <div className="text-[0.6875rem] text-[#5C6B62]">
+                    {mine
+                      ? confirms > 1
+                        ? `Te jelezted · ${confirms - 1} szomszéd megerősítette`
+                        : 'Te jelezted'
+                      : confirms >= 3
+                      ? `✓ ${confirms} szomszéd jelezte`
+                      : `${al.author_name || 'Helyi lakos'} jelezte${confirms > 1 ? ` · +${confirms - 1} megerősítés` : ''}`}
+                    {clears > 0 && ` · ${clears} szerint megoldódott`}
                   </div>
 
-                  <div className="text-[0.6875rem] text-[#5C6B62] flex items-center justify-between gap-2">
-                    <span>
-                      {al.author_name || 'Helyi lakos'} • {formatShortTime(al.created_at)}
-                    </span>
-                    <span className="font-semibold">
-                      {formatMinutesLeft(al.expires_at)}
-                    </span>
+                  <div className="h-1 rounded-full bg-limestone overflow-hidden" aria-hidden="true">
+                    <div className={`h-full rounded-full ${style.dot}`} style={{ width: `${Math.round(fresh * 100)}%` }} />
                   </div>
 
                   {updates.length > 0 && (
                     <div className="bg-limestone/70 rounded-xl p-2 space-y-1 border border-[#E7E1D6]">
                       {updates.map((u, idx) => (
                         <div key={idx} className="text-[0.6875rem] text-[#2A3A31] leading-snug">
-                          <span className="font-bold text-[#5C6B62] mr-1.5">
-                            {formatShortTime(u.at)}
-                          </span>
+                          <span className="font-bold text-[#5C6B62] mr-1.5">{formatShortTime(u.at)}</span>
                           <span>{u.text}</span>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  {al.status_level !== 'ok' && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      {/* A saját jelzésnél nincs "Még tart": azt a bejelentés már beleszámolta. */}
-                      {currentUserId && al.reporter_id === currentUserId ? (
-                        <>
+                  {al.status_level !== 'ok' &&
+                    (mine ? (
+                      <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleNote(al.id)}
+                          className="text-xs font-bold py-2 rounded-xl border border-[#DFD9CE] bg-limestone text-[#18261F]"
+                        >
+                          Frissítem
+                        </button>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => onVoteCityAlert(al.id, 'clear')}
+                          className="text-xs font-bold py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900"
+                        >
+                          Megoldódott, lezárom
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="pt-0.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[0.75rem] font-bold text-[#3F5A4C]">Arra jársz? Még így van?</span>
                           <button
                             type="button"
-                            onClick={() => {
-                              setNoteOpenId(noteOpenId === al.id ? null : al.id);
-                              setNoteText('');
-                            }}
-                            className="flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border border-[#DFD9CE] bg-limestone text-[#18261F]"
+                            onClick={() => toggleNote(al.id)}
+                            className="text-[0.6875rem] font-bold text-[#5C6B62] underline underline-offset-2"
                           >
-                            Frissítem
+                            Hozzáírok
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => onVoteCityAlert(al.id, 'confirm')}
+                            className={`text-xs font-bold py-2 rounded-xl border transition ${
+                              myVote === 'confirm'
+                                ? 'bg-pilis text-white border-pilis'
+                                : 'bg-limestone text-[#18261F] border-[#DFD9CE]'
+                            }`}
+                          >
+                            {myVote === 'confirm' ? 'Még így van ✓' : 'Még így van'}
                           </button>
                           <button
                             type="button"
                             disabled={submitting}
                             onClick={() => onVoteCityAlert(al.id, 'clear')}
-                            className="flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900"
+                            className={`text-xs font-bold py-2 rounded-xl border transition ${
+                              myVote === 'clear'
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : 'bg-limestone text-[#18261F] border-[#DFD9CE]'
+                            }`}
                           >
-                            Megoldódott, lezárom
+                            {myVote === 'clear' ? 'Megoldódott ✓' : 'Megoldódott'}
                           </button>
-                        </>
-                      ) : (
-                        <>
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() => onVoteCityAlert(al.id, 'confirm')}
-                        className={`flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border transition ${
-                          myVote === 'confirm'
-                            ? 'bg-pilis text-white border-pilis'
-                            : 'bg-limestone hover:bg-pilis-soft text-[#18261F] border-[#DFD9CE]'
-                        }`}
-                      >
-                        Még tart (+1)
-                      </button>
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() => onVoteCityAlert(al.id, 'clear')}
-                        className={`flex-1 text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border transition ${
-                          myVote === 'clear'
-                            ? 'bg-emerald-700 text-white border-emerald-700'
-                            : 'bg-limestone hover:bg-emerald-50 text-[#18261F] hover:text-emerald-900 border-[#DFD9CE]'
-                        }`}
-                      >
-                        {clears > 0 ? `Már tiszta (${clears})` : 'Már tiszta ✓'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNoteOpenId(noteOpenId === al.id ? null : al.id);
-                          setNoteText('');
-                        }}
-                        className="text-[0.6875rem] font-bold py-1.5 px-2.5 rounded-xl border border-[#DFD9CE] bg-white text-[#5C6B62] hover:text-[#18261F]"
-                      >
-                        + Frissítés
-                      </button>
-                        </>
-                      )}
-                    </div>
-                  )}
+                        </div>
+                      </div>
+                    ))}
 
                   {noteOpenId === al.id && (
                     <form
@@ -440,7 +530,7 @@ export default function RoadAlertsModal({
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="bg-pilis text-white font-bold text-[0.6875rem] px-3 py-1.5 rounded-xl shrink-0"
+                        className="bg-pilis text-white font-bold text-[0.6875rem] px-3 py-2 rounded-xl shrink-0"
                       >
                         Küld
                       </button>
@@ -450,126 +540,221 @@ export default function RoadAlertsModal({
               );
             })
           )}
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSubmit();
-          }}
-          className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2.5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#18261F]">
-              Írj új jelzést
-            </span>
-            <span className="text-[0.6875rem] font-semibold text-[#5C6B62]">
-              {activeCategoryConfig.ttlLabel}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-4 gap-1 bg-limestone p-1 rounded-xl text-[0.6875rem] font-bold">
-            {RADAR_CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setFormCat(c.id)}
-                className={`py-1.5 px-1 rounded-lg transition truncate ${
-                  formCat === c.id
-                    ? 'bg-pilis text-white shadow-sm'
-                    : 'text-[#5C6B62]'
-                }`}
-              >
-                {c.shortLabel}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {activeCategoryConfig.zones.map((z) => (
-              <button
-                key={z}
-                type="button"
-                onClick={() => setFormZone(z)}
-                className={`shrink-0 text-[0.6875rem] font-semibold px-2.5 py-1 rounded-lg border transition ${
-                  formZone === z
-                    ? 'bg-pilis-soft text-pilis border-pilis/40'
-                    : 'bg-limestone text-[#5C6B62] border-[#DFD9CE] hover:border-pilis'
-                }`}
-              >
-                {z}
-              </button>
-            ))}
-          </div>
-
-          {matchingActiveAlert && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[0.6875rem] text-amber-950">
-              {currentUserId && matchingActiveAlert.reporter_id === currentUserId
-                ? 'Erről már te szóltál, az új sorod frissítésként kerül a jelzésed alá.'
-                : 'Erről már szóltak mások — a jelzésedet ehhez adjuk hozzá.'}
-            </div>
-          )}
-
-          <div className="grid grid-cols-3 gap-1.5">
-            {activeCategoryConfig.presets.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                disabled={submitting}
-                onClick={() => handleSubmit(preset.level, preset.text)}
-                className={`text-[0.6875rem] font-bold py-2 px-2 rounded-xl border text-center leading-tight transition active:scale-95 ${
-                  preset.level === 'danger'
-                    ? 'bg-red-50 hover:bg-red-100 text-red-900 border-red-200'
-                    : preset.level === 'warn'
-                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-200'
-                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-3 gap-1 bg-limestone p-1 rounded-lg text-[0.6875rem] font-bold">
-            {[
-              ['warn', 'Figyelem'],
-              ['danger', 'Súlyos / Áll'],
-              ['ok', 'Rendben']
-            ].map(([lvl, lbl]) => (
-              <button
-                key={lvl}
-                type="button"
-                onClick={() => setFormLevel(lvl)}
-                className={`py-1 rounded transition ${
-                  formLevel === lvl
-                    ? 'bg-white text-[#18261F] shadow-sm'
-                    : 'text-[#5C6B62]'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
-
-          <input
-            type="text"
-            required
-            value={formText}
-            onFocus={(e) => scrollFocusedInput(e.target)}
-            onChange={(e) => setFormText(e.target.value)}
-            placeholder="Mi a helyzet? (pl. OMV kúttól áll a sor)"
-            className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 text-base box-border focus:outline-none focus:border-pilis"
-          />
 
           <button
-            type="submit"
-            disabled={submitting}
-            className="w-full bg-pilis hover:bg-pilis-light disabled:opacity-60 text-white font-bold py-2.5 rounded-xl text-xs transition"
+            type="button"
+            onClick={() => setShowPushGuide(true)}
+            className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl border border-[#DFD9CE] bg-white text-left text-xs"
           >
-            {matchingActiveAlert ? 'Hozzáadás a meglévőhöz' : 'Küldés'}
+            <span className="font-bold text-[#18261F]">
+              {pushActive && radarCatCount > 0
+                ? `🔔 Radar-értesítések bekapcsolva (${radarCatCount} téma)`
+                : '🔔 Kérj értesítést, ha baj van az utadon'}
+            </span>
+            <span className="shrink-0 text-[0.6875rem] font-bold text-pilis">
+              {pushActive && radarCatCount > 0 ? 'Módosítás ›' : 'Beállítás ›'}
+            </span>
           </button>
-        </form>
         </div>
+
+        {toast && (
+          <div className="absolute left-3 right-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 bg-[#18261F] text-white rounded-2xl px-3.5 py-3 shadow-xl text-xs">
+            <div className="font-semibold leading-snug">{toast.text}</div>
+            {toast.alertId && (
+              <div className="flex gap-3 mt-2">
+                <button type="button" onClick={() => handleUndo(false)} className="font-bold text-[#F5C9B8]">
+                  Visszavonás
+                </button>
+                {toast.reopenPlace && (
+                  <button type="button" onClick={() => handleUndo(true)} className="font-bold text-white/80">
+                    Hely módosítása
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="absolute left-0 right-0 bottom-0 z-10 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-limestone via-limestone to-transparent">
+          <button
+            type="button"
+            onClick={() => {
+              setSheet('quick');
+              setPlaceOpen(false);
+            }}
+            className="w-full bg-terracotta text-white font-display font-extrabold text-base py-3.5 rounded-2xl shadow-lg active:scale-[0.98] transition"
+          >
+            Mit látsz? Szólj egy koppintással
+          </button>
+        </div>
+
+        {sheet && (
+          <div className="absolute inset-0 z-30 bg-black/35 flex items-end" onClick={() => setSheet(null)}>
+            <div
+              className="w-full bg-white rounded-t-3xl px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-h-[90%] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {sheet === 'quick' ? (
+                <>
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-display font-extrabold text-lg text-[#18261F]">Mit látsz?</h4>
+                    <button type="button" onClick={() => setSheet(null)} className="text-sm font-bold text-[#5C6B62] px-1">
+                      ✕
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPlaceOpen(!placeOpen)}
+                    className="mt-1 text-xs text-[#5C6B62]"
+                  >
+                    Hol: <span className="font-bold text-[#18261F]">{place}</span>{' '}
+                    <span className="font-bold text-pilis underline underline-offset-2">
+                      {placeOpen ? 'kész' : 'másik hely'}
+                    </span>
+                  </button>
+                  {placeOpen && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {TRAFFIC_ZONES.map((z) => (
+                        <button
+                          key={z}
+                          type="button"
+                          onClick={() => choosePlace(z)}
+                          className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${
+                            z === place ? 'bg-pilis text-white border-pilis' : 'bg-limestone text-[#18261F] border-[#DFD9CE]'
+                          }`}
+                        >
+                          {z}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-2 mt-3">
+                    {QUICK_ACTIONS.map((q) => (
+                      <button
+                        key={q.id}
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => handleQuick(q)}
+                        className={`text-left rounded-2xl border p-3 min-h-[5.5rem] transition active:scale-[0.97] disabled:opacity-60 ${QUICK_TONES[q.tone]}`}
+                      >
+                        <div className="text-xl leading-none">{q.icon}</div>
+                        <div className="font-display font-extrabold text-base mt-1.5">{q.label}</div>
+                        <div className="text-[0.6875rem] font-semibold opacity-80 mt-0.5 leading-snug">{quickHint(q)}</div>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSheet('other')}
+                    className="w-full mt-2 text-sm font-bold py-3 rounded-2xl border border-[#DFD9CE] bg-limestone text-[#18261F]"
+                  >
+                    Más… <span className="font-semibold text-[#5C6B62]">(lezárás, áram, víz, egyéb)</span>
+                  </button>
+                  <p className="text-[0.6875rem] text-[#5C6B62] mt-2 text-center">
+                    Egy koppintás és már küldjük is. 6 másodpercig visszavonhatod.
+                  </p>
+                </>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleOtherSubmit();
+                  }}
+                  className="space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <button type="button" onClick={() => setSheet('quick')} className="text-sm font-bold text-pilis">
+                      ‹ Vissza
+                    </button>
+                    <span className="text-[0.6875rem] font-semibold text-[#5C6B62]">{formCategoryConfig.ttlLabel}</span>
+                  </div>
+                  <h4 className="font-display font-extrabold text-lg text-[#18261F]">Mi történt?</h4>
+
+                  <div className="grid grid-cols-4 gap-1 bg-limestone p-1 rounded-xl text-[0.6875rem] font-bold">
+                    {RADAR_CATEGORIES.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setFormCat(c.id)}
+                        className={`py-2 px-1 rounded-lg transition truncate ${
+                          formCat === c.id ? 'bg-pilis text-white shadow-sm' : 'text-[#5C6B62]'
+                        }`}
+                      >
+                        {c.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {formCategoryConfig.zones.map((z) => (
+                      <button
+                        key={z}
+                        type="button"
+                        onClick={() => setFormZone(z)}
+                        className={`text-xs font-semibold px-2.5 py-1.5 rounded-full border transition ${
+                          formZone === z ? 'bg-pilis-soft text-pilis border-pilis/40' : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
+                        }`}
+                      >
+                        {z}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {formCategoryConfig.presets
+                      .filter((p) => p.level !== 'ok')
+                      .map((p) => (
+                        <button
+                          key={p.label}
+                          type="button"
+                          onClick={() => {
+                            setFormText(p.text);
+                            setFormLevel(p.level);
+                          }}
+                          className="text-xs font-semibold px-2.5 py-1.5 rounded-full border border-[#DFD9CE] bg-white text-[#18261F]"
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={formText}
+                    onChange={(e) => setFormText(e.target.value)}
+                    placeholder="Pár szó elég (pl. kidőlt fa a Dózsa Gy. úton)"
+                    className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2.5 text-base box-border focus:outline-none focus:border-pilis"
+                  />
+
+                  <label className="flex items-center gap-2 text-xs text-[#18261F]">
+                    <input
+                      type="checkbox"
+                      checked={formLevel === 'danger'}
+                      onChange={(e) => setFormLevel(e.target.checked ? 'danger' : 'warn')}
+                    />
+                    Komoly, érdemes elkerülni
+                  </label>
+
+                  {formMatch && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[0.6875rem] text-amber-950">
+                      {isMine(formMatch)
+                        ? 'Erről már te szóltál, ez frissítésként kerül a jelzésed alá.'
+                        : 'Erről már szóltak, a tiédet hozzáírjuk.'}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting || formText.trim().length < 4}
+                    className="w-full bg-pilis disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm"
+                  >
+                    {formMatch ? 'Hozzáírom' : 'Küldés'}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <InstallPushGuideModal
