@@ -229,10 +229,11 @@ function buildMail({ name, rides, favors, weekdayName, baseUrl, unsubUrl }) {
   const shownFavors = favors.slice(0, Math.max(0, MAX_ITEMS_IN_MAIL - shownRides.length));
   const more = rides.length + favors.length - shownRides.length - shownFavors.length;
 
+  // Az időpont elöl áll: így a Gmail nem nézi a "cím, szám" végződést utcacímnek.
   const rideLine = (r) =>
     r.kind === 'ask'
-      ? `${r.who} fuvart keres: ${r.route}, ${r.time}`
-      : `${r.who} visz embereket: ${r.route}, ${r.time} (${r.seats} szabad hely)`;
+      ? `${r.time} · ${r.who} fuvart keres: ${r.route}`
+      : `${r.time} · ${r.who} visz embereket: ${r.route} (${r.seats} szabad hely)`;
   const favorLine = (f) => `${f.who} ${f.isOffer ? 'felajánlja' : 'segítséget kér'}: ${f.title}${f.zone ? ` (${f.zone})` : ''}`;
 
   const row = (icon, txt, tone) =>
