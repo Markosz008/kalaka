@@ -229,8 +229,9 @@ function buildMail({ name, rides, favors, weekdayName, baseUrl, unsubUrl }) {
   if (asks) parts.push(`${asks} fuvarkérés`);
   if (offers) parts.push(`${offers} fuvar szabad hellyel`);
   if (favors.length) parts.push(`${favors.length} új Kaláka-kiírás`);
+  // A nap neve a tárgyban: így a Gmail nem fűzi egy szálba a különböző esték leveleit.
   const subject = rides.length
-    ? `Holnap a szomszédságban: ${parts.join(', ')}`
+    ? `Holnap (${weekdayName}): ${parts.join(', ')}`
     : `Új a Kalákán: ${parts.join(', ')}`;
 
   const shownRides = rides.slice(0, MAX_ITEMS_IN_MAIL);
@@ -263,21 +264,28 @@ function buildMail({ name, rides, favors, weekdayName, baseUrl, unsubUrl }) {
     : 'Ma új kiírás került fel a Kalákára, hátha tudsz segíteni.';
 
   const html = `<!doctype html><html><body style="margin:0;background:#F5F2EB;">
-  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px 16px;color:#18261F;">
-    <div style="font-size:13px;font-weight:800;color:#1E4635;margin-bottom:10px;">Kaláka · Szentendre</div>
-    <h1 style="font-size:20px;line-height:1.3;margin:0 0 8px 0;">Szia ${escapeHtml(name)}!</h1>
-    <p style="font-size:14px;line-height:1.5;margin:0 0 16px 0;color:#3F4B44;">${escapeHtml(intro)}</p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFFFFF;border:1px solid #DFD9CE;border-radius:14px;border-collapse:separate;overflow:hidden;">
-      ${rowsHtml}
-    </table>
-    ${more > 0 ? `<p style="font-size:13px;color:#5C6B62;margin:10px 0 0 0;">…és még ${more} további.</p>` : ''}
-    <div style="margin:20px 0 8px 0;">
-      <a href="${mainUrl}" style="display:inline-block;background:#C86446;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:15px;padding:13px 22px;border-radius:14px;">Megnézem a Kalákában</a>
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:520px;margin:0 auto;padding:20px 12px;color:#18261F;">
+    <div style="background:#1E4635;border-radius:18px 18px 0 0;padding:16px 20px;">
+      <span style="font-size:17px;font-weight:800;color:#FFFFFF;">Kaláka</span>
+      <span style="font-size:13px;font-weight:600;color:#BFD9CB;"> · Szentendre</span>
     </div>
-    ${rides.length && favors.length ? `<p style="font-size:13px;margin:6px 0 0 0;"><a href="${favorsUrl}" style="color:#1E4635;font-weight:700;">A Kaláka-kiírások itt vannak</a></p>` : ''}
-    <p style="font-size:12px;line-height:1.5;color:#5C6B62;margin-top:26px;">
-      Ezt a levelet azért kapod, mert Kaláka-tag vagy, és a telefonodon nincs bekapcsolva értesítés.
-      Ha bekapcsolod az appban, ilyen levelet nem küldünk többet. Csak olyan estén írunk, amikor van holnapra kiírás.<br>
+    <div style="background:#FFFFFF;border:1px solid #DFD9CE;border-top:0;border-radius:0 0 18px 18px;padding:22px 20px;">
+      <h1 style="font-size:20px;line-height:1.3;margin:0 0 8px 0;">Szia ${escapeHtml(name)}!</h1>
+      <p style="font-size:14px;line-height:1.5;margin:0 0 12px 0;color:#3F4B44;">${escapeHtml(intro)}</p>
+      <div style="background:#E1EFE8;color:#1E4635;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;line-height:1.4;margin:0 0 16px 0;">
+        🌙 Csak olyan estén írunk, amikor holnapra van kiírás. Legfeljebb napi egy levél.
+      </div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FBFAF7;border:1px solid #E7E1D6;border-radius:14px;border-collapse:separate;overflow:hidden;">
+        ${rowsHtml}
+      </table>
+      ${more > 0 ? `<p style="font-size:13px;color:#5C6B62;margin:10px 0 0 0;">…és még ${more} további.</p>` : ''}
+      <div style="margin:20px 0 4px 0;">
+        <a href="${mainUrl}" style="display:inline-block;background:#C86446;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:15px;padding:13px 22px;border-radius:14px;">Megnézem a Kalákában</a>
+      </div>
+      ${rides.length && favors.length ? `<p style="font-size:13px;margin:10px 0 0 0;"><a href="${favorsUrl}" style="color:#1E4635;font-weight:700;">A Kaláka-kiírások itt vannak</a></p>` : ''}
+    </div>
+    <p style="font-size:11px;line-height:1.5;color:#5C6B62;margin:16px 8px 0 8px;">
+      Azért kapod, mert Kaláka-tag vagy, és a telefonodon nincs bekapcsolva értesítés. Ha bekapcsolod az appban, ezt a levelet nem küldjük.
       <a href="${unsubUrl}" style="color:#5C6B62;">Leiratkozom az esti levelekről</a>
     </p>
   </div></body></html>`;
@@ -286,6 +294,7 @@ function buildMail({ name, rides, favors, weekdayName, baseUrl, unsubUrl }) {
     `Szia ${name}!`,
     '',
     intro,
+    'Csak olyan estén írunk, amikor holnapra van kiírás. Legfeljebb napi egy levél.',
     '',
     ...shownRides.map((r) => `- ${rideLine(r)}`),
     ...shownFavors.map((f) => `- ${favorLine(f)}`),
