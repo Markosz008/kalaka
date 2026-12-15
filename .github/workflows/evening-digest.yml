@@ -32,8 +32,15 @@ jobs:
           if [ "$MODE" = "dry" ]; then BODY='{"dry":true}';
           elif [ "$MODE" = "test" ]; then BODY=$(jq -nc --arg t "$TEST_TO" '{test_to:$t}');
           else BODY='{}'; fi
-          RESP=$(curl -sS -w "\n%{http_code}" -X POST https://kalakazz.hu/api/evening-digest \
-            -H "Content-Type: application/json" -H "x-cron-secret: $SECRET" -d "$BODY")
-          CODE=$(echo "$RESP" | tail -n1)
-          echo "$RESP" | sed '$d'
-          test "$CODE" -eq 200
+          # Egy hívás legfeljebb 30 levelet küld; addig hívjuk, amíg van hátra (max. 15 kör).
+          for i in $(seq 1 15); do
+            RESP=$(curl -sS -w "\n%{http_code}" -X POST https://kalakazz.hu/api/evening-digest \
+              -H "Content-Type: application/json" -H "x-cron-secret: $SECRET" -d "$BODY")
+            CODE=$(echo "$RESP" | tail -n1)
+            JSON=$(echo "$RESP" | sed '$d')
+            echo "Kör $i: $JSON"
+            test "$CODE" -eq 200
+            REMAINING=$(echo "$JSON" | jq -r '.remaining // 0')
+            if [ "$MODE" != "send" ] || [ "$REMAINING" = "0" ]; then break; fi
+            sleep 2
+          done

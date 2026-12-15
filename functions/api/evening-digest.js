@@ -8,6 +8,9 @@
 
 const TZ = 'Europe/Budapest';
 const MAX_RECIPIENTS = 300;
+// A Cloudflare ingyenes csomagja hívásonként 50 külső kérést enged: egy körben legfeljebb
+// ennyi levél megy ki, a többit a következő hívás küldi (a GitHub addig hív, amíg kell).
+const MAX_SENDS_PER_CALL = 30;
 const MAX_ITEMS_IN_MAIL = 6;
 const WORKDAYS = [1, 2, 3, 4, 5];
 const HU_WEEKDAY = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
@@ -131,6 +134,9 @@ async function sesRequest(env, bodyObj) {
   return { ok: res.ok, status: res.status, text };
 }
 
+// Ha egyszer kiderül, hogy a fiók nem fogadja el az egyedi fejlécet, a többi levél már nélküle megy.
+let skipCustomHeaders = false;
+
 async function sendViaSes(env, { to, subject, html, text, unsubUrl }) {
   const from = env.DIGEST_FROM || 'Kaláka Szentendre <ertesites@kalakazz.hu>';
   const simple = {
@@ -138,6 +144,7 @@ async function sendViaSes(env, { to, subject, html, text, unsubUrl }) {
     Body: { Html: { Data: html, Charset: 'UTF-8' }, Text: { Data: text, Charset: 'UTF-8' } }
   };
   const base = { FromEmailAddress: from, Destination: { ToAddresses: [to] } };
+  if (skipCustomHeaders) return sesRequest(env, { ...base, Content: { Simple: simple } });
   let res = await sesRequest(env, {
     ...base,
     Content: {
@@ -152,6 +159,7 @@ async function sendViaSes(env, { to, subject, html, text, unsubUrl }) {
   });
   // Ha a fiók nem fogadja el az egyedi fejlécet, nélküle is kimegy (a levélben benne a leiratkozó link).
   if (!res.ok && res.status === 400 && /header/i.test(res.text)) {
+    skipCustomHeaders = true;
     res = await sesRequest(env, { ...base, Content: { Simple: simple } });
   }
   return res;
@@ -408,6 +416,9 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+    const remaining = Math.max(0, jobs.length - MAX_SENDS_PER_CALL);
+    jobs.splice(MAX_SENDS_PER_CALL);
+    skipCustomHeaders = false;
     let sent = 0;
     let failed = 0;
     const errors = [];
@@ -452,8 +463,8 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    console.log(JSON.stringify({ event: 'evening_digest', tomorrow, sent, failed, test: Boolean(testTo) }));
-    return jsonResp({ ok: failed === 0, tomorrow, sent, failed, errors });
+    console.log(JSON.stringify({ event: 'evening_digest', tomorrow, sent, failed, remaining, test: Boolean(testTo) }));
+    return jsonResp({ ok: failed === 0, tomorrow, sent, failed, remaining: testTo ? 0 : remaining, errors });
   } catch (err) {
     console.error(JSON.stringify({ event: 'evening_digest_error', error: String(err?.message || err) }));
     return jsonResp({ error: 'internal', detail: String(err?.message || err) }, 500);
