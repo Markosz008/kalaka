@@ -60,9 +60,9 @@ function freshness(al) {
 function readStoredPlace() {
   try {
     const v = window.localStorage.getItem(PLACE_STORAGE_KEY);
-    return TRAFFIC_ZONES.includes(v) ? v : TRAFFIC_ZONES[0];
+    return TRAFFIC_ZONES.includes(v) ? v : null;
   } catch {
-    return TRAFFIC_ZONES[0];
+    return null;
   }
 }
 
@@ -82,14 +82,16 @@ export default function RoadAlertsModal({
   onFocusHandled
 }) {
   const [sheet, setSheet] = useState(null); // null | 'quick' | 'other'
-  const [place, setPlace] = useState(() => (typeof window === 'undefined' ? TRAFFIC_ZONES[0] : readStoredPlace()));
+  const [place, setPlace] = useState(() => (typeof window === 'undefined' ? null : readStoredPlace()));
   const [placeOpen, setPlaceOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [focusId, setFocusId] = useState(null);
   const [view, setView] = useState('list');
   const [userPos, setUserPos] = useState(null);
   const [placeFromGps, setPlaceFromGps] = useState(false);
-  const [locating, setLocating] = useState(false);
+  // A „Mit látsz?” lap helymeghatározása: idle | locating | ok | far | fail
+  const [gps, setGps] = useState('idle');
+  const posAtRef = useRef(0);
   const [revealedVotes, setRevealedVotes] = useState({});
   const [formCat, setFormCat] = useState('utility');
   const [formZone, setFormZone] = useState(RADAR_CATEGORY_MAP.utility.zones[0]);
@@ -199,7 +201,9 @@ export default function RoadAlertsModal({
         if (!alive || st?.state !== 'granted') return;
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            if (alive) setUserPos([pos.coords.latitude, pos.coords.longitude]);
+            if (!alive) return;
+            setUserPos([pos.coords.latitude, pos.coords.longitude]);
+            posAtRef.current = Date.now();
           },
           () => {},
           { enableHighAccuracy: false, maximumAge: 300000, timeout: 8000 }
@@ -287,10 +291,10 @@ export default function RoadAlertsModal({
     toastTimerRef.current = setTimeout(() => setToast(null), 6000);
   };
 
-  const choosePlace = (z, fromGps = false) => {
+  const choosePlace = (z) => {
     setPlace(z);
     setPlaceOpen(false);
-    setPlaceFromGps(fromGps);
+    setPlaceFromGps(false);
     try {
       window.localStorage.setItem(PLACE_STORAGE_KEY, z);
     } catch {
@@ -298,28 +302,52 @@ export default function RoadAlertsModal({
     }
   };
 
+  // A jelzés helye a telefon helyzetéből jön; csak ha ez nem megy, kérünk kézi választást.
+  const applyPosition = (p) => {
+    const z = nearestTrafficZone(p);
+    if (z) {
+      setPlace(z);
+      setPlaceFromGps(true);
+      setPlaceOpen(false);
+      setGps('ok');
+    } else {
+      setPlaceFromGps(false);
+      setPlaceOpen(true);
+      setGps('far');
+    }
+  };
+
   const locateMe = () => {
-    if (!navigator.geolocation || locating) return;
-    setLocating(true);
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGps('fail');
+      setPlaceOpen(true);
+      return;
+    }
+    setGps('locating');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLocating(false);
         const p = [pos.coords.latitude, pos.coords.longitude];
         setUserPos(p);
-        const z = nearestTrafficZone(p);
-        if (z) {
-          choosePlace(z, true);
-        } else {
-          setPlaceOpen(true);
-          showNotice?.('Úgy tűnik, most nem Szentendrén vagy, válaszd ki a helyet.', 'info');
-        }
+        posAtRef.current = Date.now();
+        applyPosition(p);
       },
       () => {
-        setLocating(false);
+        setGps('fail');
+        setPlaceFromGps(false);
         setPlaceOpen(true);
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 7000, maximumAge: 30000 }
     );
+  };
+
+  const openQuick = () => {
+    setSheet('quick');
+    setPlaceOpen(false);
+    if (userPos && Date.now() - posAtRef.current < 120000) {
+      applyPosition(userPos);
+    } else {
+      locateMe();
+    }
   };
 
   const isFar = (al) => {
@@ -336,22 +364,30 @@ export default function RoadAlertsModal({
     }, 40);
   };
 
+  const quickBlocked = (q) => !q.fixedZone && (gps === 'locating' || !place);
+
   const quickHint = (q) => {
+    if (!q.fixedZone && gps === 'locating') return 'Keresem, hol vagy…';
+    if (!q.fixedZone && !place) return 'Előbb válaszd ki, hol vagy';
     const zone = q.fixedZone || place;
     const existing = findActive(q.category, zone);
-    if (!existing) return q.fixedZone ? 'Új jelzés' : `Új jelzés · ${zone}`;
-    if (isMine(existing)) return 'Ezt te jelezted · frissítjük';
+    if (!existing) return 'Új jelzés';
+    if (isMine(existing)) return 'Hozzáírjuk a jelzésedhez';
     const n = Math.max(1, Number(existing.confirm_count) || 1);
-    return `Már ${n}-en jelezték · megerősíted`;
+    return existing.message === q.text
+      ? `Már ${n}-en jelezték · megerősíted`
+      : 'Már van itt jelzés · hozzáírjuk';
   };
 
   const handleQuick = async (q) => {
-    if (submitting) return;
+    if (submitting || quickBlocked(q)) return;
     const zone = q.fixedZone || place;
+    // Pontot csak akkor küldünk, ha a hely tényleg a telefon helyzetéből jött.
+    const coords = !q.fixedZone && placeFromGps && userPos ? userPos : null;
     setSubmitting(true);
     const res = await onSubmitCityAlert(
       { category: q.category, zone, level: q.level, message: q.text },
-      { silent: true }
+      { silent: true, coords }
     );
     setSubmitting(false);
     if (!res) return;
@@ -377,6 +413,7 @@ export default function RoadAlertsModal({
     await onDeleteRoadAlert(id);
     if (reopenPlace) {
       setSheet('quick');
+      setPlaceFromGps(false);
       setPlaceOpen(true);
     }
   };
@@ -706,10 +743,7 @@ export default function RoadAlertsModal({
         <div className="absolute left-0 right-0 bottom-0 z-10 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-limestone via-limestone to-transparent">
           <button
             type="button"
-            onClick={() => {
-              setSheet('quick');
-              setPlaceOpen(false);
-            }}
+            onClick={openQuick}
             className="w-full bg-terracotta text-white font-display font-extrabold text-base py-3.5 rounded-2xl shadow-lg active:scale-[0.98] transition"
           >
             Mit látsz? Szólj egy koppintással
@@ -730,26 +764,49 @@ export default function RoadAlertsModal({
                       ✕
                     </button>
                   </div>
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPlaceOpen(!placeOpen)}
-                      className="text-xs text-[#5C6B62] text-left"
-                    >
-                      Hol: <span className="font-bold text-[#18261F]">{place}</span>
-                      {placeFromGps && <span className="text-[#5C6B62]"> (a helyed alapján)</span>}{' '}
-                      <span className="font-bold text-pilis underline underline-offset-2">
-                        {placeOpen ? 'kész' : 'másik hely'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={locateMe}
-                      disabled={locating}
-                      className="shrink-0 text-[0.6875rem] font-bold px-2.5 py-1.5 rounded-full bg-pilis-soft text-pilis disabled:opacity-60"
-                    >
-                      {locating ? 'Keresem…' : '📍 Itt vagyok'}
-                    </button>
+                  <div className="mt-2 flex items-center justify-between gap-2 bg-limestone rounded-xl px-3 py-2">
+                    <div className="text-xs text-[#5C6B62] min-w-0">
+                      {gps === 'locating' ? (
+                        <span className="font-semibold text-[#18261F]">📍 Keresem, hol vagy…</span>
+                      ) : place ? (
+                        <>
+                          Itt jelzed: <span className="font-bold text-[#18261F]">{place}</span>
+                          <div className="text-[0.6875rem]">
+                            {placeFromGps
+                              ? 'a telefonod helyzete alapján'
+                              : gps === 'far'
+                              ? 'most nem Szentendrén vagy, kézzel választva'
+                              : gps === 'fail'
+                              ? 'a helyzeted nem érhető el, kézzel választva'
+                              : 'kézzel választva'}
+                          </div>
+                        </>
+                      ) : (
+                        <span className="font-semibold text-[#18261F]">
+                          {gps === 'far' ? 'Most nem Szentendrén vagy. Hol láttad?' : 'Hol vagy? Válaszd ki lent.'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {gps !== 'locating' && (
+                        <button
+                          type="button"
+                          onClick={() => setPlaceOpen(!placeOpen)}
+                          className="text-[0.6875rem] font-bold text-pilis underline underline-offset-2"
+                        >
+                          {placeOpen ? 'kész' : 'másik hely'}
+                        </button>
+                      )}
+                      {!placeFromGps && gps !== 'locating' && (
+                        <button
+                          type="button"
+                          onClick={locateMe}
+                          className="text-[0.6875rem] font-bold px-2.5 py-1.5 rounded-full bg-pilis-soft text-pilis"
+                        >
+                          📍 Itt vagyok
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {placeOpen && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
@@ -772,7 +829,7 @@ export default function RoadAlertsModal({
                       <button
                         key={q.id}
                         type="button"
-                        disabled={submitting}
+                        disabled={submitting || quickBlocked(q)}
                         onClick={() => handleQuick(q)}
                         className={`text-left rounded-2xl border p-3 min-h-[5.5rem] transition active:scale-[0.97] disabled:opacity-60 ${QUICK_TONES[q.tone]}`}
                       >

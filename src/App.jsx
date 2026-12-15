@@ -744,7 +744,7 @@ export default function App() {
   }, [pendingNotifAgrId, myAgreements]);
 
   // A Radar ablak saját visszajelzést mutat (silent), és a szerver válaszát kéri vissza a visszavonáshoz.
-  const handleSubmitCityAlert = async ({ category, zone, level, message }, { silent = false } = {}) => {
+  const handleSubmitCityAlert = async ({ category, zone, level, message }, { silent = false, coords = null } = {}) => {
     const cleanMsg = (message || '').trim();
     if (cleanMsg.length < 4) return false;
 
@@ -767,6 +767,18 @@ export default function App() {
       }
       if (data?.should_push && data?.alert_id) {
         triggerRadarPushIfNeeded(supabase, data.alert_id);
+      }
+      // Új jelzésnél a térképes pont (durvítva). Ha nem sikerül, a jelzés attól még él.
+      if (data?.action === 'created' && data?.alert_id && Array.isArray(coords)) {
+        try {
+          await supabase.rpc('set_city_alert_location', {
+            p_alert_id: data.alert_id,
+            p_lat: coords[0],
+            p_lng: coords[1]
+          });
+        } catch {
+          /* nem baj */
+        }
       }
       await fetchAllLiveData(session.user.id);
       if (!silent) {

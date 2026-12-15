@@ -44,9 +44,11 @@ export default function RadarMap({ alerts = [], userPos = null, onSelect }) {
     markersRef.current = [];
 
     alerts.forEach((al) => {
-      const base = RADAR_ZONE_COORDS[al.zone];
+      // Ha a bejelentő helyzetéből van pont, az; különben a zóna közepe.
+      const hasPoint = Number.isFinite(al.lat) && Number.isFinite(al.lng);
+      const base = hasPoint ? [al.lat, al.lng] : RADAR_ZONE_COORDS[al.zone];
       if (!base) return;
-      const off = CATEGORY_OFFSET[al.category] || [0, 0];
+      const off = hasPoint ? [0, 0] : CATEGORY_OFFSET[al.category] || [0, 0];
       const n = Math.max(1, Number(al.confirm_count) || 1);
       const el = document.createElement('button');
       el.type = 'button';
