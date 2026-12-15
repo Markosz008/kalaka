@@ -1,0 +1,39 @@
+name: Esti e-mail összefoglaló
+
+on:
+  schedule:
+    # 18:00 UTC = 19:00 budapesti téli idő (nyáron 20:00).
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry = csak számol, test = csak a megadott címre küld, send = éles küldés'
+        required: true
+        default: 'dry'
+        type: choice
+        options: [dry, test, send]
+      test_to:
+        description: 'Teszt e-mail cím (csak test módban)'
+        required: false
+        default: ''
+
+jobs:
+  digest:
+    # Az időzített futás csak akkor megy, ha a DIGEST_ENABLED repo-változó értéke true.
+    if: github.event_name == 'workflow_dispatch' || vars.DIGEST_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Összefoglaló küldése
+        env:
+          SECRET: ${{ secrets.DIGEST_CRON_SECRET }}
+          MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+          TEST_TO: ${{ inputs.test_to }}
+        run: |
+          if [ "$MODE" = "dry" ]; then BODY='{"dry":true}';
+          elif [ "$MODE" = "test" ]; then BODY=$(jq -nc --arg t "$TEST_TO" '{test_to:$t}');
+          else BODY='{}'; fi
+          RESP=$(curl -sS -w "\n%{http_code}" -X POST https://kalakazz.hu/api/evening-digest \
+            -H "Content-Type: application/json" -H "x-cron-secret: $SECRET" -d "$BODY")
+          CODE=$(echo "$RESP" | tail -n1)
+          echo "$RESP" | sed '$d'
+          test "$CODE" -eq 200
