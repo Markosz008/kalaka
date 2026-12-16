@@ -29,7 +29,7 @@ function getServiceHeaders(env, extra = {}) {
   return headers;
 }
 
-function escapeHtml(str) {
+export function escapeHtml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -137,7 +137,7 @@ async function sesRequest(env, bodyObj) {
 // Ha egyszer kiderül, hogy a fiók nem fogadja el az egyedi fejlécet, a többi levél már nélküle megy.
 let skipCustomHeaders = false;
 
-async function sendViaSes(env, { to, subject, html, text, unsubUrl }) {
+export async function sendViaSes(env, { to, subject, html, text, unsubUrl }) {
   const from = env.DIGEST_FROM || 'Kaláka Szentendre <ertesites@kalakazz.hu>';
   const simple = {
     Subject: { Data: subject, Charset: 'UTF-8' },

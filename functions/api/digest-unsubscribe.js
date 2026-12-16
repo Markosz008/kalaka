@@ -41,8 +41,8 @@ export async function onRequestGet({ request }) {
   if (!token) return invalid();
   return page(
     'Leiratkozás',
-    `<h1 style="font-size:20px;margin:0 0 10px 0;">Leiratkozol az esti levelekről?</h1>
-<p style="font-size:14px;line-height:1.5;color:#3F4B44;">Ezután nem kapsz esti összefoglalót a holnapi fuvarokról és kiírásokról. Az üzeneteidről szóló értesítések maradnak.</p>
+    `<h1 style="font-size:20px;margin:0 0 10px 0;">Leiratkozol a Kaláka értesítő leveleiről?</h1>
+<p style="font-size:14px;line-height:1.5;color:#3F4B44;">Ezután nem kapsz esti összefoglalót és „útba eshet” levelet a környékbeli fuvarkérésekről. Az üzeneteidről szóló értesítések maradnak.</p>
 <form method="POST" action="/api/digest-unsubscribe?t=${token}">
 <button type="submit" style="margin-top:12px;background:#1E4635;color:#fff;border:0;font-weight:800;font-size:15px;padding:13px 22px;border-radius:14px;">Igen, leiratkozom</button>
 </form>`
@@ -65,7 +65,7 @@ export async function onRequestPost({ request, env }) {
   return page(
     'Leiratkoztál',
     `<h1 style="font-size:20px;margin:0 0 10px 0;">Kész, leiratkoztál ✓</h1>
-<p style="font-size:14px;line-height:1.5;color:#3F4B44;">Több esti összefoglalót nem küldünk. Ha meggondolod magad, a Kalákában bármikor bekapcsolhatod a telefonos értesítéseket.</p>
+<p style="font-size:14px;line-height:1.5;color:#3F4B44;">Több esti összefoglalót és „útba eshet” levelet nem küldünk. Ha meggondolod magad, a Kalákában bármikor bekapcsolhatod a telefonos értesítéseket.</p>
 <a href="https://kalakazz.hu/" style="display:inline-block;margin-top:12px;color:#1E4635;font-weight:800;">Vissza a Kalákára</a>`
   );
 }

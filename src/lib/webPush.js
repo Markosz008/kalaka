@@ -211,6 +211,8 @@ export function triggerRadarPushIfNeeded(supabase, alertId) {
 export function triggerNewRidePush(supabase, rideId) {
   if (!supabase || !rideId) return;
   callRadarPushEndpoint(supabase, { mode: 'new_ride', ride_id: rideId }).catch(() => {});
+  // Fuvarkérésnél a közelből induló sofőröknek külön szólunk (a szerver a felajánlásokat kihagyja).
+  callRadarPushEndpoint(supabase, { mode: 'ask_match', ride_id: rideId }).catch(() => {});
 }
 
 export function triggerNewFavorPush(supabase, favorId) {

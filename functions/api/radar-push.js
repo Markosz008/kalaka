@@ -1,3 +1,5 @@
+import { sendViaSes, escapeHtml as escapeMailHtml } from './evening-digest.js';
+
 const te = new TextEncoder();
 
 const ALLOWED_RADAR_ZONES = {
@@ -417,6 +419,145 @@ export async function onRequestPost(context) {
       env
     );
     return jsonResp({ ok: true, ...result });
+  }
+
+  // "Útba eshet": egy új fuvarkérésről csak azok kapnak külön szólást, akik korábban
+  // a kérés kiindulópontjához közel (1,5 km) indultak fuvarral. Push, ha van; különben e-mail.
+  // Egy ember naponta legfeljebb egy ilyet kap; aki a fuvarkérés-pusht úgyis megkapta, az nem kap még egyet.
+  if (body.mode === 'ask_match' && body.ride_id) {
+    const rideId = String(body.ride_id).trim();
+    const rideRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/rides?id=eq.${encodeURIComponent(rideId)}&select=id,user_id,kind,origin_text,dest_text,departure_at,created_at`,
+      { headers: getServiceHeaders(env) }
+    );
+    const ride = (rideRes.ok ? await rideRes.json() : [])[0];
+    if (!ride) return jsonResp({ skipped: true, reason: 'not_found' });
+    if (ride.user_id !== user.id) return jsonResp({ error: 'Nincs jogosultság' }, 403);
+    if (ride.kind !== 'ask') return jsonResp({ skipped: true, reason: 'not_ask' });
+    if (Date.now() - new Date(ride.created_at).getTime() > 10 * 60 * 1000) {
+      return jsonResp({ skipped: true, reason: 'too_old' });
+    }
+    const depMs = new Date(ride.departure_at).getTime();
+    if (!(depMs > Date.now() + 15 * 60 * 1000 && depMs < Date.now() + 48 * 3600 * 1000)) {
+      return jsonResp({ skipped: true, reason: 'departure_window' });
+    }
+
+    const candRes = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ask_match_candidates`, {
+      method: 'POST',
+      headers: getServiceHeaders(env),
+      body: JSON.stringify({ p_ride_id: rideId })
+    });
+    if (!candRes.ok) return jsonResp({ skipped: true, reason: 'candidates_unavailable' });
+    const candidates = await candRes.json();
+    if (!candidates.length) return jsonResp({ ok: true, matched: 0 });
+
+    const ids = candidates.map((c) => c.user_id);
+    const subRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/push_subscriptions?user_id=in.(${ids.map(encodeURIComponent).join(',')})&select=user_id,endpoint,p256dh,auth,categories`,
+      { headers: getServiceHeaders(env) }
+    );
+    const allSubs = subRes.ok ? await subRes.json() : [];
+    const subsByUser = {};
+    allSubs.forEach((s) => {
+      (subsByUser[s.user_id] = subsByUser[s.user_id] || []).push(s);
+    });
+
+    const plan = [];
+    for (const c of candidates) {
+      const subs = subsByUser[c.user_id] || [];
+      if (subs.length) {
+        // Aki a fuvarkérés-pusht már megkapta, annak nem szólunk kétszer.
+        if (subs.some((s) => Array.isArray(s.categories) && s.categories.includes('ride_ask'))) continue;
+        plan.push({ c, channel: 'push', subs });
+      } else if (c.email_ok) {
+        plan.push({ c, channel: 'email' });
+      }
+    }
+    if (!plan.length) return jsonResp({ ok: true, matched: 0 });
+
+    // Lefoglaljuk (ride, user) párokat: ha a kérés kétszer futna, senki nem kap duplán.
+    const logRes = await fetch(`${env.SUPABASE_URL}/rest/v1/ask_match_log?on_conflict=ride_id,user_id`, {
+      method: 'POST',
+      headers: getServiceHeaders(env, { Prefer: 'resolution=ignore-duplicates,return=representation' }),
+      body: JSON.stringify(plan.map((p) => ({ ride_id: rideId, user_id: p.c.user_id, channel: p.channel })))
+    });
+    const claimedRows = logRes.ok ? await logRes.json() : [];
+    const claimedIds = new Set(claimedRows.map((r) => r.user_id));
+    const todo = plan.filter((p) => claimedIds.has(p.c.user_id));
+
+    let depLabel = '';
+    try {
+      depLabel = formatDepartureForPush(ride.departure_at);
+    } catch {}
+    const strip = (t) => String(t || '').replace(/[,\s]+\d+[a-zA-Z/.-]*\.?\s*$/, '').replace(/^Szentendre,\s*/i, '').trim();
+    const route = `${strip(ride.origin_text)} → ${strip(ride.dest_text)}`;
+    const baseUrl = (env.PUBLIC_APP_URL || 'https://kalakazz.hu').replace(/\/$/, '');
+
+    let pushSent = 0;
+    let emailSent = 0;
+    let failed = 0;
+    for (const p of todo) {
+      try {
+        if (p.channel === 'push') {
+          const r = await dispatchToSubscriptions(
+            p.subs,
+            {
+              title: 'Útba eshet neked: fuvart keresnek',
+              body: `${route}${depLabel ? ` (${depLabel})` : ''}`.slice(0, 160),
+              tag: `kalaka-askmatch-${ride.id}`,
+              url: '/?open=rides'
+            },
+            env
+          );
+          if (r.sent > 0) pushSent += 1;
+          else failed += 1;
+        } else {
+          if (!(env.AWS_SES_ACCESS_KEY_ID && env.AWS_SES_SECRET_ACCESS_KEY)) continue;
+          const [uRes, prefRes] = await Promise.all([
+            fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(p.c.user_id)}`, { headers: getServiceHeaders(env) }),
+            fetch(`${env.SUPABASE_URL}/rest/v1/email_digest_prefs?on_conflict=user_id`, {
+              method: 'POST',
+              headers: getServiceHeaders(env, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+              body: JSON.stringify({ user_id: p.c.user_id })
+            })
+          ]);
+          const email = uRes.ok ? (await uRes.json())?.email : null;
+          const pref = prefRes.ok ? (await prefRes.json())?.[0] : null;
+          if (!email || !pref?.unsub_token || pref.enabled === false) continue;
+          const unsubUrl = `${baseUrl}/api/digest-unsubscribe?t=${encodeURIComponent(pref.unsub_token)}`;
+          const first = escapeMailHtml(String(p.c.display_name || 'Szomszéd').split(' ')[0]);
+          const when = depLabel || '';
+          const subject = `Útba eshet: ${when ? `${when} · ` : ''}${route}`;
+          const html = `<!doctype html><html><body style="margin:0;background:#F5F2EB;">
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:520px;margin:0 auto;padding:20px 12px;color:#18261F;">
+    <div style="background:#1E4635;border-radius:18px 18px 0 0;padding:16px 20px;">
+      <span style="font-size:17px;font-weight:800;color:#FFFFFF;">Kaláka</span><span style="font-size:13px;font-weight:600;color:#BFD9CB;"> · Szentendre</span>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #DFD9CE;border-top:0;border-radius:0 0 18px 18px;padding:22px 20px;">
+      <h1 style="font-size:20px;line-height:1.3;margin:0 0 8px 0;">Szia ${first}!</h1>
+      <p style="font-size:14px;line-height:1.5;margin:0 0 14px 0;color:#3F4B44;">Valaki a közeledből fuvart keres. Azért szólunk neked, mert korábban innen nem messze indultál fuvarral.</p>
+      <div style="background:#FBFAF7;border:1px solid #E7E1D6;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;">
+        <span style="font-weight:700;color:#A0432B;">🙋 ${escapeMailHtml(when)}</span><br>${escapeMailHtml(route)}
+      </div>
+      <p style="font-size:13px;line-height:1.5;margin:12px 0 0 0;color:#5C6B62;">Ha épp arra mész, egy koppintással jelentkezhetsz. Ha nem, semmi teendőd.</p>
+      <div style="margin:18px 0 4px 0;">
+        <a href="${baseUrl}/?open=rides" style="display:inline-block;background:#C86446;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:15px;padding:13px 22px;border-radius:14px;">Megnézem a Kalákában</a>
+      </div>
+    </div>
+    <p style="font-size:11px;line-height:1.5;color:#5C6B62;margin:16px 8px 0 8px;">Ilyen levelet ritkán, legfeljebb napi egyet kapsz, és csak akkor, ha a közeledből kérnek fuvart. <a href="${unsubUrl}" style="color:#5C6B62;">Leiratkozom a Kaláka értesítő levelekről</a></p>
+  </div></body></html>`;
+          const text = `Szia ${String(p.c.display_name || 'Szomszéd').split(' ')[0]}!\n\nValaki a közeledből fuvart keres:\n${when} · ${route}\n\nHa épp arra mész, jelentkezz itt: ${baseUrl}/?open=rides\n\nLeiratkozás: ${unsubUrl}`;
+          const r = await sendViaSes(env, { to: email, subject, html, text, unsubUrl });
+          if (r.ok) emailSent += 1;
+          else failed += 1;
+        }
+      } catch {
+        failed += 1;
+      }
+    }
+
+    console.log(JSON.stringify({ event: 'ask_match', ride_id: rideId, candidates: candidates.length, pushSent, emailSent, failed }));
+    return jsonResp({ ok: true, matched: todo.length, pushSent, emailSent, failed });
   }
 
   if (body.mode === 'new_ride' && body.ride_id) {
