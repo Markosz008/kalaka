@@ -4,7 +4,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { RADAR_ZONE_COORDS } from '../constants/cityRadar.js';
 
 const OPENFREEMAP_BRIGHT_STYLE = 'https://tiles.openfreemap.org/styles/bright';
-const LEVEL_COLOR = { danger: '#C62828', warn: '#D99A00', ok: '#2E7D32' };
+const LEVEL_COLOR = { danger: '#C62828', warn: '#D99A00', ok: '#2E7D32', faded: '#A8A29E' };
+const colorOf = (al) => (al.faded ? LEVEL_COLOR.faded : LEVEL_COLOR[al.status_level] || LEVEL_COLOR.warn);
 // Ugyanabban a zónában több kategória is lehet: kicsit szétcsúsztatjuk őket.
 const CATEGORY_OFFSET = {
   traffic: [0, 0],
@@ -58,9 +59,7 @@ export default function RadarMap({ alerts = [], userPos = null, onSelect }) {
       const el = document.createElement('button');
       el.type = 'button';
       el.setAttribute('aria-label', `${al.zone}: ${al.message}`);
-      el.style.cssText = `min-width:30px;height:30px;padding:0 8px;border-radius:9999px;background:${
-        LEVEL_COLOR[al.status_level] || LEVEL_COLOR.warn
-      };color:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.25);font:800 12px/1 system-ui;cursor:pointer`;
+      el.style.cssText = `min-width:30px;height:30px;padding:0 8px;border-radius:9999px;background:${colorOf(al)};color:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.25);font:800 12px/1 system-ui;cursor:pointer`;
       el.textContent = String(n);
       points.push([base[1] + off[1], base[0] + off[0]]);
       // Koppintásra a térképen marad, és egy kártya mondja el, mit jelent a pötty.
@@ -137,7 +136,7 @@ function AlertCard({ alert: al, onClose, onDetails }) {
   const n = Math.max(1, Number(al.confirm_count) || 1);
   const updates = Array.isArray(al.updates) ? al.updates : [];
   const latest = updates.length ? updates[updates.length - 1] : null;
-  const dot = LEVEL_COLOR[al.status_level] || LEVEL_COLOR.warn;
+  const dot = colorOf(al);
   return (
     <div className="absolute left-2 right-14 bottom-2 bg-white rounded-2xl p-3 shadow-lg border border-[#DFD9CE] text-xs">
       <div className="flex items-start justify-between gap-2">
@@ -149,7 +148,10 @@ function AlertCard({ alert: al, onClose, onDetails }) {
           ✕
         </button>
       </div>
-      <div className="font-bold text-sm text-[#18261F] mt-1 leading-snug">{al.message}</div>
+      <div className="font-bold text-sm text-[#18261F] mt-1 leading-snug">
+        {al.faded ? 'Nemrég: ' : ''}
+        {al.message}
+      </div>
       <div className="text-[0.6875rem] text-[#5C6B62] mt-0.5">
         {n} szomszéd jelezte · utoljára {agoText(al.last_confirmed_at || al.created_at)}
       </div>
@@ -165,7 +167,7 @@ function AlertCard({ alert: al, onClose, onDetails }) {
           onClick={() => onDetails(al.id)}
           className="mt-2 text-[0.6875rem] font-bold text-pilis underline underline-offset-2"
         >
-          Részletek és szavazás a listában ›
+          {al.faded ? 'Még így van? Szavazz a listában ›' : 'Részletek és szavazás a listában ›'}
         </button>
       )}
     </div>

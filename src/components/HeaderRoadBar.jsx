@@ -45,7 +45,9 @@ export default function HeaderRoadBar({
   }, [loadCityStats, profile?.ride_hearts, profile?.favor_hearts]);
 
   const { displayAlerts, activeProblemCount } = useMemo(() => {
-    const realAlerts = (roadAlerts || []).filter((a) => a && a.id !== 'default-ok');
+    const allReal = (roadAlerts || []).filter((a) => a && a.id !== 'default-ok');
+    const realAlerts = allReal.filter((a) => !a.faded);
+    const fadedAlerts = allReal.filter((a) => a.faded && a.status_level !== 'ok');
     const sorted = [...realAlerts].sort((a, b) => {
       const sevDiff = (SEVERITY_RANK[b.status_level] || 1) - (SEVERITY_RANK[a.status_level] || 1);
       if (sevDiff !== 0) return sevDiff;
@@ -61,15 +63,27 @@ export default function HeaderRoadBar({
     if (sorted.length > 0) {
       return { displayAlerts: sorted, activeProblemCount: 0 };
     }
+    // Nemrég lejárt, le nem zárt jelzés: nem állítjuk, hogy minden rendben, csak azt, hogy nemrég gond volt.
+    if (fadedAlerts.length > 0) {
+      return {
+        displayAlerts: fadedAlerts.map((a) => ({
+          ...a,
+          status_level: 'faded',
+          message: `Nemrég: ${a.message} · még így van?`
+        })),
+        activeProblemCount: 0
+      };
+    }
+    // Ha nincs jelzés, azt mondjuk, ami igaz: senki nem szólt (nem azt, hogy folyamatos a haladás).
     return {
       displayAlerts: [
         {
           id: 'default-ok',
-          status_level: 'ok',
+          status_level: 'none',
           zone: '',
           category: 'traffic',
           confirm_count: 0,
-          message: 'Folyamatos haladás a 11-es úton • Hegyi utak tiszták'
+          message: 'Nincs friss jelzés a környékről'
         }
       ],
       activeProblemCount: 0
@@ -98,13 +112,17 @@ export default function HeaderRoadBar({
   const statusStyles = {
     ok: 'bg-emerald-950/35 border-emerald-300/25 text-emerald-50',
     warn: 'bg-amber-950/55 border-amber-300/40 text-amber-50',
-    danger: 'bg-red-950/55 border-red-300/40 text-red-50'
+    danger: 'bg-red-950/55 border-red-300/40 text-red-50',
+    faded: 'bg-stone-900/35 border-stone-300/30 text-stone-100',
+    none: 'bg-white/5 border-white/15 text-white/80'
   };
 
   const dotColor = {
     ok: 'bg-emerald-400',
     warn: 'bg-amber-400',
-    danger: 'bg-red-400'
+    danger: 'bg-red-400',
+    faded: 'bg-stone-400',
+    none: 'bg-white/40'
   };
 
   return (

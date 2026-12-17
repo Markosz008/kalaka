@@ -801,7 +801,9 @@ export default function App() {
     }
     if (!supabase || !alertId || alertId === 'default-ok') return false;
 
-    const { data, error } = await supabase.rpc('vote_city_alert', {
+    // Elhalványult (nemrég lejárt) jelzésnél a szavazás előbb visszaéleszti a jelzést.
+    const isFaded = Boolean((roadAlerts || []).find((a) => a.id === alertId)?.faded);
+    const { data, error } = await supabase.rpc(isFaded ? 'vote_city_alert_revive' : 'vote_city_alert', {
       p_alert_id: alertId,
       p_vote: vote,
       p_note: note ? note.trim() : null
@@ -821,7 +823,7 @@ export default function App() {
           : 'Rögzítve — még 1 megerősítés és lezárul ✓'
       );
     } else {
-      showNotice('Megerősítés rögzítve (+1) ✓');
+      showNotice(isFaded ? 'Köszi! A jelzés újra él, mások is látják ✓' : 'Megerősítés rögzítve (+1) ✓');
     }
     return true;
   };

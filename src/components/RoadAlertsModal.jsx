@@ -38,7 +38,9 @@ const QUICK_TONES = {
 const LEVEL_STYLE = {
   danger: { dot: 'bg-red-600', tag: 'bg-red-100 text-red-900', tile: 'bg-red-50 border-red-200', label: 'Áll' },
   warn: { dot: 'bg-amber-500', tag: 'bg-amber-100 text-amber-950', tile: 'bg-amber-50 border-amber-200', label: 'Lassú' },
-  ok: { dot: 'bg-emerald-500', tag: 'bg-emerald-100 text-emerald-900', tile: 'bg-emerald-50 border-emerald-200', label: 'Rendben' }
+  ok: { dot: 'bg-emerald-500', tag: 'bg-emerald-100 text-emerald-900', tile: 'bg-emerald-50 border-emerald-200', label: 'Rendben' },
+  faded: { dot: 'bg-stone-400', tag: 'bg-stone-200 text-stone-700', tile: 'bg-stone-50 border-stone-300', label: 'Nemrég' },
+  none: { dot: 'bg-stone-300', tag: 'bg-stone-100 text-stone-600', tile: 'bg-white border-[#DFD9CE]', label: '' }
 };
 
 function minutesAgo(iso) {
@@ -231,6 +233,8 @@ export default function RoadAlertsModal({
     return (roadAlerts || [])
       .filter((a) => a && a.id !== 'default-ok')
       .sort((a, b) => {
+        // Az elhalványult (nemrég lejárt) jelzések a friss jelzések után jönnek.
+        if (Boolean(a.faded) !== Boolean(b.faded)) return a.faded ? 1 : -1;
         const sevDiff = (SEVERITY_RANK[b.status_level] || 1) - (SEVERITY_RANK[a.status_level] || 1);
         if (sevDiff !== 0) return sevDiff;
         const confDiff = (b.confirm_count || 1) - (a.confirm_count || 1);
@@ -242,7 +246,7 @@ export default function RoadAlertsModal({
   const findActive = useCallback(
     (category, zone) =>
       realAlerts.find(
-        (a) => (a.category || 'traffic') === category && a.zone === zone && a.status_level !== 'ok'
+        (a) => !a.faded && (a.category || 'traffic') === category && a.zone === zone && a.status_level !== 'ok'
       ),
     [realAlerts]
   );
@@ -490,7 +494,11 @@ export default function RoadAlertsModal({
         >
           <div className="grid grid-cols-2 gap-2">
             {tiles.map(({ cat, top, extra }) => {
-              const style = top ? LEVEL_STYLE[top.status_level] || LEVEL_STYLE.warn : LEVEL_STYLE.ok;
+              const style = !top
+                ? LEVEL_STYLE.none
+                : top.faded
+                ? LEVEL_STYLE.faded
+                : LEVEL_STYLE[top.status_level] || LEVEL_STYLE.warn;
               const n = top ? Math.max(1, Number(top.confirm_count) || 1) : 0;
               const Tag = top ? 'button' : 'div';
               return (
@@ -504,12 +512,14 @@ export default function RoadAlertsModal({
                     {cat.shortLabel}
                   </div>
                   <div className="font-bold text-sm text-[#18261F] mt-1 leading-snug line-clamp-2">
-                    {top ? `${top.zone}: ${top.message}` : 'Nyugodt'}
+                    {top ? `${top.faded ? 'Nemrég · ' : ''}${top.zone}: ${top.message}` : 'Nincs friss jelzés'}
                   </div>
                   <div className="text-[0.6875rem] text-[#5C6B62] mt-0.5">
                     {top
-                      ? `${n} szomszéd · ${minutesAgo(top.last_confirmed_at || top.created_at)}${extra ? ` · +${extra}` : ''}`
-                      : 'Nincs jelzés'}
+                      ? top.faded
+                        ? `${minutesAgo(top.last_confirmed_at || top.created_at)} jelezték · még így van?`
+                        : `${n} szomszéd · ${minutesAgo(top.last_confirmed_at || top.created_at)}${extra ? ` · +${extra}` : ''}`
+                      : 'Senki nem szólt az elmúlt órában'}
                   </div>
                 </Tag>
               );
@@ -539,15 +549,17 @@ export default function RoadAlertsModal({
               <RadarMap alerts={realAlerts} userPos={userPos} onSelect={handleMapSelect} />
             </Suspense>
           ) : realAlerts.length === 0 ? (
-            <div className="bg-white rounded-2xl p-4 border border-emerald-200 text-sm">
-              <div className="font-bold text-[#18261F]">Minden nyugodt 👌</div>
+            <div className="bg-white rounded-2xl p-4 border border-[#DFD9CE] text-sm">
+              <div className="font-bold text-[#18261F]">Nincs friss jelzés</div>
               <div className="text-xs text-[#5C6B62] mt-0.5">
-                Ha látsz valamit útközben, a „Mit látsz?” gombbal egy koppintás szólni.
+                Az elmúlt órában senki nem szólt. Ha látsz valamit útközben, a „Mit látsz?” gombbal egy
+                koppintással szólhatsz.
               </div>
             </div>
           ) : (
             realAlerts.map((al) => {
-              const style = LEVEL_STYLE[al.status_level] || LEVEL_STYLE.warn;
+              const faded = Boolean(al.faded);
+              const style = faded ? LEVEL_STYLE.faded : LEVEL_STYLE[al.status_level] || LEVEL_STYLE.warn;
               const catInfo = RADAR_CATEGORY_MAP[al.category] || RADAR_CATEGORIES[0];
               const myVote = myAlertVotes?.[al.id];
               const confirms = Math.max(1, Number(al.confirm_count) || 1);
@@ -561,14 +573,14 @@ export default function RoadAlertsModal({
                 <div
                   key={al.id}
                   id={`radar-card-${al.id}`}
-                  className={`bg-white rounded-2xl p-3.5 text-xs space-y-2 transition-shadow ${
+                  className={`${faded ? 'bg-stone-50' : 'bg-white'} rounded-2xl p-3.5 text-xs space-y-2 transition-shadow ${
                     focused ? 'border-2 border-pilis shadow-[0_0_0_4px_rgba(30,70,53,0.12)]' : 'border border-[#DFD9CE]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className={`text-[0.6875rem] font-extrabold px-2 py-0.5 rounded-full ${style.tag}`}>
-                        {al.status_level === 'ok' ? 'Rendben' : catInfo.shortLabel}
+                        {faded ? 'Nemrég' : al.status_level === 'ok' ? 'Rendben' : catInfo.shortLabel}
                       </span>
                       <span className="text-[0.75rem] font-bold text-[#18261F] truncate">{al.zone}</span>
                     </div>
@@ -577,7 +589,9 @@ export default function RoadAlertsModal({
                     </span>
                   </div>
 
-                  <div className="font-bold text-sm text-[#18261F] leading-snug break-words">{al.message}</div>
+                  <div className={`font-bold text-sm leading-snug break-words ${faded ? 'text-[#5C6B62]' : 'text-[#18261F]'}`}>
+                    {al.message}
+                  </div>
 
                   <div className="text-[0.6875rem] text-[#5C6B62]">
                     {mine
@@ -590,9 +604,16 @@ export default function RoadAlertsModal({
                     {clears > 0 && ` · ${clears} szerint megoldódott`}
                   </div>
 
-                  <div className="h-1 rounded-full bg-limestone overflow-hidden" aria-hidden="true">
-                    <div className={`h-full rounded-full ${style.dot}`} style={{ width: `${Math.round(fresh * 100)}%` }} />
-                  </div>
+                  {faded ? (
+                    <div className="text-[0.6875rem] font-semibold text-stone-600 bg-stone-100 rounded-lg px-2 py-1">
+                      {minutesAgo(al.last_confirmed_at || al.created_at)} erősítette meg utoljára valaki. Lehet, hogy már
+                      rendben van, de az is lehet, hogy csak senki nem szólt.
+                    </div>
+                  ) : (
+                    <div className="h-1 rounded-full bg-limestone overflow-hidden" aria-hidden="true">
+                      <div className={`h-full rounded-full ${style.dot}`} style={{ width: `${Math.round(fresh * 100)}%` }} />
+                    </div>
+                  )}
 
                   {updates.length > 0 && (
                     <div className="bg-limestone/70 rounded-xl p-2 space-y-1 border border-[#E7E1D6]">
@@ -606,7 +627,30 @@ export default function RoadAlertsModal({
                   )}
 
                   {al.status_level !== 'ok' &&
-                    (mine ? (
+                    (faded ? (
+                      // Elhalványult jelzésnél mindenki (a bejelentő is) egy koppintással dönthet.
+                      <div className="pt-0.5 space-y-1.5">
+                        <span className="text-[0.75rem] font-bold text-[#3F5A4C]">Arra jársz? Még így van?</span>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => onVoteCityAlert(al.id, 'confirm')}
+                            className="text-xs font-bold py-2 rounded-xl border bg-white text-[#18261F] border-[#DFD9CE]"
+                          >
+                            Még így van
+                          </button>
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => onVoteCityAlert(al.id, 'clear')}
+                            className="text-xs font-bold py-2 rounded-xl border bg-white text-[#18261F] border-[#DFD9CE]"
+                          >
+                            Megoldódott
+                          </button>
+                        </div>
+                      </div>
+                    ) : mine ? (
                       <div className="grid grid-cols-2 gap-1.5 pt-0.5">
                         <button
                           type="button"

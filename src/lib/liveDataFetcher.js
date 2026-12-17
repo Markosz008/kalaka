@@ -18,13 +18,15 @@ export const DEFAULT_PROFILE = {
   favor_hearts: 0
 };
 
+export const FADE_WINDOW_MS = 60 * 60 * 1000;
+
 export function createDefaultRoadAlert() {
   return {
     id: 'default-ok',
     category: 'traffic',
     zone: 'Szentendre',
     status_level: 'ok',
-    message: 'Folyamatos haladás a 11-es úton • Hegyi utak tiszták',
+    message: 'Nincs friss jelzés a környékről',
     author_name: 'Közösségi útinfó',
     confirm_count: 0,
     clear_count: 0,
@@ -67,7 +69,8 @@ export async function fetchLiveSnapshot(currentUserId) {
     supabase
       .from('road_alerts')
       .select('*, reporter:profiles!road_alerts_reporter_id_fkey(display_name, zone)')
-      .gt('expires_at', nowIso)
+      // A lejárt jelzés még 60 percig "elhalványulva" látszik (a szerver is eddig engedi olvasni).
+      .gt('expires_at', new Date(Date.now() - FADE_WINDOW_MS).toISOString())
       .order('last_confirmed_at', { ascending: false })
       .limit(20)
   ]);
@@ -155,13 +158,19 @@ export async function fetchLiveSnapshot(currentUserId) {
       }))
     : null;
 
-  const mappedAlerts =
-    alertRows && alertRows.length > 0
-      ? alertRows.map((a) => ({
-          ...a,
-          author_name: a.reporter?.display_name || 'Helyi lakos'
-        }))
-      : null;
+  // Elhalványult = lejárt, de senki nem mondta, hogy megoldódott. Ha ugyanott már van friss
+  // jelzés, az elhalványult régit nem mutatjuk. A lezárt (megoldódott) jelzés eltűnik.
+  const nowMs = Date.now();
+  const withFade = (alertRows || [])
+    .map((a) => ({
+      ...a,
+      author_name: a.reporter?.display_name || 'Helyi lakos',
+      faded: new Date(a.expires_at).getTime() <= nowMs
+    }))
+    .filter((a) => !a.faded || (Number(a.clear_count) || 0) === 0);
+  const activeKeys = new Set(withFade.filter((a) => !a.faded).map((a) => `${a.category}|${a.zone}`));
+  const visibleAlerts = withFade.filter((a) => !a.faded || !activeKeys.has(`${a.category}|${a.zone}`));
+  const mappedAlerts = visibleAlerts.length > 0 ? visibleAlerts : null;
 
   let mappedAgreements = null;
   if (currentUserId && currentUserId !== 'guest-user') {
