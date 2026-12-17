@@ -282,15 +282,9 @@ export function useLiveData({
       fetchAllLiveData(uid);
     }, 15000);
 
-    const globalChannel = supabase
-      .channel('public-feed-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'rides' }, () =>
-        scheduleDebouncedRefresh(uid)
-      )
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'favors' }, () =>
-        scheduleDebouncedRefresh(uid)
-      )
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'agreements' }, (payload) => {
+    // Kijelentkezve egy semmire sem illő azonosítóval szűrünk, hogy a csatorna érvényes maradjon.
+    const agreementFilterId = uid || '00000000-0000-0000-0000-000000000000';
+    const onAgreementChange = (payload) => {
         const oldRow = payload.old || {};
         const newRow = payload.new || {};
         if (
@@ -302,7 +296,28 @@ export function useLiveData({
           return;
         }
         scheduleDebouncedRefresh(uid);
-      })
+      };
+
+    const globalChannel = supabase
+      .channel('public-feed-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rides' }, () =>
+        scheduleDebouncedRefresh(uid)
+      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'favors' }, () =>
+        scheduleDebouncedRefresh(uid)
+      )
+      // Csak a saját egyeztetéseink változásait figyeljük (két szűrt feliratkozással):
+      // így egy idegen egyeztetés változása nem terheli a többi nyitott appot.
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'agreements', filter: `requester_id=eq.${agreementFilterId}` },
+        onAgreementChange
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'agreements', filter: `helper_id=eq.${agreementFilterId}` },
+        onAgreementChange
+      )
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
         const msg = payload.new;
         if (!uid || !msg) return;
