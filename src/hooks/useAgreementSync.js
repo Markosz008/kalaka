@@ -172,6 +172,21 @@ export function useAgreementSync(agreement, currentUserId) {
           setLiveAgr((prev) => mergeAgreement(prev, payload.new));
         }
       )
+      // "Olvasva" azonnal: ha a másik fél megnyitja a csevegést, élőben jön a jelzés.
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'agreement_reads',
+          filter: `agreement_id=eq.${agreement.id}`
+        },
+        (payload) => {
+          const row = payload.new;
+          if (!mounted || !row || row.user_id === currentUserId) return;
+          setPartnerReadAt(row.last_read_at || null);
+        }
+      )
       .on('broadcast', { event: 'driver_pos' }, ({ payload }) => {
         if (!mounted || !payload) return;
         const lat = Number(payload.lat);
