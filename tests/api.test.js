@@ -130,6 +130,59 @@ describe('Health API (Resend kvóta)', () => {
   });
 });
 
+describe('Health API (terhelés-figyelés)', () => {
+  const env = {
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'test-service-key'
+  };
+  const mockFetch = (metrics) =>
+    vi.fn((url) =>
+      Promise.resolve(
+        String(url).includes('system_load_metrics')
+          ? new Response(JSON.stringify(metrics), { status: 200 })
+          : new Response('{}', { status: 200 })
+      )
+    );
+
+  it('alacsony terhelésnél ok marad', async () => {
+    vi.stubGlobal(
+      'fetch',
+      mockFetch({ realtime_users: 12, realtime_subscriptions: 60, db_size_mb: 40, connections: 9, max_connections: 60 })
+    );
+    const res = await healthGet({ env });
+    const data = await res.json();
+    expect(data.status).toBe('ok');
+    expect(data.checks.load.realtimeUsers).toBe(12);
+  });
+
+  it('150 egyidejű felhasználónál figyelmeztet', async () => {
+    vi.stubGlobal(
+      'fetch',
+      mockFetch({ realtime_users: 160, realtime_subscriptions: 900, db_size_mb: 40, connections: 9, max_connections: 60 })
+    );
+    const res = await healthGet({ env });
+    const data = await res.json();
+    expect(res.status).toBe(200);
+    expect(data.status).toBe('warning');
+    expect(data.warnings).toContain('realtime_users:160/150');
+  });
+
+  it('ha a mérőfüggvény nem elérhető, nem riaszt', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url) =>
+        Promise.resolve(
+          String(url).includes('system_load_metrics') ? new Response('{}', { status: 404 }) : new Response('{}', { status: 200 })
+        )
+      )
+    );
+    const res = await healthGet({ env });
+    const data = await res.json();
+    expect(data.status).toBe('ok');
+    expect(data.checks.load.checked).toBe(false);
+  });
+});
+
 describe('Radar Push API (security gate)', () => {
   const baseEnv = {
     VAPID_PUBLIC_KEY: 'pub',
