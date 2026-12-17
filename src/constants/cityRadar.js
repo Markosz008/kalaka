@@ -109,7 +109,13 @@ export const RADAR_ZONE_COORDS = {
 };
 
 // A 11-es út szentendrei szakaszának néhány pontja (déltől északig).
+// A szakasz déli része Budakalászon át az M0-ig tart, mert az ottani dugó a szentendreieket is érinti.
 const ROUTE_11_POINTS = [
+  // Budakalászi szakasz: a 2026.12.17-i, a 11-esen álló sorból küldött jelzés (47.622, 19.066) alapján.
+  [47.6080, 19.0680],
+  [47.6150, 19.0670],
+  [47.6220, 19.0660],
+  [47.6340, 19.0680],
   [47.6455, 19.0705],
   [47.6512, 19.0715],
   [47.6602, 19.0738],
@@ -117,6 +123,29 @@ const ROUTE_11_POINTS = [
   [47.6894, 19.0762],
   [47.7005, 19.0795]
 ];
+
+// Távolság a 11-es szakasz vonalától (szakaszonként, nem csak a töréspontoktól).
+function distanceToRoute11Km(pos) {
+  const kx = 111.32 * Math.cos((pos[0] * Math.PI) / 180);
+  const ky = 110.57;
+  let best = Infinity;
+  for (let i = 0; i < ROUTE_11_POINTS.length - 1; i++) {
+    const [aLat, aLng] = ROUTE_11_POINTS[i];
+    const [bLat, bLng] = ROUTE_11_POINTS[i + 1];
+    const ax = (aLng - pos[1]) * kx;
+    const ay = (aLat - pos[0]) * ky;
+    const bx = (bLng - pos[1]) * kx;
+    const by = (bLat - pos[0]) * ky;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    const t = len2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+    const px = ax + t * dx;
+    const py = ay + t * dy;
+    best = Math.min(best, Math.sqrt(px * px + py * py));
+  }
+  return best;
+}
 
 export function distanceKm(a, b) {
   if (!a || !b) return Infinity;
@@ -132,7 +161,11 @@ export function distanceKm(a, b) {
 // GPS-pozícióból a legvalószínűbb forgalmi zóna. Ha a 11-es közelében vagy, az nyer.
 export function nearestTrafficZone(pos) {
   if (!pos) return null;
-  const near11 = ROUTE_11_POINTS.some((p) => distanceKm(pos, p) < 0.35);
+  // Szentendrén belül a régi pontokhoz mérünk (a belváros és Pannóniatelep közel van a 11-eshez,
+  // ott a városrész a pontosabb). Délre, Budakalász felé a teljes útvonalhoz.
+  const near11 =
+    ROUTE_11_POINTS.slice(4).some((p) => distanceKm(pos, p) < 0.35) ||
+    (pos[0] < 47.6455 && distanceToRoute11Km(pos) < 0.4);
   if (near11) return '11-es út';
   let best = null;
   let bestD = Infinity;
@@ -144,5 +177,6 @@ export function nearestTrafficZone(pos) {
       best = z;
     }
   }
-  return bestD < 4 ? best : null;
+  // Ha egyik városrészhez sem vagyunk közel, nem találunk ki zónát: a felhasználó választ kézzel.
+  return bestD < 2.5 ? best : null;
 }
