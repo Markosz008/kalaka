@@ -298,10 +298,17 @@ export function usePostCrud({
       }
 
       if (editingItemId) {
-        const { error } = await supabase.from('rides').update(ridePayload).eq('id', editingItemId);
+        // Szerkesztésnél a megadott szám az eredeti férőhely; a szerver ebből vonja le az elfogadott utasokat.
+        const { error } = await supabase
+          .from('rides')
+          .update({ ...ridePayload, initial_seats: ridePayload.seats })
+          .eq('id', editingItemId);
         if (error) {
           const { origin_lat, origin_lng, dest_lat, dest_lng, ...basic } = ridePayload;
-          const { error: retryErr } = await supabase.from('rides').update(basic).eq('id', editingItemId);
+          const { error: retryErr } = await supabase
+            .from('rides')
+            .update({ ...basic, initial_seats: basic.seats })
+            .eq('id', editingItemId);
           if (retryErr) {
             showNotice(`Szerkesztési hiba: ${retryErr.message}`, 'err');
             return;
