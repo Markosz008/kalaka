@@ -12,6 +12,7 @@ import AgreementChatHeader from './AgreementChatHeader.jsx';
 import ProActionCard from './ProActionCard.jsx';
 import { useAgreementSync } from '../hooks/useAgreementSync.js';
 import ScrollLock from './ScrollLock.jsx';
+import { humanError } from '../lib/humanError.js';
 
 const LiveRideMap = lazyWithRetry(() => import('./LiveRideMap.jsx'));
 const DetourPreviewMap = lazyWithRetry(() => import('./DetourPreviewMap.jsx'));
@@ -34,7 +35,8 @@ export default function AgreementChatModal({
   onClose,
   onAgreementUpdated,
   showPushBanner = false,
-  onOpenPushSettings
+  onOpenPushSettings,
+  onHideAgreement
 }) {
   const {
     messages,
@@ -178,7 +180,7 @@ export default function AgreementChatModal({
         comment: comment || null
       });
       if (error) {
-        setErrorBanner(`Nem sikerült menteni az ajánlást: ${error.message}`);
+        setErrorBanner(`Nem sikerült menteni az ajánlást: ${humanError(error)}`);
         return;
       }
       setProEndorsed(true);
@@ -716,6 +718,7 @@ export default function AgreementChatModal({
           onSaveRideCar={handleSaveRideCar}
           onCancelAgreement={handleCancelAgreement}
           onReport={handleReport}
+          onHideAgreement={onHideAgreement}
           errorBanner={errorBanner}
           showReportBox={showReportBox}
           setShowReportBox={setShowReportBox}
@@ -949,7 +952,7 @@ export default function AgreementChatModal({
             value={text}
             onChange={(e) => setText(e.target.value)}
             onFocus={() => setShowEmojiPicker(false)}
-            placeholder={editingMsg ? 'Üzenet módosítása...' : 'Üzenet írása...'}
+            placeholder={editingMsg ? 'Üzenet módosítása' : 'Üzenet írása...'}
             className="flex-1 min-w-0 bg-limestone rounded-full px-4 py-2.5 text-base focus:outline-none focus:border-pilis"
           />
           <button type="submit" className="shrink-0 bg-pilis text-white font-bold text-sm px-4 sm:px-5 py-2.5 rounded-full">

@@ -19,7 +19,7 @@ function FirstToPostCard({ filterFrom, filterTo, setInlineComposerMode }) {
     <div className="bg-white rounded-2xl p-4 border-2 border-dashed border-pilis/30 space-y-3">
       <div className="space-y-1">
         <div className="text-sm font-bold text-[#18261F]">
-          Erre még senki nem írt ki utat. Légy te az első!
+          Erre még nincs fuvar. Írd ki te az elsőt!
         </div>
         <p className="text-xs text-[#4A5850] leading-relaxed">
           <strong>{short(filterFrom)}</strong> → <strong>{short(filterTo)}</strong>. Ha kiírod, a

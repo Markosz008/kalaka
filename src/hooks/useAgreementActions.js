@@ -4,6 +4,7 @@ import {
   formatAgreementRideTitle,
   markAgreementReadStorage
 } from '../lib/appStorage.js';
+import { humanError } from '../lib/humanError.js';
 
 export function useAgreementActions({
   session,
@@ -84,7 +85,7 @@ export function useAgreementActions({
       .single();
 
     if (error) {
-      showNotice(`Nem sikerült csatlakozni: ${error.message}`, 'err');
+      showNotice(`Nem sikerült csatlakozni: ${humanError(error)}`, 'err');
       return;
     }
 
@@ -186,7 +187,7 @@ export function useAgreementActions({
       .single();
 
     if (error) {
-      showNotice(`Nem sikerült megnyitni: ${error.message}`, 'err');
+      showNotice(`Nem sikerült megnyitni: ${humanError(error)}`, 'err');
       return;
     }
 
@@ -257,7 +258,7 @@ export function useAgreementActions({
       .single();
 
     if (error) {
-      showNotice(`Nem sikerült megnyitni a beszélgetést: ${error.message}`, 'err');
+      showNotice(`Nem sikerült megnyitni a beszélgetést: ${humanError(error)}`, 'err');
       return;
     }
 

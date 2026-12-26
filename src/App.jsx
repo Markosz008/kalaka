@@ -41,6 +41,7 @@ import {
 import { useAgreementActions } from './hooks/useAgreementActions.js';
 import { usePostCrud } from './hooks/usePostCrud.js';
 import { useLiveData } from './hooks/useLiveData.js';
+import { humanError } from './lib/humanError.js';
 
 const ProsDirectoryView = lazyWithRetry(() => import('./components/ProsDirectoryView.jsx'));
 
@@ -764,7 +765,7 @@ export default function App() {
         p_message: cleanMsg
       });
       if (error) {
-        showNotice(`Hiba: ${error.message}`, 'err');
+        showNotice(`Hiba: ${humanError(error)}`, 'err');
         return false;
       }
       if (data?.should_push && data?.alert_id) {
@@ -811,7 +812,7 @@ export default function App() {
       p_note: note ? note.trim() : null
     });
     if (error) {
-      showNotice(`Hiba: ${error.message}`, 'err');
+      showNotice(`Hiba: ${humanError(error)}`, 'err');
       return false;
     }
     if (data?.should_push && data?.alert_id) {
@@ -1129,7 +1130,7 @@ export default function App() {
             onClick={() => setShowLegalModal(true)}
             className="text-xs font-semibold text-[#7A867E] hover:text-pilis underline decoration-[#DFD9CE] underline-offset-2"
           >
-            ÁSZF, felelősségkizárás, sütik és adatkezelés (GDPR)
+            Jogi tudnivalók
           </button>
         </div>
       </main>
@@ -1319,6 +1320,11 @@ export default function App() {
         currentUser={profile}
         showPushBanner={Boolean(session?.user) && !pushEnabled}
         onOpenPushSettings={() => setShowPushModal(true)}
+        onHideAgreement={async (e) => {
+          if (!activeAgreement?.id) return;
+          await handleHideCompletedAgreement(e, activeAgreement.id);
+          setActiveAgreement(null);
+        }}
         onClose={() => {
           if (session?.user?.id && activeAgreement?.id) {
             markAgreementReadStorage(session.user.id, activeAgreement.id);

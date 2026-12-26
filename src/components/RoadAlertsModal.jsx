@@ -735,7 +735,7 @@ export default function RoadAlertsModal({
                         value={noteText}
                         onFocus={(e) => scrollFocusedInput(e.target)}
                         onChange={(e) => setNoteText(e.target.value)}
-                        placeholder="Rövid frissítés (pl. OMV-től 30 perc)..."
+                        placeholder="Rövid frissítés (pl. OMV-től 30 perc)"
                         className="flex-1 min-w-0 bg-limestone rounded-xl px-2.5 py-1.5 text-base focus:outline-none focus:border-pilis"
                       />
                       <button

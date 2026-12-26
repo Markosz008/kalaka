@@ -6,6 +6,7 @@ import AvatarBadge from './AvatarBadge.jsx';
 import AvatarCropModal from './AvatarCropModal.jsx';
 import { unsubscribeFromWebPush } from '../lib/webPush.js';
 import ScrollLock from './ScrollLock.jsx';
+import { humanError } from '../lib/humanError.js';
 
 export default function UserProfileModal({
   userId,
@@ -165,7 +166,7 @@ export default function UserProfileModal({
         type: 'err',
         text: isDup
           ? 'Ez a név már foglalt — tegyél hozzá egy kezdőbetűt (pl. Péter K.).'
-          : `Mentési hiba: ${error.message}`
+          : `Mentési hiba: ${humanError(error)}`
       });
       return;
     }
@@ -206,7 +207,7 @@ export default function UserProfileModal({
       if (onProfileUpdated) onProfileUpdated(updatedProf);
       setFeedback({ type: 'ok', text: 'Profilkép frissítve ✓' });
     } catch (err) {
-      setFeedback({ type: 'err', text: `Képfeltöltési hiba: ${err.message}` });
+      setFeedback({ type: 'err', text: `Képfeltöltési hiba: ${humanError(err)}` });
     } finally {
       setUploadingAvatar(false);
     }
@@ -264,7 +265,7 @@ export default function UserProfileModal({
       await supabase.auth.signOut();
       onClose();
     } catch (err) {
-      setFeedback({ type: 'err', text: `Hiba a törléskor: ${err.message}` });
+      setFeedback({ type: 'err', text: `Hiba a törléskor: ${humanError(err)}` });
       setDeletingAccount(false);
     }
   };
@@ -288,7 +289,7 @@ export default function UserProfileModal({
         text: nextVal ? 'E-mail értesítések bekapcsolva.' : 'E-mail értesítések kikapcsolva.'
       });
     } catch (err) {
-      setFeedback({ type: 'err', text: `Hiba a mentéskor: ${err.message}` });
+      setFeedback({ type: 'err', text: `Hiba a mentéskor: ${humanError(err)}` });
     } finally {
       setSavingEmailPref(false);
     }
@@ -553,7 +554,7 @@ export default function UserProfileModal({
                 rows={2}
                 value={editBio}
                 onChange={(e) => setEditBio(e.target.value)}
-                placeholder="Pl. Hétköznap reggel a HÉV-hez járok..."
+                placeholder="Pl. Hétköznap reggel a HÉV-hez járok"
                 className="w-full bg-limestone rounded-xl px-3 py-2 text-xs"
               />
             </div>

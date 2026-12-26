@@ -13,6 +13,7 @@ import {
   parseScheduleDays,
   nextRecurringDeparture
 } from '../lib/appStorage.js';
+import { humanError } from '../lib/humanError.js';
 
 export function computeRideTiming(timeStr, isRec, actualKind, dayOffset = 0, scheduleLabel = null) {
   const [hh, mm] = (timeStr || '05:50').split(':').map(Number);
@@ -157,13 +158,13 @@ export function usePostCrud({
       setInlineComposerMode(null);
       setInlineNote('');
       setInlineDayOffset(0);
-      showNotice('Útvonal közzétéve ✓');
+      showNotice('Fuvar közzétéve ✓');
       maybeOpenJitPushPrompt(
         'Szóljunk, ha jelentkezik valaki az utadra?',
         'Csak a saját üzeneteidről és fuvar-visszaigazolásokról küldünk jelzést. Városi hírekkel nem zavarunk, amíg külön nem kéred.'
       );
     } catch (err) {
-      showNotice(`Hiba a mentéskor: ${err.message}`, 'err');
+      showNotice(`Hiba a mentéskor: ${humanError(err)}`, 'err');
     } finally {
       setInlineSaving(false);
     }
@@ -174,10 +175,10 @@ export function usePostCrud({
     if (supabase && !String(rideId).startsWith('demo-')) {
       const { error } = await supabase.from('rides').delete().eq('id', rideId);
       if (error) {
-        showNotice(`Törlési hiba: ${error.message}`, 'err');
+        showNotice(`Törlési hiba: ${humanError(error)}`, 'err');
         fetchAllLiveData(session?.user?.id);
       } else {
-        showNotice('Útvonal törölve.');
+        showNotice('Fuvar törölve.');
       }
     }
   };
@@ -187,7 +188,7 @@ export function usePostCrud({
     if (supabase && !String(favorId).startsWith('demo-')) {
       const { error } = await supabase.from('favors').delete().eq('id', favorId);
       if (error) {
-        showNotice(`Törlési hiba: ${error.message}`, 'err');
+        showNotice(`Törlési hiba: ${humanError(error)}`, 'err');
         fetchAllLiveData(session?.user?.id);
       } else {
         showNotice('Kérés törölve.');
@@ -266,7 +267,7 @@ export function usePostCrud({
             .select('id')
             .single();
       if (error) {
-        showNotice(`${editingItemId ? 'Szerkesztési' : 'Mentési'} hiba: ${error.message}`, 'err');
+        showNotice(`${editingItemId ? 'Szerkesztési' : 'Mentési'} hiba: ${humanError(error)}`, 'err');
         return;
       }
       if (!editingItemId && savedFavor?.id) triggerNewFavorPush(supabase, savedFavor.id);
@@ -314,7 +315,7 @@ export function usePostCrud({
             .update({ ...basic, initial_seats: basic.seats })
             .eq('id', editingItemId);
           if (retryErr) {
-            showNotice(`Szerkesztési hiba: ${retryErr.message}`, 'err');
+            showNotice(`Szerkesztési hiba: ${humanError(retryErr)}`, 'err');
             return;
           }
         }
@@ -324,7 +325,7 @@ export function usePostCrud({
           user_id: session.user.id
         });
         if (error) {
-          showNotice(`Mentési hiba: ${error.message}`, 'err');
+          showNotice(`Mentési hiba: ${humanError(error)}`, 'err');
           return;
         }
         if (insertedRideId) triggerNewRidePush(supabase, insertedRideId);

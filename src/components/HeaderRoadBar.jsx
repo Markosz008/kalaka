@@ -144,7 +144,8 @@ export default function HeaderRoadBar({
                 loadCityStats();
               }}
               className="flex items-center gap-1 text-xs font-semibold text-white/90 bg-white/10 hover:bg-white/20 border border-white/15 px-2 py-0.5 rounded-full transition shrink-0"
-              title="Szentendre közös eredménye"
+              title="Ennyiszer segítettek egymásnak a szentendreiek"
+              aria-label={`Szentendre: ${cityStats.total_hearts} segítség, részletek`}
             >
               <span>Szentendre</span>
               <span className="text-white/40">·</span>

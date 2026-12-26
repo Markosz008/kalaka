@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ZONE_TRANSIT_INFO } from '../constants/szentendreData.js';
 
 export default function SzentendrePulseBar({
@@ -50,10 +50,6 @@ export default function SzentendrePulseBar({
       clearInterval(timer);
     };
   }, []);
-
-  const nextRegularRide = useMemo(() => {
-    return (rides || []).find((r) => r.is_recurring && r.kind === 'offer') || null;
-  }, [rides]);
 
   const nextDep = liveHev.departures[0] || null;
   const secondDep = liveHev.departures[1] || null;
@@ -164,21 +160,6 @@ export default function SzentendrePulseBar({
         </div>
       )}
 
-      {nextRegularRide && (
-        <div className="pt-2 border-t border-[#ECE7DC] flex items-center justify-between gap-2 text-xs">
-          <div className="min-w-0 truncate text-[#4A5850]">
-            <span className="font-bold text-[#18261F]">Rendszeres járat:</span>{' '}
-            {nextRegularRide.time_label} • {nextRegularRide.author_name} ({(nextRegularRide.public_origin_text || nextRegularRide.origin_text).split(',')[0]} → {(nextRegularRide.public_dest_text || nextRegularRide.dest_text).split(',')[0]})
-          </div>
-          <button
-            type="button"
-            onClick={() => onSelectRide && onSelectRide(nextRegularRide)}
-            className="shrink-0 font-bold text-xs text-pilis underline py-1"
-          >
-            Megnézem
-          </button>
-        </div>
-      )}
     </div>
   );
 }

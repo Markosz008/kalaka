@@ -16,6 +16,9 @@ import {
   parseScheduleDays
 } from '../lib/appStorage.js';
 
+// Gyorsgombra rövid név: „Szentendre, ” és a zárójeles megjegyzés nélkül („Újpest-Városkapu (M3 metró)” → „Újpest-Városkapu”)
+const shortPlace = (txt = '') => txt.replace(/^Szentendre,\s*/i, '').replace(/\s*\([^)]*\)\s*$/, '');
+
 export default function RidesRoutePanel({
   session,
   profile,
@@ -164,26 +167,21 @@ export default function RidesRoutePanel({
         </div>
       </div>
 
-      {personalRoutines.length > 0 && !filterFrom && !filterTo && (
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <span className="shrink-0 text-xs font-bold text-[#5C6B62]">
-            Útvonalaid:
-          </span>
-          {personalRoutines.slice(0, 3).map((rt) => (
-            <button
-              key={rt.key}
-              type="button"
-              onClick={() => onLoadPersonalRoutine(rt)}
-              className="shrink-0 bg-pilis-soft/60 hover:bg-pilis text-pilis hover:text-white border border-pilis/20 text-xs font-bold px-2.5 py-1 rounded-xl transition active:scale-95"
-            >
-              {rt.origin.replace(/^Szentendre,\s*/i, '')} → {rt.dest.replace(/^Szentendre,\s*/i, '')}
-            </button>
-          ))}
-        </div>
-      )}
-
       <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-[#ECE7DC] min-w-0">
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-3 min-w-0 flex-1 [mask-image:linear-gradient(to_right,black_88%,transparent_100%)]">
+          {/* A mentett útvonalak az első gyorsgombok (külön „Útvonalaid:” sor helyett) */}
+          {!filterFrom &&
+            !filterTo &&
+            personalRoutines.slice(0, 2).map((rt) => (
+              <button
+                key={rt.key}
+                type="button"
+                onClick={() => onLoadPersonalRoutine(rt)}
+                className="shrink-0 max-w-[15rem] truncate bg-pilis-soft text-pilis text-xs font-bold px-3 min-h-[32px] rounded-full transition [@media(hover:hover)]:hover:bg-pilis [@media(hover:hover)]:hover:text-white"
+              >
+                ★ {shortPlace(rt.origin)} → {shortPlace(rt.dest)}
+              </button>
+            ))}
           {savedPlaces.map((sp) => {
             const isSelected = filterFrom === sp.label || filterTo === sp.label;
             return (
@@ -196,10 +194,8 @@ export default function RidesRoutePanel({
                     sp.lat && sp.lng ? { lat: sp.lat, lng: sp.lng } : null
                   )
                 }
-                className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full border transition flex items-center gap-1 ${
-                  isSelected
-                    ? 'bg-amber-600 text-white border-amber-600'
-                    : 'bg-amber-50 text-amber-950 border-amber-300 hover:border-amber-500'
+                className={`shrink-0 text-xs font-bold px-3 min-h-[32px] rounded-full transition flex items-center gap-1 ${
+                  isSelected ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-950'
                 }`}
               >
                 <span>★</span>
@@ -215,10 +211,8 @@ export default function RidesRoutePanel({
                 key={chipObj.label}
                 type="button"
                 onClick={() => onSelectQuickLocation(chipObj.label)}
-                className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full border transition flex items-center gap-1 ${
-                  isSelected
-                    ? 'bg-pilis text-white border-pilis'
-                    : 'bg-limestone text-[#5C6B62] border-[#DFD9CE] hover:border-pilis'
+                className={`shrink-0 text-xs font-semibold px-3 min-h-[32px] rounded-full transition flex items-center gap-1 ${
+                  isSelected ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#5C6B62]'
                 }`}
               >
                 <span>{chipObj.label.replace('Szentendre ', '')}</span>
@@ -433,7 +427,7 @@ export default function RidesRoutePanel({
                           type="text"
                           value={inlineNote}
                           onChange={(e) => setInlineNote(e.target.value)}
-                          placeholder="Megjegyzés (nem kötelező)..."
+                          placeholder="Megjegyzés (nem kötelező)"
                           className="w-full bg-white rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pilis/30"
                         />
                       </>

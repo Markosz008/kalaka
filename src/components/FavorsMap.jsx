@@ -159,7 +159,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
             setExpanded(false);
             setShowMap((v) => !v);
           }}
-          className="shrink-0 text-xs font-bold text-pilis bg-pilis-soft px-2.5 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
+          className="shrink-0 text-xs font-bold text-pilis bg-pilis-soft px-3 min-h-[32px] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
         >
           {showMap ? 'Térkép elrejtése' : 'Térkép'}
         </button>

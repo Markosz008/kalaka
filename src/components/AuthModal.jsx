@@ -323,7 +323,7 @@ export default function AuthModal({
               onChange={(e) => setPasswordConfirm(e.target.value)}
               name="new-password-confirm"
               autoComplete="new-password"
-              placeholder="Új jelszó mégegyszer"
+              placeholder="Új jelszó még egyszer"
               className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
             />
             <button
@@ -486,7 +486,7 @@ export default function AuthModal({
                       autoCapitalize="none"
                       autoCorrect="off"
                       spellCheck={false}
-                      placeholder="Jelszó mégegyszer"
+                      placeholder="Jelszó még egyszer"
                       className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
                     />
                   )}

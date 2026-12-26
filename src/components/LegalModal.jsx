@@ -97,7 +97,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 <ul className="list-disc pl-4 space-y-1 text-[#5C6B62]">
                   <li>A Városi Radar lakossági bejelentéseken alapuló, tájékoztató jellegű helyzetkép, a telefonos push és e-mail értesítések (üzenetek, új fuvarok, radar, esti e-mail összefoglaló) pedig külső hálózatokon (Apple/Google/Mozilla/e-mail) keresztül érkeznek; az adatok pontosságáért, illetve az értesítések késéséért vagy kimaradásáért az üzemeltető nem vállal felelősséget.</li>
                   <li><strong>Szigorúan tilos</strong> más személy rendszámát, nevét, arcképét vagy pontos lakcímét engedély nélkül közzétenni, illetve bűncselekménnyel gyanúsítani vagy zaklatni bárkit. Vészhelyzetben mindig a <strong>112</strong>-t hívd.</li>
-                  <li>Meghiúsult találkozó vagy fuvar esetén a chatben a <strong>Lemondás</strong> gombbal jelezd a partnerednek. A házirendet sértő tartalmakat az üzemeltető eltávolíthatja, súlyos vagy ismétlődő jogsértés esetén a fiókot felfüggesztheti.</li>
+                  <li>Meghiúsult találkozó vagy fuvar esetén az üzenetek között a <strong>Lemondás</strong> gombbal jelezd a partnerednek. A házirendet sértő tartalmakat az üzemeltető eltávolíthatja, súlyos vagy ismétlődő jogsértés esetén a fiókot felfüggesztheti.</li>
                 </ul>
               </div>
             </>

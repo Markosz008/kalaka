@@ -384,8 +384,8 @@ export default function AddressAutocompleteInput({
                     {item.subtitle}
                   </div>
                 </div>
-                <span className="text-xs font-bold text-pilis shrink-0">
-                  Kiválaszt ›
+                <span className="text-pilis shrink-0" aria-hidden="true">
+                  ›
                 </span>
               </button>
             </li>

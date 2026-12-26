@@ -17,6 +17,7 @@ import {
   getSavedProIds,
   isLivePresenceActive
 } from '../lib/prosHelpers.js';
+import { humanError } from '../lib/humanError.js';
 
 export default function ProsDirectoryView({
   pros,
@@ -253,7 +254,7 @@ export default function ProsDirectoryView({
     });
     setClaimSaving(false);
     if (error) {
-      setProBanner(`Nem sikerült beküldeni az igénylést: ${error.message}`);
+      setProBanner(`Nem sikerült beküldeni az igénylést: ${humanError(error)}`);
       return;
     }
     setShowClaimFormForId(null);
@@ -271,7 +272,7 @@ export default function ProsDirectoryView({
     });
     setReviewingClaimId(null);
     if (error) {
-      setProBanner(`Hiba az elbírálásnál: ${error.message}`);
+      setProBanner(`Hiba az elbírálásnál: ${humanError(error)}`);
       return;
     }
     setProBanner(approve ? 'Profilátvétel jóváhagyva ✓' : 'Profilátvétel elutasítva');
@@ -666,7 +667,7 @@ export default function ProsDirectoryView({
 
         setTogglingLiveId(null);
         if (error) {
-          setProBanner(`Hiba az élő jelenlét bekapcsolásakor: ${error.message}`);
+          setProBanner(`Hiba az élő jelenlét bekapcsolásakor: ${humanError(error)}`);
           return;
         }
         if (onRefreshPros) await onRefreshPros();
@@ -750,7 +751,7 @@ export default function ProsDirectoryView({
       .update({ tags, comment: comment || null })
       .eq('id', item.id);
     if (error) {
-      setProBanner(`Nem sikerült menteni a módosítást: ${error.message}`);
+      setProBanner(`Nem sikerült menteni a módosítást: ${humanError(error)}`);
       return false;
     }
     await loadInteractionAndEndorsementState();
@@ -760,7 +761,7 @@ export default function ProsDirectoryView({
   const handleDeleteEndorsement = async (item) => {
     const { error } = await supabase.from('pro_endorsements').delete().eq('id', item.id);
     if (error) {
-      setProBanner(`Nem sikerült törölni az ajánlást: ${error.message}`);
+      setProBanner(`Nem sikerült törölni az ajánlást: ${humanError(error)}`);
       return;
     }
     setEndorsedProIds((prev) => {
@@ -817,7 +818,7 @@ export default function ProsDirectoryView({
         canEndorse: false,
         reason:
           agr.status === 'agreed'
-            ? 'A szaki elvállalta a munkát. A befejezés után a chatben nyomj az „Elkészült, ajánlom” gombra.'
+            ? 'A szaki elvállalta a munkát. A befejezés után az üzenetek között nyomj az „Elkészült, ajánlom” gombra.'
             : 'Egyeztess a szakival az üzenetekben – amint elvállalja és elkészül a munka, megnyílik az ajánlás.'
       };
     }
@@ -856,7 +857,7 @@ export default function ProsDirectoryView({
       await loadInteractionAndEndorsementState();
       if (onRefreshPros) await onRefreshPros();
     } catch (err) {
-      setProBanner(`Nem sikerült menteni az ajánlást: ${err.message}`);
+      setProBanner(`Nem sikerült menteni az ajánlást: ${humanError(err)}`);
     } finally {
       setEndorseSaving(false);
     }
@@ -1015,7 +1016,7 @@ export default function ProsDirectoryView({
     if (supabase) {
       const { error } = await supabase.from('local_pros').delete().eq('id', proId);
       if (error) {
-        setProBanner(`Törlési hiba: ${error.message}`);
+        setProBanner(`Törlési hiba: ${humanError(error)}`);
         return;
       }
       if (onRefreshPros) await onRefreshPros();

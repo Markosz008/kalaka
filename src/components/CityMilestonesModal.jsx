@@ -39,14 +39,7 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="text-xs font-bold text-pilis">
-              Közös szentendrei eredmény
-            </div>
-            <h3 className="font-display font-extrabold text-xl text-[#18261F]">
-              Szentendre összefogása
-            </h3>
-          </div>
+          <h3 className="font-display font-extrabold text-xl text-[#18261F]">Szentendre összefogása</h3>
           <button
             type="button"
             onClick={onClose}
@@ -56,11 +49,11 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
           </button>
         </div>
 
-        <div className="bg-gradient-to-br from-pilis to-pilis-light text-[#F7F4EC] rounded-2xl p-4 space-y-3 shadow-sm">
+        <div className="bg-pilis text-[#F7F4EC] rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <div className="text-xs text-white/75 font-medium">
-                Összes visszaigazolt segítség
+                Ennyiszer segítettünk egymásnak
               </div>
               <div className="font-display font-extrabold text-3xl mt-0.5 flex items-center gap-2">
                 <svg
@@ -95,46 +88,38 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="bg-white rounded-2xl p-3">
-            <div className="text-xs font-bold text-pilis">Fuvarok</div>
-            <div className="font-display font-extrabold text-2xl text-[#18261F] mt-0.5">
-              {loading ? '...' : rides}
-            </div>
+        <div className="bg-white rounded-2xl grid grid-cols-2 divide-x divide-[#ECE7DC] py-3 text-center">
+          <div>
+            <div className="font-display font-extrabold text-2xl text-[#18261F]">{loading ? '…' : rides}</div>
+            <div className="text-xs text-[#5C6B62]">fuvar</div>
           </div>
-          <div className="bg-white rounded-2xl p-3">
-            <div className="text-xs font-bold text-amber-900">Kaláka segítések</div>
-            <div className="font-display font-extrabold text-2xl text-[#18261F] mt-0.5">
-              {loading ? '...' : favors}
-            </div>
+          <div>
+            <div className="font-display font-extrabold text-2xl text-[#18261F]">{loading ? '…' : favors}</div>
+            <div className="text-xs text-[#5C6B62]">kaláka-segítség</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-3.5 space-y-2">
-          <div className="text-xs font-bold text-[#18261F]">Városi mérföldkövek</div>
-          <div className="space-y-1.5">
+        <div className="space-y-1.5">
+          <div className="text-xs font-bold text-[#5C6B62] px-1">Városi mérföldkövek</div>
+          <div className="bg-white rounded-2xl px-4 divide-y divide-[#ECE7DC]">
             {MILESTONES.map((m) => {
               const reached = total >= m.target;
               const isCurrent = nextMilestone.target === m.target && !reached;
               return (
                 <div
                   key={m.target}
-                  className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs border ${
-                    reached
-                      ? 'bg-pilis-soft/70 border-pilis/20 text-pilis font-bold'
-                      : isCurrent
-                        ? 'bg-amber-50/70 border-amber-200 text-[#18261F] font-semibold'
-                        : 'bg-limestone/60 border-transparent text-[#5C6B62]'
+                  className={`flex items-center justify-between gap-2 py-2.5 text-sm ${
+                    reached ? 'text-pilis font-bold' : isCurrent ? 'text-[#18261F] font-bold' : 'text-[#5C6B62]'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-4 text-center shrink-0">
-                      {reached ? '✓' : isCurrent ? '•' : '○'}
+                    <span className="w-4 text-center shrink-0" aria-hidden="true">
+                      {reached ? '✓' : isCurrent ? '→' : ''}
                     </span>
                     <span className="truncate">{m.label}</span>
                   </div>
-                  <span className="font-mono text-xs font-bold shrink-0">
-                    {m.target}
+                  <span className="tabular-nums shrink-0">
+                    {isCurrent ? `${total} / ${m.target}` : m.target}
                   </span>
                 </div>
               );

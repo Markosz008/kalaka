@@ -70,10 +70,8 @@ export default function ProDetailModal({
             <button
               type="button"
               onClick={(e) => onToggleFavorite(e, pro.id)}
-              className={`text-xs font-bold px-2.5 py-1.5 rounded-xl border transition ${
-                isFav
-                  ? 'bg-amber-50 text-amber-700 border-amber-300'
-                  : 'bg-white text-[#5C6B62] border-[#DFD9CE]'
+              className={`text-xs font-bold px-3 min-h-[32px] rounded-full transition ${
+                isFav ? 'bg-amber-50 text-amber-700' : 'bg-white text-[#5C6B62]'
               }`}
             >
               {isFav ? '★ Kedvenc' : '☆ Mentés'}
@@ -355,7 +353,7 @@ export default function ProDetailModal({
                   type="text"
                   value={endorseNote}
                   onChange={(e) => setEndorseNote(e.target.value)}
-                  placeholder="Írj egy rövid mondatot a szomszédoknak..."
+                  placeholder="Írj egy rövid mondatot a szomszédoknak"
                   className="w-full bg-white rounded-xl px-3 py-2 text-base box-border"
                 />
                 <button

@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { triggerNewFavorPush } from '../lib/webPush.js';
 import KalakaQuickComposer from './KalakaQuickComposer.jsx';
 import FavorCard from './FavorCard.jsx';
+import { humanError } from '../lib/humanError.js';
 
 const FavorsMap = lazyWithRetry(() => import('./FavorsMap.jsx'));
 
@@ -61,7 +62,7 @@ export default function FavorsTabView({
             .select('id')
             .single();
           if (error) {
-            showNotice(`Mentési hiba: ${error.message}`, 'err');
+            showNotice(`Mentési hiba: ${humanError(error)}`, 'err');
             return false;
           }
           if (inserted?.id) triggerNewFavorPush(supabase, inserted.id);
@@ -71,12 +72,10 @@ export default function FavorsTabView({
         }}
       />
 
-      {/* Üres térképet nem mutatunk: csak akkor jelenik meg, ha van mit rajta látni */}
-      {favors.length > 0 && (
-        <React.Suspense fallback={<div className="h-14 rounded-2xl bg-[#EAE5DC]" />}>
-          <FavorsMap favors={favors} onSelectFavor={onStartFavorAgreement} />
-        </React.Suspense>
-      )}
+      {/* A térkép összecsukva indul (mint a Szakiknál), a „Térkép” gombbal nyílik */}
+      <React.Suspense fallback={<div className="h-14 rounded-2xl bg-[#EAE5DC]" />}>
+        <FavorsMap favors={favors} onSelectFavor={onStartFavorAgreement} />
+      </React.Suspense>
 
       {favors.length === 0 ? (
         // Üres állapot: keret nélkül, egy rövid mondat és ötletek egy sorban (koppintásra a fenti mezőbe kerül)
@@ -93,7 +92,11 @@ export default function FavorsTabView({
                 onClick={() => pickExample(ex)}
                 className="text-sm font-semibold bg-white text-[#18261F] px-3.5 min-h-[36px] rounded-full shadow-sm transition active:scale-[0.97]"
               >
-                {ex.mode === 'offer' ? '🎁 ' : ''}
+                {ex.mode === 'offer' && (
+                  <span className="mr-1.5" aria-hidden="true">
+                    🎁
+                  </span>
+                )}
                 {ex.label}
               </button>
             ))}

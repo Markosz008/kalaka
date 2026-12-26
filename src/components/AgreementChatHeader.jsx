@@ -20,6 +20,7 @@ export default function AgreementChatHeader({
   onSaveRideCar,
   onCancelAgreement,
   onReport,
+  onHideAgreement,
   errorBanner,
   showReportBox,
   setShowReportBox,
@@ -27,6 +28,13 @@ export default function AgreementChatHeader({
   setReportReason,
   onSubmitReport
 }) {
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const [confirmHide, setConfirmHide] = React.useState(false);
+  const canReport = !isProInquiry && status !== 'chatting';
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setConfirmHide(false);
+  };
   return (
     <>
       <div className="bg-white px-3.5 py-2.5 border-b border-[#ECE7DC] space-y-2">
@@ -72,12 +80,61 @@ export default function AgreementChatHeader({
             </div>
           </div>
 
+          {(canReport || onHideAgreement) && (
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                aria-label="További lehetőségek"
+                aria-expanded={menuOpen}
+                onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
+                className="relative z-20 w-10 h-10 grid place-items-center rounded-full text-xl text-[#5C6B62] hover:bg-[#EFEBE3]"
+              >
+                ⋯
+              </button>
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={closeMenu} aria-hidden="true" />
+                  <div className="absolute right-0 top-11 z-20 w-56 bg-white rounded-2xl shadow-xl py-1.5">
+                    {canReport && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeMenu();
+                          onReport();
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-[#18261F] hover:bg-[#F5F2EB]"
+                      >
+                        Jelentés
+                      </button>
+                    )}
+                    {onHideAgreement && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          if (!confirmHide) {
+                            setConfirmHide(true);
+                            return;
+                          }
+                          closeMenu();
+                          onHideAgreement(e);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-sm text-red-700 hover:bg-[#F5F2EB] ${
+                          confirmHide ? 'font-bold' : ''
+                        }`}
+                      >
+                        {confirmHide ? 'Biztosan? Koppints újra' : 'Törlés a listából'}
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {(liveAgr.car_info ||
           (isRideAgreement && isHelper && !editingCar) ||
-          showHeaderCancel ||
-          (!isProInquiry && status !== 'chatting')) && (
+          showHeaderCancel) && (
           <div className="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-[#ECE7DC]">
             <div className="flex items-center gap-1.5 flex-wrap">
               {liveAgr.car_info && (
@@ -108,15 +165,6 @@ export default function AgreementChatHeader({
                   className="text-xs font-bold text-[#5C6B62] hover:text-red-700 bg-limestone px-2.5 py-1 rounded-lg"
                 >
                   Lemondás
-                </button>
-              )}
-              {!isProInquiry && status !== 'chatting' && (
-                <button
-                  type="button"
-                  onClick={onReport}
-                  className="text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg"
-                >
-                  Jelentés
                 </button>
               )}
             </div>
@@ -168,7 +216,7 @@ export default function AgreementChatHeader({
             type="text"
             value={reportReason}
             onChange={(e) => setReportReason(e.target.value)}
-            placeholder="Írd le röviden a problémát..."
+            placeholder="Írd le röviden a problémát"
             className="flex-1 min-w-0 bg-white border border-red-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none"
             autoFocus
           />

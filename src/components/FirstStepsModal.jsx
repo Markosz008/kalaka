@@ -58,7 +58,7 @@ export default function FirstStepsModal({ isOpen, displayName, onSubmit, onClose
         </div>
 
         <p className="text-xs text-[#5C6B62] leading-relaxed">
-          Ha találtok egymásra, a chatben beszélitek meg a részleteket. Később a jobb felső
+          Ha találtok egymásra, üzenetben beszélitek meg a részleteket. Később a jobb felső
           sarokban bármikor új útvonalat is megadhatsz.
         </p>
 

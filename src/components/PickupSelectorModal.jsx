@@ -123,7 +123,7 @@ export default function PickupSelectorModal({
             setQuery(e.target.value);
             setChosen(null);
           }}
-          placeholder="Megálló, városrész vagy utcanév..."
+          placeholder="Megálló, városrész vagy utcanév"
           className="w-full bg-white rounded-xl px-3.5 py-2.5 text-sm mb-2.5 focus:outline-none focus:border-pilis"
         />
 
