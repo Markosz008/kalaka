@@ -189,9 +189,9 @@ export default function RidesFeedView({
 
       <div className="flex items-center justify-between gap-1.5 bg-[#EFEBE3] p-1 rounded-xl shadow-sm">
         {[
-          ['all', `Minden út (${filteredRides.length})`],
+          ['all', `Mind (${filteredRides.length})`],
           ['offer', `Van hely (${filteredRides.filter((r) => r.kind === 'offer').length})`],
-          ['ask', `Utat keres (${filteredRides.filter((r) => r.kind === 'ask').length})`]
+          ['ask', `Utaznék (${filteredRides.filter((r) => r.kind === 'ask').length})`]
         ].map(([k, lbl]) => (
           <button
             key={k}
@@ -219,8 +219,8 @@ export default function RidesFeedView({
       {showingCityFallbackRides && (
         <div className="bg-pilis-soft/60 border border-pilis/20 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-[#18261F]">
           <span>
-            Erre a pontos szakaszra most nincs kiírt út — mutatjuk a többi{' '}
-            <strong>{activeTimeRides.length} aktív szentendrei utat</strong>.
+            Erre a szakaszra most nincs fuvar, mutatjuk a többi{' '}
+            <strong>{activeTimeRides.length} szentendrei fuvart</strong>.
           </span>
           <button
             type="button"
@@ -260,12 +260,12 @@ export default function RidesFeedView({
         <div className="bg-white rounded-2xl p-5 sm:p-6 text-center space-y-2.5">
           <div className="text-sm font-bold text-[#18261F]">
             {hasRouteFilter || rideKindFilter !== 'all'
-              ? 'Nincs aktív út erre a szűrésre.'
-              : 'Még nincs kiírt út a következő órákra.'}
+              ? 'Erre a szűrésre nincs fuvar.'
+              : 'Még nincs fuvar a következő órákra.'}
           </div>
           <p className="text-xs text-[#5C6B62] leading-relaxed">
             {hasRouteFilter || rideKindFilter !== 'all'
-              ? 'Válts vissza az összes útra, vagy töröld a keresést.'
+              ? 'Nézd meg az összeset, vagy töröld a keresést.'
               : 'Indulsz valahová Szentendrén belül vagy a HÉV-hez? Írd ki 10 másodperc alatt!'}
           </p>
           <div className="flex items-center justify-center gap-2 pt-1">
@@ -287,7 +287,7 @@ export default function RidesFeedView({
                 onClick={onOpenNewRideModal}
                 className="bg-pilis text-white font-bold text-xs px-4 py-2 rounded-xl"
               >
-                + Útvonal kiírása
+                + Fuvar kiírása
               </button>
             )}
           </div>

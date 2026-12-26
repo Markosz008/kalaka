@@ -142,7 +142,7 @@ export default function RideCard({
             ? 'Megvan a sofőr'
             : 'Betelt'
           : isAsk
-          ? `Utat keres • ${ride.initial_seats || ride.seats || 1} utas`
+          ? `Fuvart keres · ${ride.initial_seats || ride.seats || 1} utas`
           : `${ride.seats} szabad hely`}
       </span>
         </div>
