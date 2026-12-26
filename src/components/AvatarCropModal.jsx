@@ -204,7 +204,7 @@ export default function AvatarCropModal({ file, onCancel, onConfirm }) {
       <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full max-w-xs rounded-3xl p-4 space-y-3.5 border border-[#DFD9CE] shadow-2xl"
+        className="bg-white w-full max-w-xs rounded-3xl p-4 space-y-3.5 shadow-2xl"
       >
         <div className="text-center">
           <div className="font-display font-extrabold text-base text-[#18261F]">

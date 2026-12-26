@@ -71,7 +71,7 @@ export default function FavorsTabView({
         }}
       />
 
-      <React.Suspense fallback={<div className="h-14 rounded-2xl bg-[#EAE5DC] border border-[#DFD9CE]" />}>
+      <React.Suspense fallback={<div className="h-14 rounded-2xl bg-[#EAE5DC]" />}>
         <FavorsMap favors={favors} onSelectFavor={onStartFavorAgreement} />
       </React.Suspense>
 

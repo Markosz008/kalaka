@@ -120,7 +120,7 @@ export default function MessagePushPromptModal({
         <ScrollLock />
         <div
           onClick={(e) => e.stopPropagation()}
-          className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl space-y-3.5"
+          className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl space-y-3.5"
         >
           <div className="space-y-1">
             <h3 className="font-display font-extrabold text-lg text-[#18261F] leading-snug">
@@ -182,7 +182,7 @@ export default function MessagePushPromptModal({
       <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl space-y-3.5"
+        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl space-y-3.5"
       >
         <div className="space-y-1">
           <h3 className="font-display font-extrabold text-lg text-[#18261F] leading-snug">
@@ -202,7 +202,7 @@ export default function MessagePushPromptModal({
         )}
 
         {needsIosInstall ? (
-          <div className="bg-white border border-[#DFD9CE] rounded-2xl p-3.5 space-y-2.5 text-xs">
+          <div className="bg-white rounded-2xl p-3.5 space-y-2.5 text-xs">
             <div className="font-extrabold text-[#18261F]">
               iPhone-on 1 perc alatt beállítható:
             </div>

@@ -98,7 +98,7 @@ export default function RadarMap({ alerts = [], userPos = null, onSelect }) {
   const selected = alerts.find((a) => a.id === selectedId) || null;
 
   return (
-    <div className="relative w-full h-80 rounded-2xl overflow-hidden border border-[#DFD9CE] bg-[#EAE5DC]">
+    <div className="relative w-full h-80 rounded-2xl overflow-hidden bg-[#EAE5DC]">
       <div ref={containerRef} className="w-full h-full" />
       {!loaded && (
         <div className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-[#5C6B62] pointer-events-none">
@@ -138,7 +138,7 @@ function AlertCard({ alert: al, onClose, onDetails }) {
   const latest = updates.length ? updates[updates.length - 1] : null;
   const dot = colorOf(al);
   return (
-    <div className="absolute left-2 right-14 bottom-2 bg-white rounded-2xl p-3 shadow-lg border border-[#DFD9CE] text-xs">
+    <div className="absolute left-2 right-14 bottom-2 bg-white rounded-2xl p-3 shadow-lg text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: dot }} />

@@ -17,7 +17,7 @@ export default function LegalModal({ isOpen, onClose }) {
       <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-limestone w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 border border-[#DFD9CE] shadow-2xl kalaka-sheet flex flex-col box-border"
+        className="bg-limestone w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 shadow-2xl kalaka-sheet flex flex-col box-border"
       >
         <div className="flex items-center justify-between gap-2 shrink-0">
           <div>
@@ -60,7 +60,7 @@ export default function LegalModal({ isOpen, onClose }) {
         <div className="overflow-y-auto space-y-3 pr-1 text-xs text-[#18261F] leading-relaxed flex-1">
           {tab === 'aszf' && (
             <>
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   1. A szolgáltatás jellege és közvetítői státusz
                 </div>
@@ -69,7 +69,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   2. Telekocsi (Utak) felelősségkizárás
                 </div>
@@ -80,7 +80,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   3. Kaláka (Szívesség) és Helyi Szakik
                 </div>
@@ -90,7 +90,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   4. Városi Radar, Értesítések és Közösségi Házirend
                 </div>
@@ -105,7 +105,7 @@ export default function LegalModal({ isOpen, onClose }) {
 
           {tab === 'gdpr' && (
             <>
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   1. Adatkezelő és kezelt adatok (GDPR 6. és 13–14. cikk)
                 </div>
@@ -122,7 +122,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   2. Adatfeldolgozók és EGT-n kívüli (USA, Szingapúr) továbbítás
                 </div>
@@ -137,7 +137,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   3. Érintetti jogok, azonnali törlés és jogorvoslat
                 </div>
@@ -153,7 +153,7 @@ export default function LegalModal({ isOpen, onClose }) {
 
           {tab === 'cookies' && (
             <>
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   Sütik és helyi böngészőtárolás (Eht. 155. §)
                 </div>
@@ -175,7 +175,7 @@ export default function LegalModal({ isOpen, onClose }) {
 
           {tab === 'impresszum' && (
             <>
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   1. Impresszum (Ekertv. 4. §)
                 </div>
@@ -192,7 +192,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-1.5">
+              <div className="bg-white rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-sm text-pilis">
                   2. Jogsértő tartalom bejelentése és adattörlés (EU DSA)
                 </div>

@@ -383,7 +383,7 @@ export default function InteractiveRouteMap({
 
   if (mapError) {
     return (
-      <div className="w-full h-56 rounded-2xl bg-limestone border border-[#DFD9CE] grid place-items-center text-xs text-[#4A5850] font-bold">
+      <div className="w-full h-44 md:h-64 rounded-2xl bg-limestone grid place-items-center text-xs text-[#4A5850] font-bold">
         Térkép betöltési hiba. A keresés és az útinfó ettől függetlenül működik.
       </div>
     );
@@ -402,7 +402,7 @@ export default function InteractiveRouteMap({
       className={
         isExpanded
           ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] bg-[#ECE7DC]'
-          : 'relative w-full h-60 md:h-72 rounded-2xl overflow-hidden border border-[#DFD9CE] bg-[#ECE7DC]'
+          : 'relative w-full h-44 md:h-64 rounded-2xl overflow-hidden bg-[#ECE7DC]'
       }
     >
       <div ref={mapContainerRef} className="w-full h-full" />

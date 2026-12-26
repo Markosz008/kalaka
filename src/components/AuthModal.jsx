@@ -263,7 +263,7 @@ export default function AuthModal({
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <ScrollLock />
-      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl kalaka-sheet overflow-y-auto box-border">
+      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl kalaka-sheet overflow-y-auto box-border">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h3 className="font-display font-extrabold text-lg text-[#18261F] truncate">
             {mode === 'recovery'
@@ -336,7 +336,7 @@ export default function AuthModal({
           </form>
         ) : session?.user ? (
           <form onSubmit={handleSaveProfile} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-2xl border border-[#DFD9CE]">
+            <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-2xl">
               <div className="bg-pilis-soft/60 p-2.5 rounded-xl">
                 <div className="text-[0.6875rem] font-bold text-pilis">Fuvarok</div>
                 <div className="font-display font-extrabold text-2xl text-pilis">
@@ -351,7 +351,7 @@ export default function AuthModal({
               </div>
             </div>
 
-            <div className="bg-white p-3 rounded-2xl border border-[#DFD9CE] flex items-center justify-between text-xs">
+            <div className="bg-white p-3 rounded-2xl flex items-center justify-between text-xs">
               <span className="text-[#5C6B62] font-medium">Meghívókódod:</span>
               <span className="font-mono font-extrabold bg-[#ECE7DC] px-2.5 py-1 rounded-lg text-sm">
                 {profile?.invite_code || '------'}

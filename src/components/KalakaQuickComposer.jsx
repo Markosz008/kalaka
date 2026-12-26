@@ -77,10 +77,10 @@ export default function KalakaQuickComposer({
     <form
       id="kalaka-composer"
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] shadow-sm space-y-2.5"
+      className="bg-white rounded-2xl p-3.5 shadow-sm space-y-2.5"
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex bg-limestone p-1 rounded-xl border border-[#DFD9CE] text-xs font-bold">
+        <div className="flex bg-[#EFEBE3] p-1 rounded-xl text-xs font-bold">
           <button
             type="button"
             onClick={() => setMode('ask')}
@@ -117,7 +117,7 @@ export default function KalakaQuickComposer({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={currentPlaceholder}
-          className="flex-1 min-w-0 bg-limestone border border-[#DFD9CE] focus:border-pilis rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#18261F] placeholder:text-[#7A867E] focus:outline-none"
+          className="flex-1 min-w-0 bg-[#EFEBE3] focus:border-pilis rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#18261F] placeholder:text-[#7A867E] focus:outline-none"
         />
         <button
           type="submit"
@@ -148,16 +148,16 @@ export default function KalakaQuickComposer({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Rövid részletek (mikor, pontosan hol érdemes átvenni)..."
-            className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-pilis"
+            className="w-full bg-[#EFEBE3] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-pilis"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div className="bg-[#EFEBE3] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#18261F]">Érvényesség</span>
               <select
                 value={validMins}
                 onChange={(e) => setValidMins(Number(e.target.value))}
-                className="text-xs font-bold text-pilis bg-white px-2 py-1 rounded-lg border border-[#DFD9CE]"
+                className="text-xs font-bold text-pilis bg-[#EFEBE3] px-2 py-1 rounded-lg"
               >
                 {VALIDITY_OPTIONS.map((opt) => (
                   <option key={opt.minutes} value={opt.minutes}>
@@ -167,7 +167,7 @@ export default function KalakaQuickComposer({
               </select>
             </div>
 
-            <div className="bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 space-y-1">
+            <div className="bg-[#EFEBE3] rounded-xl px-3 py-2 space-y-1">
               <div className="flex items-center justify-between text-[0.6875rem]">
                 <span className="font-bold text-[#18261F]">Ki jelentkezhet?</span>
                 <span className="font-bold text-pilis">

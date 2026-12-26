@@ -187,7 +187,7 @@ export default function RidesFeedView({
         }}
       />
 
-      <div className="flex items-center justify-between gap-1.5 bg-white p-1 rounded-xl border border-[#DFD9CE] shadow-sm">
+      <div className="flex items-center justify-between gap-1.5 bg-[#EFEBE3] p-1 rounded-xl shadow-sm">
         {[
           ['all', `Minden út (${filteredRides.length})`],
           ['offer', `Van hely (${filteredRides.filter((r) => r.kind === 'offer').length})`],
@@ -237,7 +237,7 @@ export default function RidesFeedView({
           {[1, 2].map((n) => (
             <div
               key={n}
-              className="bg-white rounded-2xl p-4 border border-[#DFD9CE] animate-pulse space-y-3"
+              className="bg-white rounded-2xl p-4 animate-pulse space-y-3"
             >
               <div className="flex justify-between">
                 <div className="h-6 w-24 bg-[#ECE7DC] rounded-lg" />
@@ -257,7 +257,7 @@ export default function RidesFeedView({
           setInlineComposerMode={setInlineComposerMode}
         />
       ) : displayedRides.length === 0 ? (
-        <div className="bg-white rounded-2xl p-5 sm:p-6 text-center border border-[#DFD9CE] space-y-2.5">
+        <div className="bg-white rounded-2xl p-5 sm:p-6 text-center space-y-2.5">
           <div className="text-sm font-bold text-[#18261F]">
             {hasRouteFilter || rideKindFilter !== 'all'
               ? 'Nincs aktív út erre a szűrésre.'
@@ -276,7 +276,7 @@ export default function RidesFeedView({
                   onClearRouteInputs();
                   setRideKindFilter('all');
                 }}
-                className="bg-limestone hover:bg-[#E5DFD3] text-[#18261F] border border-[#DFD9CE] font-bold text-xs px-3.5 py-2 rounded-xl"
+                className="bg-[#EFEBE3] hover:bg-[#E5DFD3] text-[#18261F] font-bold text-xs px-3.5 py-2 rounded-xl"
               >
                 Szűrés törlése
               </button>

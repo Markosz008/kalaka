@@ -86,7 +86,7 @@ export default function BetaGateModal({
     return (
       <div className="fixed inset-0 z-40 bg-limestone/95 backdrop-blur-sm flex items-center justify-center p-4">
       <ScrollLock />
-        <div className="bg-white rounded-3xl px-6 py-5 border border-[#DFD9CE] shadow-xl text-center">
+        <div className="bg-white rounded-3xl px-6 py-5 shadow-xl text-center">
           <div className="font-display font-extrabold text-base text-pilis">Kaláka Szentendre</div>
           <div className="text-xs text-[#5C6B62] mt-1">Fiók betöltése...</div>
         </div>
@@ -99,7 +99,7 @@ export default function BetaGateModal({
   return (
     <div className="fixed inset-0 z-40 bg-limestone/95 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
       <ScrollLock />
-      <div className="bg-white w-full max-w-sm rounded-3xl p-5 sm:p-6 border border-[#DFD9CE] shadow-2xl space-y-4">
+      <div className="bg-white w-full max-w-sm rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
         <div className="flex justify-center pt-1">
           <KalakaLogo className="w-16 h-16 transform hover:scale-105 transition duration-300" />
         </div>

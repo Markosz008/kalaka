@@ -62,7 +62,7 @@ export default function ProDetailModal({
       <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5 border border-[#DFD9CE] shadow-2xl kalaka-sheet overflow-y-auto box-border"
+        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5 shadow-2xl kalaka-sheet overflow-y-auto box-border"
       >
         {/* Mentés és Bezárás görgetéskor is fent marad, így az ablak mindig becsukható */}
         <div className="sticky -top-4 sm:-top-5 z-10 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-1 pb-1.5 bg-limestone flex justify-end">
@@ -113,7 +113,7 @@ export default function ProDetailModal({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2">
+        <div className="bg-white rounded-2xl p-3.5 space-y-2">
           <div>
             <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
               Miben segít
@@ -153,7 +153,7 @@ export default function ProDetailModal({
             href={buildNavigationUrl(pro)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between gap-2 bg-white hover:bg-pilis-soft/40 border border-[#DFD9CE] rounded-2xl px-3.5 py-2.5 transition"
+            className="flex items-center justify-between gap-2 bg-white hover:bg-pilis-soft/40 rounded-2xl px-3.5 py-2.5 transition"
           >
             <div className="min-w-0">
               <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
@@ -299,7 +299,7 @@ export default function ProDetailModal({
           </div>
         )}
 
-        <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2.5">
+        <div className="bg-white rounded-2xl p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#18261F]">
               Helyi ajánlások ({pro.endorsement_count || 0})

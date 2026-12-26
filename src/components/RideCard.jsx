@@ -86,10 +86,8 @@ export default function RideCard({
   return (
     <article
       ref={cardRef}
-      className={`rounded-2xl p-4 shadow-sm border transition scroll-mt-24 ${
-        isAsk
-          ? 'bg-[#FFFDFB] border-[#E8D5CE] border-l-4 border-l-terracotta'
-          : 'bg-white border-[#DFD9CE] hover:border-pilis/40'
+      className={`rounded-2xl p-4 shadow-sm transition scroll-mt-24 ${
+        isAsk ? 'bg-[#FFFDFB] border-l-4 border-terracotta' : 'bg-white'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -104,7 +102,7 @@ export default function RideCard({
             {ride.depart_time || ride.time_label}
           </span>
 
-          <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-limestone text-[#18261F] border border-[#DFD9CE]">
+          <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EFEBE3] text-[#18261F]">
             {ride.date_label || 'Ma'}
           </span>
 
@@ -274,7 +272,7 @@ export default function RideCard({
             <button
               type="button"
               onClick={() => onEditRide && onEditRide(ride)}
-              className="text-xs font-bold px-3 py-2 rounded-xl bg-limestone hover:bg-pilis-soft text-[#18261F] border border-[#DFD9CE] transition"
+              className="text-xs font-bold px-3 py-2 rounded-xl bg-limestone hover:bg-pilis-soft text-[#18261F] transition"
             >
               Szerkesztés
             </button>

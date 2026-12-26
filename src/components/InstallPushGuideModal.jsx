@@ -163,7 +163,7 @@ export default function InstallPushGuideModal({
       className="fixed inset-0 bg-black/60 z-[70] flex items-end sm:items-center justify-center pt-[calc(env(safe-area-inset-top)+0.75rem)] px-0 pb-0 sm:p-4"
     >
       <ScrollLock />
-      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 border border-[#DFD9CE] shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
+      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
         <div className="flex justify-between items-start gap-2 pb-3 shrink-0">
           <div>
             <h3 className="font-display font-extrabold text-lg text-[#18261F]">
@@ -195,7 +195,7 @@ export default function InstallPushGuideModal({
           )}
 
           {needsIosInstall && (
-            <div className="bg-white border border-[#DFD9CE] rounded-2xl p-3.5 space-y-2.5 text-xs">
+            <div className="bg-white rounded-2xl p-3.5 space-y-2.5 text-xs">
               <div className="font-extrabold text-[#18261F]">
                 iPhone-on 3 lépés az értesítésekhez
               </div>
@@ -232,7 +232,7 @@ export default function InstallPushGuideModal({
           )}
 
           {info.isAndroid && !info.isStandalone && (
-            <div className="bg-white border border-[#DFD9CE] rounded-2xl p-3.5 space-y-2.5 text-xs">
+            <div className="bg-white rounded-2xl p-3.5 space-y-2.5 text-xs">
               <div className="font-extrabold text-[#18261F]">
                 Tedd ki ikonként a főképernyőre (Android)
               </div>
@@ -255,7 +255,7 @@ export default function InstallPushGuideModal({
 
           {!needsIosInstall && (
             <>
-              <div className="bg-white border border-[#DFD9CE] rounded-2xl p-3.5 space-y-3 text-xs">
+              <div className="bg-white rounded-2xl p-3.5 space-y-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-[#18261F]">Értesítések ezen a telefonon</span>
                   <span
@@ -427,7 +427,7 @@ export default function InstallPushGuideModal({
           )}
 
           {!info.isStandalone && (
-          <div className="bg-white border border-[#DFD9CE] rounded-2xl p-3 text-xs">
+          <div className="bg-white rounded-2xl p-3 text-xs">
             <button
               type="button"
               onClick={() => setShowOtherGuide((prev) => !prev)}

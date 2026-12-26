@@ -6,10 +6,8 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 // A térképmotor (kb. 300 KB tömörítve) csak akkor töltődik be, amikor valaki először kinyitja a térképet.
 const InteractiveRouteMap = lazyWithRetry(() => import('./InteractiveRouteMap.jsx'));
 import { resolveCoordsFromText } from '../constants/szentendreData.js';
-import DayChips from './DayChips.jsx';
-import WeekdayToggles from './WeekdayToggles.jsx';
+import RideComposerFields, { RideModeTabs } from './RideComposerFields.jsx';
 import {
-  getUpcomingRoundTimeSlots,
   recordPersonalRoutine,
   getPersonalRoutines,
   getDayChipLabel,
@@ -74,9 +72,9 @@ export default function RidesRoutePanel({
 }) {
   const [showInlineDetails, setShowInlineDetails] = React.useState(false);
   return (
-    <section className="mx-3 sm:mx-4 -mt-3 bg-white rounded-2xl p-3 sm:p-3.5 shadow-lg border border-[#DFD9CE] relative z-20 space-y-2.5 box-border">
+    <section className="mx-3 sm:mx-4 -mt-3 bg-white rounded-2xl p-3 sm:p-3.5 shadow-lg relative z-20 space-y-2.5 box-border">
       {!session?.user && (
-        <div className="flex items-center justify-between gap-2 bg-limestone px-3 py-1.5 rounded-xl border border-[#DFD9CE] text-[0.6875rem] text-[#5C6B62]">
+        <div className="flex items-center justify-between gap-2 bg-[#EFEBE3] px-3 py-1.5 rounded-xl text-[0.6875rem] text-[#5C6B62]">
           <span>
             <strong className="text-[#18261F]">Szentendrei szomszédsági háló:</strong> közös utak, szívességek és helyi szakemberek.
           </span>
@@ -139,7 +137,7 @@ export default function RidesRoutePanel({
             disabled={locatingOriginGps}
             aria-label="Jelenlegi GPS helyzetem betöltése"
             title="Jelenlegi GPS helyzetem"
-            className="w-8 h-8 rounded-xl bg-limestone hover:bg-pilis-soft text-pilis border border-[#DFD9CE] grid place-items-center text-xs font-bold transition active:scale-95"
+            className="w-8 h-8 rounded-xl bg-[#EFEBE3] hover:bg-pilis-soft text-pilis grid place-items-center text-xs font-bold transition active:scale-95"
           >
             {locatingOriginGps ? '…' : '📍'}
           </button>
@@ -148,7 +146,7 @@ export default function RidesRoutePanel({
             onClick={onSwapOriginDest}
             aria-label="Indulás és érkezés megfordítása"
             title="Irány megfordítása"
-            className="w-8 h-8 rounded-xl bg-limestone hover:bg-pilis-soft text-[#18261F] border border-[#DFD9CE] grid place-items-center text-xs font-bold transition active:scale-95"
+            className="w-8 h-8 rounded-xl bg-[#EFEBE3] hover:bg-pilis-soft text-[#18261F] grid place-items-center text-xs font-bold transition active:scale-95"
           >
             ⇅
           </button>
@@ -255,7 +253,7 @@ export default function RidesRoutePanel({
           <ErrorBoundary compact message="A térkép most nem tölthető be.">
           <Suspense
             fallback={
-              <div className="h-56 rounded-2xl border border-[#DFD9CE] bg-limestone grid place-items-center text-xs font-semibold text-[#5C6B62]">
+              <div className="h-44 md:h-64 rounded-2xl bg-limestone grid place-items-center text-xs font-semibold text-[#5C6B62]">
                 Térkép betöltése…
               </div>
             }
@@ -287,7 +285,7 @@ export default function RidesRoutePanel({
       {hasBothRouteEnds && (
         <div id="route-composer" className="pt-2.5 border-t border-[#ECE7DC] scroll-mt-24">
           {!inlineComposerMode ? (
-            <div className="space-y-2 bg-limestone p-2.5 rounded-xl border border-[#DFD9CE]">
+            <div className="space-y-2 bg-[#EFEBE3] p-2.5 rounded-xl">
               <div className="flex items-center justify-between gap-2 px-1">
                 <span className="text-xs font-bold text-[#18261F]">
                   Kiírod ezt az útvonalat?
@@ -335,7 +333,7 @@ export default function RidesRoutePanel({
                   {isCurrentRouteSaved ? '★ Mentett útvonal' : '☆ Útvonal mentése'}
                 </button>
               </div>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -343,20 +341,9 @@ export default function RidesRoutePanel({
                     setInlineCarInfo(profile?.car_info || '');
                     setInlineComposerMode('offer');
                   }}
-                  className="bg-pilis hover:bg-pilis-light text-white font-bold text-xs px-2.5 py-2 rounded-lg transition active:scale-95"
+                  className="bg-pilis hover:bg-pilis-light text-white font-bold text-sm min-h-[44px] rounded-full transition active:scale-95"
                 >
                   Van helyem
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInlineSeats(3);
-                    setInlineCarInfo(profile?.car_info || '');
-                    setInlineComposerMode('recurring');
-                  }}
-                  className="bg-white hover:border-pilis text-pilis border border-[#DFD9CE] font-bold text-xs px-2.5 py-2 rounded-lg transition active:scale-95"
-                >
-                  Rendszeres
                 </button>
                 <button
                   type="button"
@@ -364,118 +351,50 @@ export default function RidesRoutePanel({
                     setInlineSeats(1);
                     setInlineComposerMode('ask');
                   }}
-                  className="bg-terracotta hover:bg-[#b55538] text-white font-bold text-xs px-2.5 py-2 rounded-lg transition active:scale-95"
+                  className="bg-terracotta hover:bg-[#b55538] text-white font-bold text-sm min-h-[44px] rounded-full transition active:scale-95"
                 >
-                  Utat keresek
+                  Utaznék
                 </button>
               </div>
             </div>
           ) : (
             <form
               onSubmit={onPublishInlineRide}
-              className="bg-limestone p-3 rounded-xl border border-pilis/30 space-y-2.5"
+              className="bg-limestone p-3 rounded-2xl space-y-3"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-1 bg-white p-1 rounded-lg border border-[#DFD9CE] text-[0.6875rem] font-bold">
-                  {[
-                    ['offer', 'Van helyem'],
-                    ['recurring', 'Rendszeres'],
-                    ['ask', 'Utat keresek']
-                  ].map(([m, lbl]) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => {
-                        setInlineComposerMode(m);
-                        if (m === 'ask') setInlineSeats(1);
-                        else if (inlineSeats === 1) setInlineSeats(3);
-                      }}
-                      className={`px-2 py-1 rounded-md transition ${
-                        inlineComposerMode === m
-                          ? 'bg-pilis text-white'
-                          : 'text-[#5C6B62]'
-                      }`}
-                    >
-                      {lbl}
-                    </button>
-                  ))}
+              <div className="flex items-center gap-2">
+                <div className="flex-1">
+                  <RideModeTabs
+                    mode={inlineComposerMode}
+                    onChange={(m) => {
+                      setInlineComposerMode(m);
+                      if (m === 'ask') setInlineSeats(1);
+                      else if (inlineSeats === 1) setInlineSeats(3);
+                    }}
+                  />
                 </div>
-
                 <button
                   type="button"
+                  aria-label="Kiírás bezárása"
                   onClick={() => setInlineComposerMode(null)}
-                  className="text-xs font-bold text-[#5C6B62] hover:text-black px-1"
+                  className="w-10 h-10 shrink-0 rounded-full text-[#5C6B62] hover:bg-[#EFEBE3] text-lg"
                 >
-                  Mégse ✕
+                  ✕
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex items-center justify-between bg-white border border-[#DFD9CE] rounded-xl px-3 py-2">
-                  <span className="text-xs text-[#5C6B62] font-semibold">Indulás:</span>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="time"
-                      value={inlineTime}
-                      onChange={(e) => setInlineTime(e.target.value)}
-                      className="text-sm font-bold focus:outline-none bg-transparent"
-                    />
-                    {inlineComposerMode !== 'recurring' && (
-                      <span className="text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis shrink-0">
-                        {getDayChipLabel(resolveEffectiveDayOffset(inlineTime, inlineDayOffset).offset)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <select
-                  value={inlineSeats}
-                  onChange={(e) => setInlineSeats(Number(e.target.value))}
-                  aria-label="Helyek vagy utasok száma"
-                  className="bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs font-bold"
-                >
-                  {[1, 2, 3, 4].map((n) => (
-                    <option key={n} value={n}>
-                      {inlineComposerMode === 'ask' ? `${n} utas` : `${n} szabad hely`}
-                    </option>
-                  ))}
-                </select>
-
-                {inlineComposerMode !== 'recurring' && (
-                  <div className="col-span-2">
-                    <DayChips
-                      value={inlineDayOffset}
-                      onChange={(off) => setInlineDayOffset && setInlineDayOffset(off)}
-                      timeStr={inlineTime}
-                    />
-                  </div>
-                )}
-
-                {inlineComposerMode !== 'recurring' ? (
-                  <div className="col-span-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    {getUpcomingRoundTimeSlots().map((slotTime) => (
-                      <button
-                        key={slotTime}
-                        type="button"
-                        onClick={() => setInlineTime(slotTime)}
-                        className={`shrink-0 text-[0.6875rem] font-bold border px-2.5 py-1 rounded-lg transition ${
-                          inlineTime === slotTime
-                            ? 'bg-pilis text-white border-pilis'
-                            : 'bg-white hover:bg-pilis-soft text-pilis border-[#DFD9CE]'
-                        }`}
-                      >
-                        {slotTime}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <WeekdayToggles
-                    value={inlineSchedule}
-                    onChange={setInlineSchedule}
-                    className="col-span-2"
-                  />
-                )}
-              </div>
+              <RideComposerFields
+                mode={inlineComposerMode}
+                onModeChange={setInlineComposerMode}
+                time={inlineTime}
+                onTimeChange={setInlineTime}
+                dayOffset={inlineDayOffset}
+                onDayOffsetChange={(off) => setInlineDayOffset && setInlineDayOffset(off)}
+                seats={inlineSeats}
+                onSeatsChange={setInlineSeats}
+                schedule={inlineSchedule}
+                onScheduleChange={setInlineSchedule}
+              />
 
               {/* Autó és megjegyzés: alapból összecsukva, hogy a kiírás rövid maradjon */}
               {(() => {
@@ -507,7 +426,7 @@ export default function RidesRoutePanel({
                             value={inlineCarInfo}
                             onChange={(e) => setInlineCarInfo(e.target.value)}
                             placeholder={profile?.car_info ? `Autód (alapból: ${profile.car_info})` : 'Autód erre az útra (pl. Fehér Suzuki)'}
-                            className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-pilis"
+                            className="w-full bg-white rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pilis/30"
                           />
                         )}
                         <input
@@ -515,7 +434,7 @@ export default function RidesRoutePanel({
                           value={inlineNote}
                           onChange={(e) => setInlineNote(e.target.value)}
                           placeholder="Megjegyzés (nem kötelező)..."
-                          className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-pilis"
+                          className="w-full bg-white rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pilis/30"
                         />
                       </>
                     )}
@@ -526,7 +445,7 @@ export default function RidesRoutePanel({
               <button
                 type="submit"
                 disabled={inlineSaving}
-                className="w-full bg-pilis hover:bg-pilis-light text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition"
+                className="w-full bg-pilis hover:bg-pilis-light text-white font-bold text-sm min-h-[48px] rounded-full transition"
               >
                 {inlineSaving
                   ? 'Mentés...'

@@ -359,7 +359,7 @@ export default function AddressAutocompleteInput({
       </div>
 
       {open && suggestions.length === 0 && loading && (
-        <div className="absolute left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-[#DFD9CE] z-[1000] px-4 py-3 text-sm font-semibold text-[#5C6B62]">
+        <div className="absolute left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-2xl z-[1000] px-4 py-3 text-sm font-semibold text-[#5C6B62]">
           Keresés…
         </div>
       )}
@@ -367,7 +367,7 @@ export default function AddressAutocompleteInput({
       {open && suggestions.length > 0 && (
         <ul
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-[#DFD9CE] z-[1000] overflow-hidden divide-y divide-[#ECE7DC]"
+          className="absolute left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-2xl z-[1000] overflow-hidden divide-y divide-[#ECE7DC]"
         >
           {suggestions.map((item, idx) => (
             <li key={`${item.label}-${idx}`}>

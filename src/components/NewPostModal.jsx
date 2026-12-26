@@ -2,12 +2,12 @@ import React from 'react';
 import AddressAutocompleteInput from './AddressAutocompleteInput.jsx';
 import { VALIDITY_OPTIONS } from '../constants/szentendreData.js';
 import {
-  getUpcomingRoundTimeSlots,
   getDayChipLabel,
-  resolveEffectiveDayOffset
+  resolveEffectiveDayOffset,
+  formatScheduleShort,
+  parseScheduleDays
 } from '../lib/appStorage.js';
-import DayChips from './DayChips.jsx';
-import WeekdayToggles from './WeekdayToggles.jsx';
+import RideComposerFields, { RideModeTabs } from './RideComposerFields.jsx';
 import ScrollLock from './ScrollLock.jsx';
 
 export default function NewPostModal({
@@ -57,7 +57,7 @@ export default function NewPostModal({
       <ScrollLock />
       <form
         onSubmit={onSubmit}
-        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 border border-[#DFD9CE] kalaka-sheet overflow-y-auto box-border"
+        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3 kalaka-sheet overflow-y-auto box-border"
       >
         <div className="flex justify-between items-center">
           <h3 className="font-display font-extrabold text-lg">
@@ -73,39 +73,29 @@ export default function NewPostModal({
           </button>
         </div>
 
-        <div className="grid grid-cols-4 gap-1 bg-[#ECE7DC] p-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold">
-          {[
-            ['offer', 'Van helyem'],
-            ['recurring', 'Rendszeres'],
-            ['ask', 'Utat keresek'],
-            ['favor', 'Kaláka']
-          ].map(([k, lbl]) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => {
-                setNewKind(k);
-                if (k === 'favor') {
-                  setNewFrom('');
-                  setShowModalAdvanced(false);
-                }
-              }}
-              className={`py-2 rounded-lg truncate px-1 ${
-                newKind === k ? 'bg-white text-pilis shadow-sm' : 'text-[#5C6B62]'
-              }`}
-            >
-              {lbl}
-            </button>
-          ))}
-        </div>
+        <RideModeTabs
+          mode={newKind}
+          withFavor
+          onChange={(k) => {
+            setNewKind(k);
+            if (k === 'favor') {
+              setNewFrom('');
+              setShowModalAdvanced(false);
+            } else if (k === 'ask') {
+              setNewSeats('1');
+            } else if (Number(newSeats) === 1) {
+              setNewSeats('3');
+            }
+          }}
+        />
 
         {newKind === 'favor' ? (
           <div className="space-y-2.5">
-            <div className="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-[#DFD9CE] text-xs font-bold">
+            <div className="grid grid-cols-2 gap-1 bg-[#EFEBE3] p-1 rounded-full text-sm font-bold">
               <button
                 type="button"
                 onClick={() => setNewFavorMode('ask')}
-                className={`py-2 rounded-lg transition ${
+                className={`min-h-[40px] rounded-full transition ${
                   newFavorMode === 'ask'
                     ? 'bg-terracotta text-white shadow-sm'
                     : 'text-[#5C6B62]'
@@ -116,7 +106,7 @@ export default function NewPostModal({
               <button
                 type="button"
                 onClick={() => setNewFavorMode('offer')}
-                className={`py-2 rounded-lg transition ${
+                className={`min-h-[40px] rounded-full transition ${
                   newFavorMode === 'offer'
                     ? 'bg-pilis text-white shadow-sm'
                     : 'text-[#5C6B62]'
@@ -136,11 +126,11 @@ export default function NewPostModal({
                   ? 'Mit ajánlasz fel a szomszédoknak?'
                   : 'Miben kérsz segítséget?'
               }
-              className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+              className="w-full bg-white rounded-2xl px-4 py-3 text-base box-border focus:outline-none focus:ring-2 focus:ring-pilis/30"
             />
           </div>
         ) : (
-          <div className="bg-white rounded-xl p-2 border border-[#DFD9CE] space-y-1.5">
+          <div className="bg-white rounded-2xl px-2 py-1.5 space-y-1.5">
             <AddressAutocompleteInput
               value={newFrom}
               onChange={(val) => {
@@ -171,64 +161,18 @@ export default function NewPostModal({
         )}
 
         {newKind !== 'favor' ? (
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 flex items-center justify-between gap-1">
-                <input
-                  type="time"
-                  value={newTime}
-                  onChange={(e) => setNewTime(e.target.value)}
-                  className="text-base font-bold bg-transparent focus:outline-none"
-                />
-                {newKind !== 'recurring' && (
-                  <span className="text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-pilis-soft text-pilis">
-                    {getDayChipLabel(resolveEffectiveDayOffset(newTime, newDayOffset).offset)}
-                  </span>
-                )}
-              </div>
-              <select
-                value={newSeats}
-                onChange={(e) => setNewSeats(e.target.value)}
-                aria-label="Szabad helyek száma"
-                className="bg-white border border-[#DFD9CE] rounded-xl px-3 py-2.5 text-xs font-bold box-border"
-              >
-                {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n}>
-                    {newKind === 'ask' ? `${n} utas` : `${n} szabad hely`}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {newKind !== 'recurring' && (
-              <DayChips
-                value={newDayOffset}
-                onChange={(off) => setNewDayOffset && setNewDayOffset(off)}
-                timeStr={newTime}
-              />
-            )}
-
-            {newKind !== 'recurring' ? (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {getUpcomingRoundTimeSlots().map((slotTime) => (
-                  <button
-                    key={slotTime}
-                    type="button"
-                    onClick={() => setNewTime(slotTime)}
-                    className={`shrink-0 text-[0.6875rem] font-bold border px-2.5 py-1 rounded-lg transition ${
-                      newTime === slotTime
-                        ? 'bg-pilis text-white border-pilis'
-                        : 'bg-white hover:bg-pilis-soft text-pilis border-[#DFD9CE]'
-                    }`}
-                  >
-                    {slotTime}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <WeekdayToggles value={newScheduleText} onChange={setNewScheduleText} />
-            )}
-          </div>
+          <RideComposerFields
+            mode={newKind}
+            onModeChange={setNewKind}
+            time={newTime}
+            onTimeChange={setNewTime}
+            dayOffset={newDayOffset}
+            onDayOffsetChange={setNewDayOffset}
+            seats={newSeats}
+            onSeatsChange={(n) => setNewSeats(String(n))}
+            schedule={newScheduleText}
+            onScheduleChange={setNewScheduleText}
+          />
         ) : (
           <>
             <button
@@ -243,7 +187,7 @@ export default function NewPostModal({
 
             {showModalAdvanced && (
               <>
-                <div className="bg-white border border-[#DFD9CE] rounded-xl p-3 space-y-1">
+                <div className="bg-white rounded-2xl p-3.5 space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-[#18261F]">Ki jelentkezhet?</span>
                     <span className="font-bold text-pilis">
@@ -262,14 +206,14 @@ export default function NewPostModal({
                   />
                 </div>
 
-                <div className="bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div className="bg-white rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-[#18261F]">
                     Érvényesség
                   </span>
                   <select
                     value={newValidMins}
                     onChange={(e) => setNewValidMins(Number(e.target.value))}
-                    className="text-xs font-bold text-pilis bg-limestone px-2.5 py-1.5 rounded-lg border border-[#DFD9CE]"
+                    className="text-xs font-bold text-pilis bg-[#EFEBE3] px-3 py-2 rounded-full"
                   >
                     {VALIDITY_OPTIONS.map((opt) => (
                       <option key={opt.minutes} value={opt.minutes}>
@@ -289,7 +233,7 @@ export default function NewPostModal({
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
             placeholder="Megjegyzés (nem kötelező)"
-            className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+            className="w-full bg-white rounded-2xl px-4 py-3 text-base box-border focus:outline-none focus:ring-2 focus:ring-pilis/30"
           />
         ) : (
           <button
@@ -303,10 +247,12 @@ export default function NewPostModal({
 
         <button
           type="submit"
-          className="w-full bg-pilis text-white font-bold py-3 rounded-xl text-sm"
+          className="w-full bg-pilis text-white font-bold min-h-[48px] rounded-full text-sm"
         >
           {editingItemId
             ? 'Módosítások mentése'
+            : newKind === 'recurring'
+            ? `Közzététel · ${formatScheduleShort(parseScheduleDays(newScheduleText))} ${newTime}`
             : newKind === 'offer' || newKind === 'ask'
             ? `Közzététel · ${getDayChipLabel(
                 resolveEffectiveDayOffset(newTime, newDayOffset).offset

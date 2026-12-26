@@ -1096,7 +1096,7 @@ export default function App() {
         {activeTab === 'pros' && (
           <React.Suspense
             fallback={
-              <div className="bg-white rounded-2xl p-6 text-center text-xs font-bold text-[#5C6B62] border border-[#DFD9CE]">
+              <div className="bg-white rounded-2xl p-6 text-center text-xs font-bold text-[#5C6B62]">
                 Szakemberek betöltése...
               </div>
             }

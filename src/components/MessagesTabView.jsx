@@ -35,7 +35,7 @@ export default function MessagesTabView({
       )}
 
       {visibleAgreements.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 text-center text-xs text-[#5C6B62] border border-[#DFD9CE] space-y-2">
+        <div className="bg-white rounded-2xl p-6 text-center text-xs text-[#5C6B62] space-y-2">
           <div className="font-bold text-sm text-[#18261F]">
             Még nincs aktív beszélgetésed.
           </div>

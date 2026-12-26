@@ -468,7 +468,7 @@ export default function RoadAlertsModal({
       className="fixed inset-x-0 top-0 h-[100dvh] bg-black/50 z-50 flex items-end sm:items-center justify-center pt-[calc(env(safe-area-inset-top)+0.75rem)] px-0 pb-0 sm:p-4"
     >
       <ScrollLock />
-      <div className="relative bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 border border-[#DFD9CE] shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
+      <div className="relative bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
         <div className="flex justify-between items-start gap-2 pb-3 shrink-0">
           <div>
             <h3 className="font-display font-extrabold text-xl text-[#18261F] leading-tight">
@@ -544,12 +544,12 @@ export default function RoadAlertsModal({
 
           {view === 'map' ? (
             <Suspense
-              fallback={<div className="h-80 rounded-2xl bg-[#EAE5DC] border border-[#DFD9CE] animate-pulse" />}
+              fallback={<div className="h-80 rounded-2xl bg-[#EAE5DC] animate-pulse" />}
             >
               <RadarMap alerts={realAlerts} userPos={userPos} onSelect={handleMapSelect} />
             </Suspense>
           ) : realAlerts.length === 0 ? (
-            <div className="bg-white rounded-2xl p-4 border border-[#DFD9CE] text-sm">
+            <div className="bg-white rounded-2xl p-4 text-sm">
               <div className="font-bold text-[#18261F]">Nincs friss jelzés</div>
               <div className="text-xs text-[#5C6B62] mt-0.5">
                 Az elmúlt órában senki nem szólt. Ha látsz valamit útközben, a „Mit látsz?” gombbal egy
@@ -753,7 +753,7 @@ export default function RoadAlertsModal({
           <button
             type="button"
             onClick={() => setShowPushGuide(true)}
-            className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl border border-[#DFD9CE] bg-white text-left text-xs"
+            className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-white text-left text-xs"
           >
             <span className="font-bold text-[#18261F]">
               {pushActive && radarCatCount > 0
@@ -886,7 +886,7 @@ export default function RoadAlertsModal({
                   <button
                     type="button"
                     onClick={() => setSheet('other')}
-                    className="w-full mt-2 text-sm font-bold py-3 rounded-2xl border border-[#DFD9CE] bg-limestone text-[#18261F]"
+                    className="w-full mt-2 text-sm font-bold py-3 rounded-2xl bg-limestone text-[#18261F]"
                   >
                     Más… <span className="font-semibold text-[#5C6B62]">(lezárás, áram, víz, egyéb)</span>
                   </button>

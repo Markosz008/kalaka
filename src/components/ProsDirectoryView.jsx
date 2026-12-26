@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import useStoredToggle from '../hooks/useStoredToggle.js';
 import * as maplibregl from 'maplibre-gl';
 import { supabase } from '../lib/supabase.js';
 import {
@@ -33,7 +34,7 @@ export default function ProsDirectoryView({
   const [professionFilter, setProfessionFilter] = useState('all');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favoriteProIds, setFavoriteProIds] = useState(() => getSavedProIds(currentUserId));
-  const [showMap, setShowMap] = useState(true);
+  const [showMap, setShowMap] = useStoredToggle('kalaka_map_pros', false);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
@@ -1092,10 +1093,10 @@ export default function ProsDirectoryView({
         </div>
       )}
 
-      <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] shadow-sm space-y-2.5 box-border">
+      <div className="bg-white rounded-2xl p-3.5 shadow-sm space-y-3 box-border">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display font-bold text-base text-[#18261F] truncate">
-            Helyi szakemberek és szolgáltatások
+            Helyi szakik
           </h2>
           <button
             type="button"
@@ -1109,7 +1110,7 @@ export default function ProsDirectoryView({
           </button>
         </div>
 
-        <div className="flex items-center gap-2 bg-limestone border border-[#DFD9CE] focus-within:border-pilis rounded-xl px-3 py-2">
+        <div className="flex items-center gap-2 bg-[#EFEBE3] focus-within:ring-2 focus-within:ring-pilis/30 rounded-full px-4 min-h-[44px]">
           <input
             type="text"
             value={searchQuery}
@@ -1117,7 +1118,7 @@ export default function ProsDirectoryView({
               setPreviewPro(null);
               setSearchQuery(e.target.value);
             }}
-            placeholder="Keress szakmára vagy névre (pl. fodrász, ötvös, autószerelő)..."
+            placeholder="Keress szakmára vagy névre"
             className="w-full text-base bg-transparent focus:outline-none text-[#18261F]"
           />
           {searchQuery && (
@@ -1141,10 +1142,8 @@ export default function ProsDirectoryView({
               setPreviewPro(null);
               setOnlyFavorites((v) => !v);
             }}
-            className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition flex items-center gap-1 ${
-              onlyFavorites
-                ? 'bg-amber-500 text-white border-amber-500'
-                : 'bg-limestone text-[#5C6B62] border-[#DFD9CE] hover:border-amber-400'
+            className={`shrink-0 text-xs font-bold px-3.5 min-h-[36px] rounded-full transition flex items-center gap-1 ${
+              onlyFavorites ? 'bg-amber-500 text-white' : 'bg-[#EFEBE3] text-[#5C6B62]'
             }`}
           >
             <span>{onlyFavorites ? '★' : '☆'}</span>
@@ -1160,10 +1159,8 @@ export default function ProsDirectoryView({
                 setGroupFilter(g.id);
                 setProfessionFilter('all');
               }}
-              className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition ${
-                groupFilter === g.id
-                  ? 'bg-pilis text-white border-pilis'
-                  : 'bg-limestone text-[#5C6B62] border-[#DFD9CE] hover:border-pilis'
+              className={`shrink-0 text-xs font-bold px-3.5 min-h-[36px] rounded-full transition ${
+                groupFilter === g.id ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#5C6B62]'
               }`}
             >
               {g.label}
@@ -1171,18 +1168,16 @@ export default function ProsDirectoryView({
           ))}
         </div>
 
-        {visibleProfessionChips.length > 0 && (
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[#ECE7DC]">
+        {groupFilter !== 'all' && visibleProfessionChips.length > 0 && (
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => {
                 setPreviewPro(null);
                 setProfessionFilter('all');
               }}
-              className={`shrink-0 text-[0.6875rem] font-semibold px-2.5 py-1 rounded-full border transition ${
-                professionFilter === 'all'
-                  ? 'bg-[#18261F] text-white border-[#18261F]'
-                  : 'bg-white text-[#5C6B62] border-[#DFD9CE]'
+              className={`shrink-0 text-xs font-semibold px-3 min-h-[32px] rounded-full transition ${
+                professionFilter === 'all' ? 'bg-[#18261F] text-white' : 'text-[#5C6B62]'
               }`}
             >
               Minden szakma
@@ -1197,10 +1192,8 @@ export default function ProsDirectoryView({
                     professionFilter === profName ? 'all' : profName
                   );
                 }}
-                className={`shrink-0 text-[0.6875rem] font-semibold px-2.5 py-1 rounded-full border transition ${
-                  professionFilter === profName
-                    ? 'bg-[#18261F] text-white border-[#18261F]'
-                    : 'bg-white text-[#18261F] border-[#DFD9CE] hover:border-pilis'
+                className={`shrink-0 text-xs font-semibold px-3 min-h-[32px] rounded-full transition ${
+                  professionFilter === profName ? 'bg-[#18261F] text-white' : 'text-[#18261F] hover:bg-[#EFEBE3]'
                 }`}
               >
                 {profName}
@@ -1230,7 +1223,7 @@ export default function ProsDirectoryView({
               <button
                 type="button"
                 onClick={handleCenterUserGps}
-                className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm border border-[#DFD9CE] focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
+                className="bg-white/95 backdrop-blur hover:bg-[#EFEBE3] text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
               >
                 Saját helyzet
               </button>
@@ -1240,7 +1233,7 @@ export default function ProsDirectoryView({
                 onClick={() => setIsMapExpanded((v) => !v)}
                 aria-label={isMapExpanded ? 'Térkép kicsinyítése' : 'Térkép nagyítása'}
                 title={isMapExpanded ? 'Bezárás' : 'Nagyítás'}
-                className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm border border-[#DFD9CE] focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
+                className="bg-white/95 backdrop-blur hover:bg-[#EFEBE3] text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
               >
                 {isMapExpanded ? 'Bezárás ✕' : '⛶'}
               </button>
@@ -1249,7 +1242,7 @@ export default function ProsDirectoryView({
             {previewPro && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="absolute bottom-2.5 left-2.5 right-2.5 z-20 bg-white/95 backdrop-blur rounded-2xl p-3 shadow-xl border border-[#DFD9CE] flex items-center justify-between gap-2.5"
+                className="absolute bottom-2.5 left-2.5 right-2.5 z-20 bg-white/95 backdrop-blur rounded-2xl p-3 shadow-xl flex items-center justify-between gap-2.5"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -1294,7 +1287,7 @@ export default function ProsDirectoryView({
                       setEndorseNote('');
                       setSelectedPro(target);
                     }}
-                    className="bg-limestone hover:bg-[#E5DFD3] text-[#18261F] border border-[#DFD9CE] font-bold text-xs px-2.5 py-2 rounded-xl transition"
+                    className="bg-[#EFEBE3] hover:bg-[#E5DFD3] text-[#18261F] font-bold text-xs px-2.5 py-2 rounded-xl transition"
                   >
                     Adatlap ›
                   </button>
@@ -1307,14 +1300,14 @@ export default function ProsDirectoryView({
         <button
           type="button"
           onClick={openCreateForm}
-          className="w-full bg-pilis-soft hover:bg-pilis text-pilis hover:text-white font-bold text-xs py-2.5 px-4 rounded-xl border border-pilis/20 transition"
+          className="w-full bg-pilis-soft hover:bg-pilis text-pilis hover:text-white font-bold text-sm min-h-[44px] px-4 rounded-full transition"
         >
           + Szakember vagy szolgáltatás felvétele
         </button>
       </div>
 
       {filteredPros.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 text-center border border-[#DFD9CE] space-y-2.5">
+        <div className="bg-white rounded-2xl p-6 text-center space-y-2.5">
           <div className="text-sm font-bold text-[#18261F]">
             {onlyFavorites
               ? 'Még nincs kedvencnek jelölt szakembered.'
@@ -1329,7 +1322,7 @@ export default function ProsDirectoryView({
             <button
               type="button"
               onClick={() => setOnlyFavorites(false)}
-              className="bg-limestone text-[#18261F] border border-[#DFD9CE] font-bold text-xs px-4 py-2 rounded-xl"
+              className="bg-[#EFEBE3] text-[#18261F] font-bold text-xs px-4 py-2 rounded-xl"
             >
               Összes szaki mutatása
             </button>
@@ -1442,13 +1435,13 @@ export default function ProsDirectoryView({
         onSubmit={handleSaveProForm}
       />
 
-      <div className="bg-white/80 border border-[#DFD9CE] rounded-2xl p-3 text-[0.6875rem] text-[#5C6B62] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="bg-white/80 rounded-2xl p-3 text-[0.6875rem] text-[#5C6B62] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <span>
           Ez a te vállalkozásod, vagy hibás adatot látsz? Kérésedre azonnal javítjuk vagy töröljük az adatlapot.
         </span>
         <a
           href="mailto:info@kalakazz.hu?subject=Kal%C3%A1ka%20Szakik%20%E2%80%93%20Adatlap%20jav%C3%ADt%C3%A1sa%20vagy%20t%C3%B6rl%C3%A9se"
-          className="shrink-0 text-center font-bold text-pilis bg-limestone hover:bg-pilis-soft border border-[#DFD9CE] px-3 py-1.5 rounded-xl transition"
+          className="shrink-0 text-center font-bold text-pilis bg-[#EFEBE3] hover:bg-pilis-soft px-3 py-1.5 rounded-xl transition"
         >
           Adatlap javítása / törlése
         </a>

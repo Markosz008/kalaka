@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import useStoredToggle from '../hooks/useStoredToggle.js';
 import * as maplibregl from 'maplibre-gl';
 import { COOPERATIVE_GESTURE_LOCALE, setCooperativeGestures } from '../lib/mapGestures.js';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -31,7 +32,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
   const mapRef = useRef(null);
   const markersRef = useRef([]);
   const userLocationMarkerRef = useRef(null);
-  const [showMap, setShowMap] = useState(true);
+  const [showMap, setShowMap] = useStoredToggle('kalaka_map_favors', false);
   const [expanded, setExpanded] = useState(false);
   const [selectedFavor, setSelectedFavor] = useState(null);
 
@@ -142,7 +143,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE] shadow-sm space-y-2.5">
+    <div className="bg-white rounded-2xl p-3 shadow-sm space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-display font-bold text-sm text-[#18261F]">
@@ -160,7 +161,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
           }}
           className="shrink-0 text-xs font-bold text-pilis bg-pilis-soft px-2.5 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
         >
-          {showMap ? 'Elrejtés' : 'Térkép'}
+          {showMap ? 'Térkép elrejtése' : 'Térkép'}
         </button>
       </div>
 
@@ -169,7 +170,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
           className={
             expanded
               ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] bg-limestone flex flex-col'
-              : 'relative w-full h-48 sm:h-56 rounded-xl overflow-hidden border border-[#DFD9CE] bg-[#EAE5DC]'
+              : 'relative w-full h-48 sm:h-56 rounded-xl overflow-hidden bg-[#EAE5DC]'
           }
         >
           <div ref={containerRef} className="w-full h-full" />
@@ -199,7 +200,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
           </div>
 
           {selectedFavor && (
-            <div className="absolute bottom-3 left-3 right-3 z-10 bg-white/95 backdrop-blur rounded-2xl p-3 border border-[#DFD9CE] shadow-lg flex items-center justify-between gap-2.5">
+            <div className="absolute bottom-3 left-3 right-3 z-10 bg-white/95 backdrop-blur rounded-2xl p-3 shadow-lg flex items-center justify-between gap-2.5">
               <div className="min-w-0">
                 <div className="text-[0.6875rem] font-bold uppercase tracking-wide text-terracotta">
                   {selectedFavor.zone || 'Szentendre'} • {selectedFavor.author_name || 'Szomszéd'}

@@ -309,7 +309,7 @@ export default function UserProfileModal({
       <ScrollLock />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 border border-[#DFD9CE] shadow-2xl kalaka-sheet overflow-y-auto box-border"
+        className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-2xl kalaka-sheet overflow-y-auto box-border"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -365,7 +365,7 @@ export default function UserProfileModal({
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE] text-center">
+          <div className="bg-white rounded-2xl p-3 text-center">
             <div className="font-display font-extrabold text-xl text-pilis">
               {totalKudos}
             </div>
@@ -373,7 +373,7 @@ export default function UserProfileModal({
               Összes köszönet
             </div>
           </div>
-          <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE] text-center">
+          <div className="bg-white rounded-2xl p-3 text-center">
             <div className="font-display font-extrabold text-xl text-[#18261F]">
               {rideKudosCount}
             </div>
@@ -381,7 +381,7 @@ export default function UserProfileModal({
               Sikeres fuvar
             </div>
           </div>
-          <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE] text-center">
+          <div className="bg-white rounded-2xl p-3 text-center">
             <div className="font-display font-extrabold text-xl text-[#18261F]">
               {favorKudosCount}
             </div>
@@ -392,7 +392,7 @@ export default function UserProfileModal({
         </div>
 
         {!editing ? (
-          <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2">
+          <div className="bg-white rounded-2xl p-3.5 space-y-2">
             <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
               Bemutatkozás
             </div>
@@ -538,7 +538,7 @@ export default function UserProfileModal({
         ) : (
           <form
             onSubmit={handleSaveOwnProfile}
-            className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2.5"
+            className="bg-white rounded-2xl p-3.5 space-y-2.5"
           >
             <div className="text-xs font-bold text-[#18261F]">
               Adatlap szerkesztése
@@ -628,7 +628,7 @@ export default function UserProfileModal({
         )}
 
         {!loading && kudosList.length > 0 && (
-          <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2">
+          <div className="bg-white rounded-2xl p-3.5 space-y-2">
             <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
               Legutóbbi visszaigazolások ({kudosList.length})
             </div>

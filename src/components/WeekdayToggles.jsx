@@ -30,10 +30,8 @@ export default function WeekdayToggles({ value, onChange, className = '' }) {
               type="button"
               aria-pressed={active}
               onClick={() => toggle(day)}
-              className={`text-[0.6875rem] font-bold border py-1.5 rounded-lg transition ${
-                active
-                  ? 'bg-pilis text-white border-pilis'
-                  : 'bg-white text-[#5C6B62] border-[#DFD9CE] line-through decoration-1'
+              className={`min-h-[36px] text-xs font-bold rounded-full transition ${
+                active ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#5C6B62] line-through decoration-1'
               }`}
             >
               {getWeekdayShort(day)}

@@ -40,10 +40,10 @@ export default function FavorCard({
 
   return (
     <article
-      className={`bg-white rounded-2xl p-4 border shadow-sm transition ${
+      className={`bg-white rounded-2xl p-4 shadow-sm transition ${
         isFeaturedHelper
           ? 'border-2 border-pilis bg-gradient-to-b from-white to-[#F7FBF8]'
-          : 'border-[#DFD9CE]'
+          : ''
       }`}
     >
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
@@ -144,7 +144,7 @@ export default function FavorCard({
             <button
               type="button"
               onClick={() => onEditFavor(favor)}
-              className="bg-limestone hover:bg-[#E5DFD3] text-[#18261F] border border-[#DFD9CE] font-bold text-xs px-3 py-2 rounded-xl transition"
+              className="bg-limestone hover:bg-[#E5DFD3] text-[#18261F] font-bold text-xs px-3 py-2 rounded-xl transition"
             >
               Szerkesztés
             </button>

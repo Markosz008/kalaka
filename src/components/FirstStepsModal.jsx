@@ -23,7 +23,7 @@ export default function FirstStepsModal({ isOpen, displayName, onSubmit, onClose
       className="fixed inset-0 bg-black/55 z-[74] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <ScrollLock />
-      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border border-[#DFD9CE] shadow-2xl space-y-4">
+      <div className="bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl space-y-4">
         <div className="space-y-1.5">
           <h3 className="font-display font-extrabold text-lg text-[#18261F] leading-snug">
             {firstName ? `Szia ${firstName}! ` : 'Szia! '}Merre jársz rendszeresen?
@@ -34,7 +34,7 @@ export default function FirstStepsModal({ isOpen, displayName, onSubmit, onClose
           </p>
         </div>
 
-        <div className="bg-white border border-[#DFD9CE] rounded-2xl divide-y divide-[#ECE7DC]">
+        <div className="bg-white rounded-2xl divide-y divide-[#ECE7DC]">
           <AddressAutocompleteInput
             value={from}
             onChange={(v) => {

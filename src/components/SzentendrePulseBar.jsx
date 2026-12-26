@@ -61,9 +61,9 @@ export default function SzentendrePulseBar({
   const secondArr = liveHev.arrivals[1] || null;
 
   return (
-    <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] shadow-sm space-y-2.5">
+    <div className="bg-white rounded-2xl p-3.5 shadow-sm space-y-2.5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex bg-limestone p-1 rounded-xl border border-[#DFD9CE] text-xs font-bold">
+        <div className="flex bg-[#EFEBE3] p-1 rounded-xl text-xs font-bold">
           <button
             type="button"
             onClick={() => setDirection('to_hev')}

@@ -35,7 +35,7 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
     >
       <ScrollLock />
       <div
-        className="bg-limestone w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 border border-[#DFD9CE] shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
+        className="bg-limestone w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
@@ -96,13 +96,13 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE]">
+          <div className="bg-white rounded-2xl p-3">
             <div className="text-[0.6875rem] font-bold text-pilis">Fuvarok</div>
             <div className="font-display font-extrabold text-2xl text-[#18261F] mt-0.5">
               {loading ? '...' : rides}
             </div>
           </div>
-          <div className="bg-white rounded-2xl p-3 border border-[#DFD9CE]">
+          <div className="bg-white rounded-2xl p-3">
             <div className="text-[0.6875rem] font-bold text-amber-900">Kaláka segítések</div>
             <div className="font-display font-extrabold text-2xl text-[#18261F] mt-0.5">
               {loading ? '...' : favors}
@@ -110,7 +110,7 @@ export default function CityMilestonesModal({ isOpen, onClose, stats, loading })
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-3.5 border border-[#DFD9CE] space-y-2">
+        <div className="bg-white rounded-2xl p-3.5 space-y-2">
           <div className="text-xs font-bold text-[#18261F]">Városi mérföldkövek</div>
           <div className="space-y-1.5">
             {MILESTONES.map((m) => {

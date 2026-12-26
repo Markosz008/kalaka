@@ -47,7 +47,7 @@ export default class ErrorBoundary extends React.Component {
 
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-limestone p-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
-        <div className="max-w-sm w-full bg-white border border-[#DFD9CE] rounded-3xl p-6 text-center shadow-sm space-y-3">
+        <div className="max-w-sm w-full bg-white rounded-3xl p-6 text-center shadow-sm space-y-3">
           <div className="text-base font-extrabold text-[#18261F]">Valami elakadt</div>
           <p className="text-sm text-[#4A5850] leading-relaxed">
             Az alkalmazás egy része nem töltődött be rendesen. Ez legtöbbször egy frissítés után
