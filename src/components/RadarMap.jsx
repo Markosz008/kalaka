@@ -129,7 +129,7 @@ function placeNote(al) {
   if ((al.category || 'traffic') === 'traffic') {
     return 'Innen jelezték: a sor legalább eddig ért. Maga az akadály ennél előrébb lehet.';
   }
-  return 'Innen jelezték (kb. 200 méteres pontossággal).';
+  return 'Ezen a környéken jelezték (kb. 400 méteres pontossággal).';
 }
 
 function AlertCard({ alert: al, onClose, onDetails }) {

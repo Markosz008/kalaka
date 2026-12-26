@@ -7,6 +7,7 @@ import {
   nearestTrafficZone,
   formatShortTime
 } from '../constants/cityRadar.js';
+import { SZENTENDRE_ZONES } from '../constants/szentendreData.js';
 import { getCurrentPushSubscription, getDeviceInstallInfo } from '../lib/webPush.js';
 import InstallPushGuideModal from './InstallPushGuideModal.jsx';
 import ScrollLock from './ScrollLock.jsx';
@@ -29,18 +30,24 @@ const QUICK_ACTIONS = [
   { id: 'jeges', label: 'Csúszós út', icon: '❄️', category: 'traffic', level: 'warn', text: 'Csúszós, jeges útszakasz', tone: 'sky' }
 ];
 
-const QUICK_TONES = {
-  amber: 'bg-amber-50 text-amber-950 active:bg-amber-100',
-  red: 'bg-red-50 text-red-950 active:bg-red-100',
-  sky: 'bg-sky-50 text-sky-950 active:bg-sky-100'
-};
+// A „Más” lap: ugyanúgy egy koppintás, a hely a telefonból jön. Az „Egyéb” enged szöveget.
+const OTHER_ACTIONS = [
+  { id: 'lezaras', label: 'Útlezárás', icon: '🚧', category: 'traffic', level: 'warn', text: 'Útlezárás, kerülni kell' },
+  { id: 'aram', label: 'Áramszünet', icon: '💡', category: 'utility', level: 'danger', text: 'Áramszünet van a környéken' },
+  { id: 'viz', label: 'Víz / csőtörés', icon: '💧', category: 'utility', level: 'danger', text: 'Vízhiány vagy csőtörés' },
+  { id: 'fa', label: 'Kidőlt fa', icon: '🌳', category: 'utility', level: 'warn', text: 'Kidőlt fa vagy útakadály' },
+  { id: 'busz', label: 'Busz késik', icon: '🚌', category: 'transit', level: 'danger', text: 'Késik a busz', fixedZone: '878 / 879 busz' },
+  { id: 'pr', label: 'P+R megtelt', icon: '🅿️', category: 'transit', level: 'warn', text: 'A P+R parkoló megtelt', fixedZone: 'HÉV P+R parkoló' },
+  { id: 'allat', label: 'Kóbor állat', icon: '🐕', category: 'local', level: 'warn', text: 'Gazdátlan állat kóborol a környéken' }
+];
+
 
 const LEVEL_STYLE = {
-  danger: { dot: 'bg-red-600', tag: 'bg-red-100 text-red-900', tile: 'bg-red-50 border-red-200', label: 'Áll' },
-  warn: { dot: 'bg-amber-500', tag: 'bg-amber-100 text-amber-950', tile: 'bg-amber-50 border-amber-200', label: 'Lassú' },
-  ok: { dot: 'bg-emerald-500', tag: 'bg-emerald-100 text-emerald-900', tile: 'bg-emerald-50 border-emerald-200', label: 'Rendben' },
-  faded: { dot: 'bg-stone-400', tag: 'bg-stone-200 text-stone-700', tile: 'bg-stone-50 border-stone-300', label: 'Nemrég' },
-  none: { dot: 'bg-stone-300', tag: 'bg-stone-100 text-stone-600', tile: 'bg-white border-[#DFD9CE]', label: '' }
+  danger: { dot: 'bg-red-600', tag: 'bg-red-100 text-red-900', tile: 'bg-red-50', label: 'Áll' },
+  warn: { dot: 'bg-amber-500', tag: 'bg-amber-100 text-amber-950', tile: 'bg-amber-50', label: 'Lassú' },
+  ok: { dot: 'bg-emerald-500', tag: 'bg-emerald-100 text-emerald-900', tile: 'bg-emerald-50', label: 'Rendben' },
+  faded: { dot: 'bg-stone-400', tag: 'bg-stone-200 text-stone-700', tile: 'bg-stone-100', label: 'Nemrég' },
+  none: { dot: 'bg-stone-300', tag: 'bg-stone-100 text-stone-600', tile: 'bg-white', label: '' }
 };
 
 function minutesAgo(iso) {
@@ -81,25 +88,21 @@ export default function RoadAlertsModal({
   onVoteCityAlert,
   onDeleteRoadAlert,
   focusAlertId = null,
-  onFocusHandled
+  onFocusHandled,
+  userZone = null
 }) {
   const [sheet, setSheet] = useState(null); // null | 'quick' | 'other'
   const [place, setPlace] = useState(() => (typeof window === 'undefined' ? null : readStoredPlace()));
-  const [placeOpen, setPlaceOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [focusId, setFocusId] = useState(null);
   const [view, setView] = useState('list');
   const [userPos, setUserPos] = useState(null);
-  const [placeFromGps, setPlaceFromGps] = useState(false);
-  // A „Mit látsz?” lap helymeghatározása: idle | locating | ok | far | fail
-  const [gps, setGps] = useState('idle');
   const posAtRef = useRef(0);
   const [revealedVotes, setRevealedVotes] = useState({});
-  const [formCat, setFormCat] = useState('utility');
-  const [formZone, setFormZone] = useState(RADAR_CATEGORY_MAP.utility.zones[0]);
-  const [formLevel, setFormLevel] = useState('warn');
   const [formText, setFormText] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [sendingId, setSendingId] = useState(null);
+  const [whereFor, setWhereFor] = useState(null); // „Hely módosítása” után: melyik jelzést küldjük újra
   const [noteOpenId, setNoteOpenId] = useState(null);
   const [noteText, setNoteText] = useState('');
   const [vpStyle, setVpStyle] = useState(null);
@@ -184,7 +187,6 @@ export default function RoadAlertsModal({
   useEffect(() => {
     if (isOpen) return;
     setSheet(null);
-    setPlaceOpen(false);
     setToast(null);
     setFocusId(null);
     setNoteOpenId(null);
@@ -221,14 +223,6 @@ export default function RoadAlertsModal({
 
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
-  const formCategoryConfig = RADAR_CATEGORY_MAP[formCat] || RADAR_CATEGORIES[0];
-
-  useEffect(() => {
-    if (!formCategoryConfig.zones.includes(formZone)) {
-      setFormZone(formCategoryConfig.zones[0]);
-    }
-  }, [formCat, formCategoryConfig, formZone]);
-
   const realAlerts = useMemo(() => {
     return (roadAlerts || [])
       .filter((a) => a && a.id !== 'default-ok')
@@ -243,14 +237,6 @@ export default function RoadAlertsModal({
       });
   }, [roadAlerts]);
 
-  const findActive = useCallback(
-    (category, zone) =>
-      realAlerts.find(
-        (a) => !a.faded && (a.category || 'traffic') === category && a.zone === zone && a.status_level !== 'ok'
-      ),
-    [realAlerts]
-  );
-
   // Csempék: kategóriánként a legsúlyosabb élő jelzés.
   const tiles = useMemo(
     () =>
@@ -260,8 +246,6 @@ export default function RoadAlertsModal({
       }),
     [realAlerts]
   );
-
-  const formMatch = useMemo(() => findActive(formCat, formZone), [findActive, formCat, formZone]);
 
   // Értesítésből érkezve a megfelelő jelzéshez ugrunk.
   useEffect(() => {
@@ -297,8 +281,6 @@ export default function RoadAlertsModal({
 
   const choosePlace = (z) => {
     setPlace(z);
-    setPlaceOpen(false);
-    setPlaceFromGps(false);
     try {
       window.localStorage.setItem(PLACE_STORAGE_KEY, z);
     } catch {
@@ -306,52 +288,19 @@ export default function RoadAlertsModal({
     }
   };
 
-  // A jelzés helye a telefon helyzetéből jön; csak ha ez nem megy, kérünk kézi választást.
-  const applyPosition = (p) => {
-    const z = nearestTrafficZone(p);
-    if (z) {
-      setPlace(z);
-      setPlaceFromGps(true);
-      setPlaceOpen(false);
-      setGps('ok');
-    } else {
-      setPlaceFromGps(false);
-      setPlaceOpen(true);
-      setGps('far');
-    }
-  };
-
-  const locateMe = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setGps('fail');
-      setPlaceOpen(true);
-      return;
-    }
-    setGps('locating');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const p = [pos.coords.latitude, pos.coords.longitude];
-        setUserPos(p);
-        posAtRef.current = Date.now();
-        applyPosition(p);
-      },
-      () => {
-        setGps('fail');
-        setPlaceFromGps(false);
-        setPlaceOpen(true);
-      },
-      { enableHighAccuracy: true, timeout: 7000, maximumAge: 30000 }
-    );
-  };
-
+  // A „Mit látsz?” lap: csak a négy csempe. A helyet a háttérben már most elkérjük, hogy a koppintás gyors legyen.
   const openQuick = () => {
     setSheet('quick');
-    setPlaceOpen(false);
-    if (userPos && Date.now() - posAtRef.current < 120000) {
-      applyPosition(userPos);
-    } else {
-      locateMe();
-    }
+    if (userPos && Date.now() - posAtRef.current < 120000) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserPos([pos.coords.latitude, pos.coords.longitude]);
+        posAtRef.current = Date.now();
+      },
+      () => {},
+      { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 }
+    );
   };
 
   const isFar = (al) => {
@@ -368,35 +317,85 @@ export default function RoadAlertsModal({
     }, 40);
   };
 
-  const quickBlocked = (q) => !q.fixedZone && (gps === 'locating' || !place);
+  // Durva kerekítés (kb. 400 m), hogy a jelzés ne mutassa meg, melyik utcában van a jelző
+  const roundCoarse = (p) => (p ? [Math.round(p[0] / 0.004) * 0.004, Math.round(p[1] / 0.004) * 0.004] : null);
 
-  const quickHint = (q) => {
-    if (!q.fixedZone && gps === 'locating') return 'Keresem, hol vagy…';
-    if (!q.fixedZone && !place) return '';
-    const zone = q.fixedZone || place;
-    const existing = findActive(q.category, zone);
-    if (!existing) return 'Új jelzés';
-    if (isMine(existing)) return 'Hozzáírjuk a jelzésedhez';
-    const n = Math.max(1, Number(existing.confirm_count) || 1);
-    return existing.message === q.text
-      ? `Már ${n}-en jelezték · megerősíted`
-      : 'Már van itt jelzés · hozzáírjuk';
+  // Egy ponthoz a téma legközelebbi városrésze (2,5 km-en belül)
+  const zoneInCategory = (cat, p) => {
+    if (cat === 'traffic') return nearestTrafficZone(p);
+    let best = null;
+    let bestD = Infinity;
+    for (const z of RADAR_CATEGORY_MAP[cat]?.zones || []) {
+      const c = RADAR_ZONE_COORDS[z];
+      if (!c) continue;
+      const d = distanceKm(p, c);
+      if (d < bestD) {
+        bestD = d;
+        best = z;
+      }
+    }
+    return bestD <= 2.5 ? best : null;
   };
 
-  const handleQuick = async (q) => {
-    if (submitting || quickBlocked(q)) return;
-    const zone = q.fixedZone || place;
-    // Pontot csak akkor küldünk, ha a hely tényleg a telefon helyzetéből jött.
-    const coords = !q.fixedZone && placeFromGps && userPos ? userPos : null;
+  // Ha a telefon nem tudja a helyet: a legutóbb kézzel választott hely, különben a profil városrésze
+  const fallbackZone = (cat = 'traffic') => {
+    const zones = RADAR_CATEGORY_MAP[cat]?.zones || TRAFFIC_ZONES;
+    if (place && zones.includes(place)) return place;
+    const z = SZENTENDRE_ZONES.find((x) => x.name === userZone);
+    const t = z ? zoneInCategory(cat, [z.lat, z.lng]) : null;
+    return t || zones.find((x) => x.startsWith('Belváros')) || zones[0];
+  };
+
+  const resolveQuickPlace = (cat = 'traffic') =>
+    new Promise((resolve) => {
+      const fallback = () => resolve({ zone: fallbackZone(cat), coords: null });
+      const applyPos = (p) => {
+        const z = zoneInCategory(cat, p);
+        if (z) resolve({ zone: z, coords: roundCoarse(p) });
+        else fallback();
+      };
+      if (userPos && Date.now() - posAtRef.current < 120000) {
+        applyPos(userPos);
+        return;
+      }
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        fallback();
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const p = [pos.coords.latitude, pos.coords.longitude];
+          setUserPos(p);
+          posAtRef.current = Date.now();
+          applyPos(p);
+        },
+        fallback,
+        { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+      );
+    });
+
+  // Egy koppintás: a hely a telefonból jön, nem kérdezünk. overrideZone csak a „Hely módosítása” után.
+  const handleQuick = async (q, overrideZone = null) => {
+    if (submitting) return;
     setSubmitting(true);
+    setSendingId(q.id);
+    let zone = q.fixedZone || overrideZone;
+    let coords = null;
+    if (!zone) {
+      const found = await resolveQuickPlace(q.category);
+      zone = found.zone;
+      coords = found.coords;
+    }
     const res = await onSubmitCityAlert(
       { category: q.category, zone, level: q.level, message: q.text },
       { silent: true, coords }
     );
     setSubmitting(false);
+    setSendingId(null);
     if (!res) return;
+    if (overrideZone) choosePlace(overrideZone);
     setSheet(null);
-    setPlaceOpen(false);
+    setWhereFor(null);
     const created = res?.action !== 'merged';
     const n = Number(res?.confirm_count) || 1;
     showToast({
@@ -404,42 +403,23 @@ export default function RoadAlertsModal({
         ? `Elküldve: ${q.label}, ${zone}. Köszi, hogy szóltál!`
         : `Megerősítetted: ${q.label}, ${zone}. Már ${n} szomszéd jelezte.`,
       alertId: created ? res?.alert_id : null,
-      reopenPlace: created && !q.fixedZone
+      reopenPlace: created && !q.fixedZone && q.category === 'traffic',
+      quick: q
     });
     if (res?.alert_id) setFocusId(res.alert_id);
   };
 
   const handleUndo = async (reopenPlace) => {
     const id = toast?.alertId;
+    const q = toast?.quick || null;
     clearTimeout(toastTimerRef.current);
     setToast(null);
     if (!id) return;
     await onDeleteRoadAlert(id);
-    if (reopenPlace) {
-      setSheet('quick');
-      setPlaceFromGps(false);
-      setPlaceOpen(true);
+    if (reopenPlace && q) {
+      setWhereFor(q);
+      setSheet('where');
     }
-  };
-
-  const handleOtherSubmit = async () => {
-    const clean = formText.trim();
-    if (clean.length < 4 || submitting) return;
-    setSubmitting(true);
-    const res = await onSubmitCityAlert(
-      { category: formCat, zone: formZone, level: formLevel, message: clean },
-      { silent: true }
-    );
-    setSubmitting(false);
-    if (!res) return;
-    setFormText('');
-    setSheet(null);
-    showToast({
-      text: res?.action === 'merged' ? 'Hozzáírtuk a meglévő jelzéshez ✓' : 'Jelzés elküldve, köszi! ✓',
-      alertId: res?.action === 'merged' ? null : res?.alert_id,
-      reopenPlace: false
-    });
-    if (res?.alert_id) setFocusId(res.alert_id);
   };
 
   const handleNoteSubmit = async (alertId) => {
@@ -479,9 +459,7 @@ export default function RoadAlertsModal({
             <h3 className="font-display font-extrabold text-xl text-[#18261F] leading-tight">
               Szentendre most
             </h3>
-            <p className="text-xs text-[#5C6B62]">
-              Szomszédok jelzései forgalomról, HÉV-ről, közműről.
-            </p>
+
           </div>
           <button
             type="button"
@@ -497,9 +475,11 @@ export default function RoadAlertsModal({
           ref={scrollAreaRef}
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pb-28"
         >
-          {tiles.some((t) => t.top) && (
+          {/* Csempe csak ott, ahol van jelzés, és csak ha legalább két témában van:
+              egyetlen jelzésnél a csempe ugyanazt mondaná, mint alatta a kártya */}
+          {tiles.filter((t) => t.top).length >= 2 && (
           <div className="grid grid-cols-2 gap-2">
-            {tiles.map(({ cat, top, extra }) => {
+            {tiles.filter((t) => t.top).map(({ cat, top, extra }) => {
               const style = !top
                 ? LEVEL_STYLE.none
                 : top.faded
@@ -511,7 +491,7 @@ export default function RoadAlertsModal({
                 <Tag
                   key={cat.id}
                   {...(top ? { type: 'button', onClick: () => focusCard(top.id) } : {})}
-                  className={`text-left rounded-2xl border p-3 min-h-[5.25rem] ${style.tile} ${top ? 'active:scale-[0.98] transition' : ''}`}
+                  className={`text-left rounded-2xl p-3 min-h-[5.25rem] ${style.tile} ${top ? 'active:scale-[0.98] transition' : ''}`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#3F4B44]">
                     <span className={`w-2 h-2 rounded-full ${style.dot}`} />
@@ -581,7 +561,7 @@ export default function RoadAlertsModal({
                   key={al.id}
                   id={`radar-card-${al.id}`}
                   className={`${faded ? 'bg-stone-50' : 'bg-white'} rounded-2xl p-3.5 text-xs space-y-2 transition-shadow ${
-                    focused ? 'border-2 border-pilis shadow-[0_0_0_4px_rgba(30,70,53,0.12)]' : 'border border-[#DFD9CE]'
+                    focused ? 'ring-2 ring-pilis/40' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -623,7 +603,7 @@ export default function RoadAlertsModal({
                   )}
 
                   {updates.length > 0 && (
-                    <div className="bg-limestone/70 rounded-xl p-2 space-y-1 border border-[#E7E1D6]">
+                    <div className="bg-[#F5F2EB] rounded-xl p-2.5 space-y-1">
                       {updates.map((u, idx) => (
                         <div key={idx} className="text-xs text-[#2A3A31] leading-snug">
                           <span className="font-bold text-[#5C6B62] mr-1.5">{formatShortTime(u.at)}</span>
@@ -643,7 +623,7 @@ export default function RoadAlertsModal({
                             type="button"
                             disabled={submitting}
                             onClick={() => onVoteCityAlert(al.id, 'confirm')}
-                            className="text-xs font-bold py-2 rounded-xl border bg-white text-[#18261F] border-[#DFD9CE]"
+                            className="text-xs font-bold min-h-[40px] rounded-full bg-[#EFEBE3] text-[#18261F]"
                           >
                             Még így van
                           </button>
@@ -651,7 +631,7 @@ export default function RoadAlertsModal({
                             type="button"
                             disabled={submitting}
                             onClick={() => onVoteCityAlert(al.id, 'clear')}
-                            className="text-xs font-bold py-2 rounded-xl border bg-white text-[#18261F] border-[#DFD9CE]"
+                            className="text-xs font-bold min-h-[40px] rounded-full bg-[#EFEBE3] text-[#18261F]"
                           >
                             Megoldódott
                           </button>
@@ -662,7 +642,7 @@ export default function RoadAlertsModal({
                         <button
                           type="button"
                           onClick={() => toggleNote(al.id)}
-                          className="text-xs font-bold py-2 rounded-xl bg-limestone text-[#18261F]"
+                          className="text-xs font-bold min-h-[40px] rounded-full bg-[#EFEBE3] text-[#18261F]"
                         >
                           Frissítem
                         </button>
@@ -670,7 +650,7 @@ export default function RoadAlertsModal({
                           type="button"
                           disabled={submitting}
                           onClick={() => onVoteCityAlert(al.id, 'clear')}
-                          className="text-xs font-bold py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900"
+                          className="text-xs font-bold min-h-[40px] rounded-full bg-pilis-soft text-pilis"
                         >
                           Megoldódott, lezárom
                         </button>
@@ -703,10 +683,8 @@ export default function RoadAlertsModal({
                             type="button"
                             disabled={submitting}
                             onClick={() => onVoteCityAlert(al.id, 'confirm')}
-                            className={`text-xs font-bold py-2 rounded-xl border transition ${
-                              myVote === 'confirm'
-                                ? 'bg-pilis text-white border-pilis'
-                                : 'bg-limestone text-[#18261F] border-[#DFD9CE]'
+                            className={`text-xs font-bold min-h-[40px] rounded-full transition ${
+                              myVote === 'confirm' ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
                             }`}
                           >
                             {myVote === 'confirm' ? 'Még így van ✓' : 'Még így van'}
@@ -715,10 +693,8 @@ export default function RoadAlertsModal({
                             type="button"
                             disabled={submitting}
                             onClick={() => onVoteCityAlert(al.id, 'clear')}
-                            className={`text-xs font-bold py-2 rounded-xl border transition ${
-                              myVote === 'clear'
-                                ? 'bg-emerald-700 text-white border-emerald-700'
-                                : 'bg-limestone text-[#18261F] border-[#DFD9CE]'
+                            className={`text-xs font-bold min-h-[40px] rounded-full transition ${
+                              myVote === 'clear' ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
                             }`}
                           >
                             {myVote === 'clear' ? 'Megoldódott ✓' : 'Megoldódott'}
@@ -811,200 +787,139 @@ export default function RoadAlertsModal({
                 <>
                   <div className="flex items-center justify-between">
                     <h4 className="font-display font-extrabold text-lg text-[#18261F]">Mit látsz?</h4>
-                    <button type="button" onClick={() => setSheet(null)} className="text-sm font-bold text-[#5C6B62] px-1">
+                    <button
+                      type="button"
+                      aria-label="Bezárás"
+                      onClick={() => setSheet(null)}
+                      className="w-10 h-10 grid place-items-center rounded-full text-[#5C6B62] hover:bg-[#F5F2EB]"
+                    >
                       ✕
                     </button>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-2 bg-limestone rounded-xl px-3 py-2">
-                    <div className="text-xs text-[#5C6B62] min-w-0">
-                      {gps === 'locating' ? (
-                        <span className="font-semibold text-[#18261F]">📍 Keresem, hol vagy…</span>
-                      ) : place ? (
-                        <>
-                          Itt jelzed: <span className="font-bold text-[#18261F]">{place}</span>
-                          <div className="text-xs">
-                            {placeFromGps
-                              ? 'a telefonod helyzete alapján'
-                              : gps === 'far'
-                              ? 'most nem Szentendrén vagy, kézzel választva'
-                              : gps === 'fail'
-                              ? 'a helyzeted nem érhető el, kézzel választva'
-                              : 'kézzel választva'}
-                          </div>
-                        </>
-                      ) : (
-                        <span className="font-semibold text-[#18261F]">
-                          {gps === 'far' ? 'Most nem Szentendrén vagy. Hol láttad?' : 'Hol vagy?'}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {gps !== 'locating' && place && (
-                        <button
-                          type="button"
-                          onClick={() => setPlaceOpen(!placeOpen)}
-                          className="text-xs font-bold text-pilis underline underline-offset-2"
-                        >
-                          {placeOpen ? 'elrejt' : 'másik hely'}
-                        </button>
-                      )}
-                      {!placeFromGps && gps !== 'locating' && (
-                        <button
-                          type="button"
-                          onClick={locateMe}
-                          className="text-xs font-bold px-2.5 py-1.5 rounded-full bg-pilis-soft text-pilis"
-                        >
-                          📍 Itt vagyok
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  {placeOpen && (
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {TRAFFIC_ZONES.map((z) => (
-                        <button
-                          key={z}
-                          type="button"
-                          onClick={() => choosePlace(z)}
-                          className={`text-xs font-semibold px-3.5 min-h-[36px] rounded-full ${
-                            z === place ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
-                          }`}
-                        >
-                          {z}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <div className="grid grid-cols-2 gap-2 mt-3">
+                  <div className="grid grid-cols-2 gap-2 mt-2">
                     {QUICK_ACTIONS.map((q) => (
                       <button
                         key={q.id}
                         type="button"
-                        disabled={submitting || quickBlocked(q)}
+                        disabled={submitting}
                         onClick={() => handleQuick(q)}
-                        className={`text-left rounded-2xl p-3 min-h-[5.5rem] transition active:scale-[0.97] disabled:opacity-50 ${QUICK_TONES[q.tone]}`}
+                        className="text-left rounded-2xl p-3.5 min-h-[5.5rem] bg-[#F5F2EB] text-[#18261F] flex flex-col justify-between transition active:scale-[0.97] disabled:opacity-60"
                       >
-                        <div className="text-xl leading-none">{q.icon}</div>
-                        <div className="font-display font-extrabold text-base mt-1.5">{q.label}</div>
-                        {quickHint(q) && (
-                          <div className="text-xs font-semibold opacity-80 mt-0.5 leading-snug">{quickHint(q)}</div>
-                        )}
+                        <span className="text-2xl leading-none" aria-hidden="true">
+                          {q.icon}
+                        </span>
+                        <span className="font-display font-extrabold text-base">
+                          {sendingId === q.id ? 'Küldés…' : q.label}
+                        </span>
                       </button>
                     ))}
                   </div>
                   <button
                     type="button"
                     onClick={() => setSheet('other')}
-                    className="w-full mt-2 text-sm font-bold py-3 rounded-2xl bg-limestone text-[#18261F]"
+                    className="w-full mt-3 text-sm font-semibold text-[#5C6B62] py-2"
                   >
                     Más (lezárás, áram, víz…)
                   </button>
-                  <p className="text-xs text-[#5C6B62] mt-2 text-center">
-                    Egy koppintás és már küldjük is. 6 másodpercig visszavonhatod.
-                  </p>
+                  <p className="text-xs text-[#9AA59E] mt-1 text-center">Egy koppintás, és már küldjük. 6 mp-ig visszavonhatod.</p>
                 </>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleOtherSubmit();
-                  }}
-                  className="space-y-2.5"
-                >
+              ) : sheet === 'where' && whereFor ? (
+                <>
                   <div className="flex items-center justify-between">
-                    <button type="button" onClick={() => setSheet('quick')} className="text-sm font-bold text-pilis">
-                      ‹ Vissza
+                    <h4 className="font-display font-extrabold text-lg text-[#18261F]">
+                      {whereFor.icon} {whereFor.label}, hol?
+                    </h4>
+                    <button
+                      type="button"
+                      aria-label="Bezárás"
+                      onClick={() => {
+                        setSheet(null);
+                        setWhereFor(null);
+                      }}
+                      className="w-10 h-10 grid place-items-center rounded-full text-[#5C6B62] hover:bg-[#F5F2EB]"
+                    >
+                      ✕
                     </button>
-                    <span className="text-xs font-semibold text-[#5C6B62]">{formCategoryConfig.ttlLabel}</span>
                   </div>
-                  <h4 className="font-display font-extrabold text-lg text-[#18261F]">Mi történt?</h4>
-
-                  <div className="grid grid-cols-4 gap-1 bg-[#EFEBE3] p-1 rounded-full text-xs font-bold">
-                    {RADAR_CATEGORIES.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setFormCat(c.id)}
-                        className={`min-h-[36px] px-1 rounded-full transition truncate ${
-                          formCat === c.id ? 'bg-pilis text-white' : 'text-[#5C6B62]'
-                        }`}
-                      >
-                        {c.shortLabel}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {formCategoryConfig.zones.map((z) => (
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {TRAFFIC_ZONES.map((z) => (
                       <button
                         key={z}
                         type="button"
-                        onClick={() => setFormZone(z)}
-                        aria-pressed={formZone === z}
-                        className={`text-xs font-semibold px-3.5 min-h-[36px] rounded-full transition ${
-                          formZone === z ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
-                        }`}
+                        disabled={submitting}
+                        onClick={() => handleQuick(whereFor, z)}
+                        className="text-sm font-semibold px-4 min-h-[40px] rounded-full bg-[#EFEBE3] text-[#18261F] disabled:opacity-60"
                       >
                         {z}
                       </button>
                     ))}
                   </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {formCategoryConfig.presets
-                      .filter((p) => p.level !== 'ok')
-                      .map((p) => (
-                        <button
-                          key={p.label}
-                          type="button"
-                          onClick={() => {
-                            setFormText(p.text);
-                            setFormLevel(p.level);
-                          }}
-                          aria-pressed={formText === p.text}
-                          className={`text-xs font-semibold px-3.5 min-h-[36px] rounded-full transition ${
-                            formText === p.text ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
-                          }`}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
+                  <p className="text-xs text-[#9AA59E] mt-3 text-center">Egy koppintás, és már küldjük.</p>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between">
+                    <button type="button" onClick={() => setSheet('quick')} className="text-sm font-bold text-pilis min-h-[40px]">
+                      ‹ Vissza
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Bezárás"
+                      onClick={() => setSheet(null)}
+                      className="w-10 h-10 grid place-items-center rounded-full text-[#5C6B62] hover:bg-[#F5F2EB]"
+                    >
+                      ✕
+                    </button>
                   </div>
-
-                  <input
-                    type="text"
-                    value={formText}
-                    onChange={(e) => setFormText(e.target.value)}
-                    placeholder="Pár szó elég (pl. kidőlt fa a Dózsa Gy. úton)"
-                    className="w-full bg-[#EFEBE3] rounded-2xl px-4 py-3 text-base box-border focus:outline-none focus:ring-2 focus:ring-pilis/30"
-                  />
-
-                  <label className="flex items-center gap-2.5 text-sm text-[#18261F] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="w-5 h-5 rounded text-pilis focus:ring-pilis"
-                      checked={formLevel === 'danger'}
-                      onChange={(e) => setFormLevel(e.target.checked ? 'danger' : 'warn')}
-                    />
-                    Komoly, érdemes elkerülni
-                  </label>
-
-                  {formMatch && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-xs text-amber-950">
-                      {isMine(formMatch)
-                        ? 'Erről már te szóltál, ez frissítésként kerül a jelzésed alá.'
-                        : 'Erről már szóltak, a tiédet hozzáírjuk.'}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting || formText.trim().length < 4}
-                    className="w-full bg-pilis disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm"
+                  <h4 className="font-display font-extrabold text-lg text-[#18261F]">Mi történt?</h4>
+                  <ul className="mt-2 bg-[#F5F2EB] rounded-2xl divide-y divide-[#ECE7DC] overflow-hidden">
+                    {OTHER_ACTIONS.map((q) => (
+                      <li key={q.id}>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => handleQuick(q)}
+                          className="w-full flex items-center gap-3 px-4 min-h-[48px] text-left text-sm font-semibold text-[#18261F] transition [@media(hover:hover)]:hover:bg-[#EFEBE3] active:bg-[#EAE5DC] disabled:opacity-60"
+                        >
+                          <span className="text-lg w-6 text-center" aria-hidden="true">
+                            {q.icon}
+                          </span>
+                          {sendingId === q.id ? 'Küldés…' : q.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const clean = formText.trim();
+                      if (clean.length < 4) return;
+                      handleQuick({ id: 'egyeb', label: 'Jelzés', icon: '📣', category: 'local', level: 'warn', text: clean }).then(
+                        () => setFormText('')
+                      );
+                    }}
+                    className="mt-3 flex items-center gap-2"
                   >
-                    {formMatch ? 'Hozzáírom' : 'Küldés'}
-                  </button>
-                </form>
+                    <input
+                      type="text"
+                      value={formText}
+                      onChange={(e) => setFormText(e.target.value)}
+                      placeholder="Valami más? Írd ide röviden"
+                      aria-label="Egyéb jelzés"
+                      className="flex-1 min-w-0 bg-[#EFEBE3] rounded-full px-4 min-h-[44px] text-base focus:outline-none focus:ring-2 focus:ring-pilis/30"
+                    />
+                    {formText.trim().length >= 4 && (
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="shrink-0 bg-pilis text-white font-bold text-sm px-4 min-h-[44px] rounded-full disabled:opacity-60"
+                      >
+                        {sendingId === 'egyeb' ? '…' : 'Küldés'}
+                      </button>
+                    )}
+                  </form>
+                  <p className="text-xs text-[#9AA59E] mt-3 text-center">Egy koppintás, és már küldjük. 6 mp-ig visszavonhatod.</p>
+                </>
               )}
             </div>
           </div>

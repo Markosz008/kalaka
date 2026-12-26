@@ -1177,6 +1177,7 @@ export default function App() {
         onDeleteRoadAlert={handleDeleteRoadAlert}
         focusAlertId={radarFocusId}
         onFocusHandled={clearRadarFocus}
+        userZone={profile?.zone || null}
       />
 
       <NewPostModal
