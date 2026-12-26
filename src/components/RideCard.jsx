@@ -313,7 +313,7 @@ export default function RideCard({
 
       {isRecurring && !isOwnRide && !hasExistingAgreement && (
         <p className="mt-1.5 text-right text-xs text-[#5C6B62]">
-          Csak erre az egy útra jelentkezel, a többi napot külön beszélitek meg.
+          Csak erre az egy fuvarra jelentkezel, a többi napot külön beszélitek meg.
         </p>
       )}
 
