@@ -30,9 +30,9 @@ const QUICK_ACTIONS = [
 ];
 
 const QUICK_TONES = {
-  amber: 'bg-amber-50 border-amber-200 text-amber-950 active:bg-amber-100',
-  red: 'bg-red-50 border-red-200 text-red-950 active:bg-red-100',
-  sky: 'bg-sky-50 border-sky-200 text-sky-950 active:bg-sky-100'
+  amber: 'bg-amber-50 text-amber-950 active:bg-amber-100',
+  red: 'bg-red-50 text-red-950 active:bg-red-100',
+  sky: 'bg-sky-50 text-sky-950 active:bg-sky-100'
 };
 
 const LEVEL_STYLE = {
@@ -372,7 +372,7 @@ export default function RoadAlertsModal({
 
   const quickHint = (q) => {
     if (!q.fixedZone && gps === 'locating') return 'Keresem, hol vagy…';
-    if (!q.fixedZone && !place) return 'Előbb válaszd ki, hol vagy';
+    if (!q.fixedZone && !place) return '';
     const zone = q.fixedZone || place;
     const existing = findActive(q.category, zone);
     if (!existing) return 'Új jelzés';
@@ -468,7 +468,12 @@ export default function RoadAlertsModal({
       className="fixed inset-x-0 top-0 h-[100dvh] bg-black/50 z-50 flex items-end sm:items-center justify-center pt-[calc(env(safe-area-inset-top)+0.75rem)] px-0 pb-0 sm:p-4"
     >
       <ScrollLock />
-      <div className="relative bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 shadow-2xl max-h-full flex flex-col overflow-hidden box-border">
+      <div
+        className={`relative bg-limestone w-full max-w-md rounded-t-3xl sm:rounded-3xl px-4 sm:px-5 pt-4 sm:pt-5 pb-0 shadow-2xl max-h-full flex flex-col overflow-hidden box-border ${
+          // A „Mit látsz?” lap az ablakon belül nyílik: üres Radarnál se legyen kisebb nála, ne kelljen görgetni
+          sheet ? 'min-h-[min(40rem,100%)]' : ''
+        }`}
+      >
         <div className="flex justify-between items-start gap-2 pb-3 shrink-0">
           <div>
             <h3 className="font-display font-extrabold text-xl text-[#18261F] leading-tight">
@@ -829,18 +834,18 @@ export default function RoadAlertsModal({
                         </>
                       ) : (
                         <span className="font-semibold text-[#18261F]">
-                          {gps === 'far' ? 'Most nem Szentendrén vagy. Hol láttad?' : 'Hol vagy? Válaszd ki lent.'}
+                          {gps === 'far' ? 'Most nem Szentendrén vagy. Hol láttad?' : 'Hol vagy?'}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      {gps !== 'locating' && (
+                      {gps !== 'locating' && place && (
                         <button
                           type="button"
                           onClick={() => setPlaceOpen(!placeOpen)}
                           className="text-xs font-bold text-pilis underline underline-offset-2"
                         >
-                          {placeOpen ? 'kész' : 'másik hely'}
+                          {placeOpen ? 'elrejt' : 'másik hely'}
                         </button>
                       )}
                       {!placeFromGps && gps !== 'locating' && (
@@ -861,8 +866,8 @@ export default function RoadAlertsModal({
                           key={z}
                           type="button"
                           onClick={() => choosePlace(z)}
-                          className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${
-                            z === place ? 'bg-pilis text-white border-pilis' : 'bg-limestone text-[#18261F] border-[#DFD9CE]'
+                          className={`text-xs font-semibold px-3.5 min-h-[36px] rounded-full ${
+                            z === place ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
                           }`}
                         >
                           {z}
@@ -877,11 +882,13 @@ export default function RoadAlertsModal({
                         type="button"
                         disabled={submitting || quickBlocked(q)}
                         onClick={() => handleQuick(q)}
-                        className={`text-left rounded-2xl border p-3 min-h-[5.5rem] transition active:scale-[0.97] disabled:opacity-60 ${QUICK_TONES[q.tone]}`}
+                        className={`text-left rounded-2xl p-3 min-h-[5.5rem] transition active:scale-[0.97] disabled:opacity-50 ${QUICK_TONES[q.tone]}`}
                       >
                         <div className="text-xl leading-none">{q.icon}</div>
                         <div className="font-display font-extrabold text-base mt-1.5">{q.label}</div>
-                        <div className="text-xs font-semibold opacity-80 mt-0.5 leading-snug">{quickHint(q)}</div>
+                        {quickHint(q) && (
+                          <div className="text-xs font-semibold opacity-80 mt-0.5 leading-snug">{quickHint(q)}</div>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -890,7 +897,7 @@ export default function RoadAlertsModal({
                     onClick={() => setSheet('other')}
                     className="w-full mt-2 text-sm font-bold py-3 rounded-2xl bg-limestone text-[#18261F]"
                   >
-                    Más… <span className="font-semibold text-[#5C6B62]">(lezárás, áram, víz, egyéb)</span>
+                    Más (lezárás, áram, víz…)
                   </button>
                   <p className="text-xs text-[#5C6B62] mt-2 text-center">
                     Egy koppintás és már küldjük is. 6 másodpercig visszavonhatod.
@@ -912,14 +919,14 @@ export default function RoadAlertsModal({
                   </div>
                   <h4 className="font-display font-extrabold text-lg text-[#18261F]">Mi történt?</h4>
 
-                  <div className="grid grid-cols-4 gap-1 bg-limestone p-1 rounded-xl text-xs font-bold">
+                  <div className="grid grid-cols-4 gap-1 bg-[#EFEBE3] p-1 rounded-full text-xs font-bold">
                     {RADAR_CATEGORIES.map((c) => (
                       <button
                         key={c.id}
                         type="button"
                         onClick={() => setFormCat(c.id)}
-                        className={`py-2 px-1 rounded-lg transition truncate ${
-                          formCat === c.id ? 'bg-pilis text-white shadow-sm' : 'text-[#5C6B62]'
+                        className={`min-h-[36px] px-1 rounded-full transition truncate ${
+                          formCat === c.id ? 'bg-pilis text-white' : 'text-[#5C6B62]'
                         }`}
                       >
                         {c.shortLabel}
@@ -933,8 +940,9 @@ export default function RoadAlertsModal({
                         key={z}
                         type="button"
                         onClick={() => setFormZone(z)}
-                        className={`text-xs font-semibold px-2.5 py-1.5 rounded-full border transition ${
-                          formZone === z ? 'bg-pilis-soft text-pilis border-pilis/40' : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
+                        aria-pressed={formZone === z}
+                        className={`text-xs font-semibold px-3.5 min-h-[36px] rounded-full transition ${
+                          formZone === z ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
                         }`}
                       >
                         {z}
@@ -953,7 +961,10 @@ export default function RoadAlertsModal({
                             setFormText(p.text);
                             setFormLevel(p.level);
                           }}
-                          className="text-xs font-semibold px-2.5 py-1.5 rounded-full bg-white text-[#18261F]"
+                          aria-pressed={formText === p.text}
+                          className={`text-xs font-semibold px-3.5 min-h-[36px] rounded-full transition ${
+                            formText === p.text ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#18261F]'
+                          }`}
                         >
                           {p.label}
                         </button>
@@ -965,12 +976,13 @@ export default function RoadAlertsModal({
                     value={formText}
                     onChange={(e) => setFormText(e.target.value)}
                     placeholder="Pár szó elég (pl. kidőlt fa a Dózsa Gy. úton)"
-                    className="w-full bg-limestone rounded-xl px-3 py-2.5 text-base box-border focus:outline-none focus:border-pilis"
+                    className="w-full bg-[#EFEBE3] rounded-2xl px-4 py-3 text-base box-border focus:outline-none focus:ring-2 focus:ring-pilis/30"
                   />
 
-                  <label className="flex items-center gap-2 text-xs text-[#18261F]">
+                  <label className="flex items-center gap-2.5 text-sm text-[#18261F] cursor-pointer">
                     <input
                       type="checkbox"
+                      className="w-5 h-5 rounded text-pilis focus:ring-pilis"
                       checked={formLevel === 'danger'}
                       onChange={(e) => setFormLevel(e.target.checked ? 'danger' : 'warn')}
                     />

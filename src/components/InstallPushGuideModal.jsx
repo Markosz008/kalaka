@@ -167,11 +167,9 @@ export default function InstallPushGuideModal({
         <div className="flex justify-between items-start gap-2 pb-3 shrink-0">
           <div>
             <h3 className="font-display font-extrabold text-lg text-[#18261F]">
-              {initialFocus === 'radar' ? 'Városi Radar értesítések' : 'Telefonos értesítések'}
+              Értesítések
             </h3>
-            <p className="text-xs text-[#5C6B62]">
-              Itt állíthatod be, miről jelezzen a telefonod.
-            </p>
+
           </div>
           <button
             type="button"
@@ -255,31 +253,19 @@ export default function InstallPushGuideModal({
 
           {!needsIosInstall && (
             <>
-              <div className="bg-white rounded-2xl p-3.5 space-y-3 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#18261F]">Értesítések ezen a telefonon</span>
-                  <span
-                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                      isSubscribed
-                        ? 'bg-emerald-100 text-emerald-900'
-                        : 'bg-limestone text-[#5C6B62]'
-                    }`}
-                  >
-                    {isSubscribed ? 'Aktív ✓' : 'Kikapcsolva'}
-                  </span>
-                </div>
-
-                {!isSubscribed && (
-                  <p className="text-xs text-[#5C6B62] leading-snug">
-                    Kapcsold be, és akkor is szólunk, ha a Kaláka nincs megnyitva.
-                  </p>
-                )}
-
-                {info.permission === 'denied' && (
-                  <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 text-xs text-red-900">
-                    Az értesítések le vannak tiltva ennél az oldalnál. A telefon Beállítások → Értesítések menüjében tudod újra engedélyezni.
+              <div className="bg-white rounded-2xl p-4 space-y-3 text-sm">
+                <div>
+                  <div className="font-bold text-[#18261F]">
+                    {isSubscribed ? 'Ezen az eszközön be vannak kapcsolva ✓' : 'Ezen az eszközön ki vannak kapcsolva'}
                   </div>
-                )}
+                  <p className="text-xs text-[#5C6B62] mt-0.5">
+                    {info.permission === 'denied'
+                      ? 'A böngésző letiltotta őket. A telefon vagy a böngésző beállításaiban engedélyezheted.'
+                      : isSubscribed
+                      ? 'Akkor is szólunk, ha a Kaláka nincs megnyitva.'
+                      : 'Kapcsold be, és akkor is szólunk, ha a Kaláka nincs megnyitva.'}
+                  </p>
+                </div>
 
                 {feedback && (
                   <div
@@ -294,40 +280,38 @@ export default function InstallPushGuideModal({
                 )}
 
                 {!isSubscribed ? (
+                  info.permission !== 'denied' && (
                   <button
                     type="button"
                     disabled={busy || !info.supportsPush}
                     onClick={handleEnablePush}
-                    className="w-full bg-pilis hover:bg-pilis-light disabled:opacity-60 text-white font-bold py-2.5 rounded-xl text-xs transition"
+                    className="w-full bg-pilis hover:bg-pilis-light disabled:opacity-60 text-white font-bold min-h-[44px] rounded-full text-sm transition"
                   >
-                    {busy ? 'Bekapcsolás...' : 'Értesítések bekapcsolása'}
+                    {busy ? 'Bekapcsolás…' : 'Értesítések bekapcsolása'}
                   </button>
+                  )
                 ) : (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={handleDisablePush}
-                    className="w-full bg-limestone hover:bg-red-50 text-[#5C6B62] hover:text-red-800 font-bold py-2.5 px-3 rounded-xl text-xs transition"
+                    className="text-xs font-semibold text-[#5C6B62] hover:text-red-800 underline decoration-[#DFD9CE] transition"
                   >
-                    {busy ? 'Folyamatban...' : 'Összes értesítés kikapcsolása'}
+                    {busy ? 'Folyamatban…' : 'Összes értesítés kikapcsolása'}
                   </button>
                 )}
               </div>
 
               {/* Egy dobozban, egyszerű kapcsolókkal. A Radar témái összecsukva, aki finomhangolna. */}
-              <div
-                className={`bg-white rounded-2xl p-3.5 space-y-2 text-xs border ${
-                  initialFocus === 'radar' ? 'border-pilis ring-1 ring-pilis/30' : 'border-[#DFD9CE]'
-                }`}
-              >
-                <div className="font-extrabold text-[#18261F]">Miről szóljunk?</div>
+              <div className="text-xs font-bold text-[#5C6B62] px-1 pt-1">Miről szóljunk?</div>
+              <div className={`bg-white rounded-2xl px-4 py-1.5 text-sm ${isSubscribed ? '' : 'opacity-60'}`}>
 
                 <div className="flex items-center justify-between gap-3 py-1.5">
                   <div className="min-w-0">
                     <div className="font-bold text-[#18261F]">Üzeneteim</div>
                     <div className="text-xs text-[#5C6B62]">Ha írnak neked vagy jelentkeznek a kiírásodra</div>
                   </div>
-                  <span className="shrink-0 text-xs font-bold text-pilis">Mindig</span>
+                  <span className="shrink-0 text-xs text-[#5C6B62]">mindig</span>
                 </div>
 
                 {[
@@ -363,7 +347,7 @@ export default function InstallPushGuideModal({
                       )
                   }
                 ].map((row) => (
-                  <div key={row.key} className="flex items-center justify-between gap-3 py-1.5 border-t border-[#ECE7DC]">
+                  <div key={row.key} className="flex items-center justify-between gap-3 py-2.5 border-t border-[#ECE7DC]">
                     <div className="min-w-0">
                       <div className="font-bold text-[#18261F]">{row.title}</div>
                       <div className="text-xs text-[#5C6B62]">{row.hint}</div>
@@ -390,12 +374,12 @@ export default function InstallPushGuideModal({
                 <button
                   type="button"
                   onClick={() => setShowRadarTopics((v) => !v)}
-                  className="text-xs font-bold text-pilis"
+                  className="text-xs font-bold text-pilis py-2"
                 >
                   {showRadarTopics ? 'Radar-témák ▴' : 'Radar-témák egyenként ▾'}
                 </button>
                 {showRadarTopics && (
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 pb-3">
                     {RADAR_CATEGORIES.map((c) => {
                       const on = selectedCats.includes(c.id);
                       return (
@@ -403,30 +387,28 @@ export default function InstallPushGuideModal({
                           key={c.id}
                           type="button"
                           onClick={() => handleToggleCategory(c.id)}
-                          className={`py-2 px-2.5 rounded-xl border text-left font-bold text-xs flex items-center justify-between transition ${
-                            on
-                              ? 'bg-pilis-soft text-pilis border-pilis/40'
-                              : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
+                          aria-pressed={on}
+                          className={`px-3.5 min-h-[36px] rounded-full font-bold text-xs transition ${
+                            on ? 'bg-pilis text-white' : 'bg-[#EFEBE3] text-[#5C6B62]'
                           }`}
                         >
-                          <span>{c.label}</span>
-                          <span>{on ? '✓' : '+'}</span>
+                          {on ? '✓ ' : ''}
+                          {c.label}
                         </button>
                       );
                     })}
                   </div>
                 )}
 
-                {!isSubscribed && (
-                  <p className="text-xs font-semibold text-pilis">
-                    A beállítások akkor lépnek életbe, ha fent bekapcsolod az értesítéseket.
-                  </p>
-                )}
               </div>
+              {!isSubscribed && (
+                <p className="text-xs text-[#5C6B62] px-1">Ezek akkor lépnek életbe, ha fent bekapcsolod az értesítéseket.</p>
+              )}
             </>
           )}
 
-          {!info.isStandalone && (
+          {/* Ha fent már ott a telefonnak szóló útmutató, ezt nem ismételjük meg (gépen ez az egyetlen) */}
+          {!info.isStandalone && !needsIosInstall && !info.isAndroid && (
           <div className="bg-white rounded-2xl p-3 text-xs">
             <button
               type="button"
