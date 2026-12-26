@@ -38,6 +38,13 @@ export function useLiveData({
   const [personalRoutines, setPersonalRoutines] = useState(() => getPersonalRoutines(null));
   const [savedPlaces, setSavedPlaces] = useState(() => getSavedPlaces(null));
   const [incomingToast, setIncomingToast] = useState(null);
+
+  // Az üzenet-értesítés 6 mp után magától eltűnik; az Üzenet fülön a jelvény megmarad
+  useEffect(() => {
+    if (!incomingToast) return undefined;
+    const t = setTimeout(() => setIncomingToast(null), 6000);
+    return () => clearTimeout(t);
+  }, [incomingToast]);
   const [hiddenAgreementIds, setHiddenAgreementIds] = useState([]);
 
   const notifiedMsgKeysRef = useRef(new Set());

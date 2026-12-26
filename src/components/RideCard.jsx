@@ -102,27 +102,10 @@ export default function RideCard({
             {ride.depart_time || ride.time_label}
           </span>
 
-          <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EFEBE3] text-[#18261F]">
+          <span className="text-sm font-bold text-[#18261F]">
             {ride.date_label || 'Ma'}
           </span>
 
-          <span
-            className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-              isFull
-                ? 'bg-[#ECE7DC] text-[#4A5850]'
-                : isAsk
-                ? 'bg-terracotta text-white'
-                : 'bg-pilis-soft text-pilis'
-            }`}
-          >
-            {isFull
-              ? isAsk
-                ? 'Megvan a sofőr'
-                : 'Betelt'
-              : isAsk
-              ? `Utat keres • ${ride.initial_seats || ride.seats || 1} utas`
-              : `${ride.seats} szabad hely`}
-          </span>
         </div>
 
         <button
@@ -146,6 +129,22 @@ export default function RideCard({
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-terracotta shrink-0" />
           <span className="font-bold text-[#18261F]">{displayDest}</span>
+        </div>
+        <div className="pl-[1.125rem] pt-0.5">
+      <span
+        className={`block text-sm font-semibold ${
+          isFull ? 'text-[#4A5850]' : isAsk ? 'text-terracotta' : 'text-pilis'
+        }`}
+      >
+
+        {isFull
+          ? isAsk
+            ? 'Megvan a sofőr'
+            : 'Betelt'
+          : isAsk
+          ? `Utat keres • ${ride.initial_seats || ride.seats || 1} utas`
+          : `${ride.seats} szabad hely`}
+      </span>
         </div>
       </div>
 
@@ -177,33 +176,24 @@ export default function RideCard({
       )}
 
       {!isAsk && Array.isArray(ride.stops) && ride.stops.length > 0 && (
-        <div className="mt-3 pt-2.5 border-t border-[#ECE7DC]">
-          <div className="text-xs font-bold text-[#4A5850] mb-1.5">
-            {/* A saját útnál nincs mit kiválasztani, ott csak tájékoztató lista */}
-            {isOwnRide ? 'Útba eső megállók:' : 'Útba eső megállók (válassz felszállópontot):'}
-          </div>
+        isOwnRide ? (
+          // A saját útnál nincs mit kiválasztani: egy halvány sor elég
+          <p className="mt-2 text-xs text-[#4A5850] truncate">
+            Útba esik: {ride.stops.map((st) => `${st.time ? `${st.time} ` : ''}${st.name}`).join(', ')}
+          </p>
+        ) : (
+        <div className="mt-3">
+          <div className="text-xs font-semibold text-[#4A5850] mb-1.5">Hol szállnál fel?</div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {ride.stops.map((st, idx) => {
-              if (isOwnRide) {
-                return (
-                  <span
-                    key={`${st.name}-${idx}`}
-                    className="shrink-0 text-xs px-3 py-1.5 rounded-lg bg-limestone text-[#4A5850]"
-                  >
-                    {st.time} {st.name}
-                  </span>
-                );
-              }
               const active = selectedStop?.name === st.name;
               return (
                 <button
                   key={`${st.name}-${idx}`}
                   type="button"
                   onClick={() => setSelectedStop(st)}
-                  className={`shrink-0 text-xs px-3 py-1.5 rounded-lg border transition ${
-                    active
-                      ? 'bg-pilis text-white border-pilis font-bold'
-                      : 'bg-limestone text-[#18261F] border-[#DFD9CE] [@media(hover:hover)]:hover:border-pilis'
+                  className={`shrink-0 text-xs px-3 min-h-[36px] rounded-full transition ${
+                    active ? 'bg-pilis text-white font-bold' : 'bg-[#EFEBE3] text-[#18261F]'
                   }`}
                 >
                   {st.time} {st.name}
@@ -212,6 +202,7 @@ export default function RideCard({
             })}
           </div>
         </div>
+        )
       )}
 
       <div className="mt-3.5 pt-2.5 border-t border-[#ECE7DC] flex items-center justify-between gap-2">
@@ -258,7 +249,7 @@ export default function RideCard({
                   </span>
                 )}
               </div>
-              {remainingLabel && (
+              {remainingLabel && !isOwnRide && (
                 <div className="text-[0.6875rem] text-[#4A5850]">
                   {remainingLabel}
                 </div>

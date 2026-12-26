@@ -900,10 +900,10 @@ export default function App() {
               setIncomingToast(null);
             }
           }}
-          className="fixed top-[calc(env(safe-area-inset-top)+0.75rem)] left-3 right-3 max-w-md mx-auto z-50 bg-[#18261F] text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-400/40 flex items-center justify-between gap-3 cursor-pointer"
+          className="fixed top-[calc(env(safe-area-inset-top)+0.75rem)] left-3 right-3 max-w-md mx-auto z-50 bg-[#18261F] text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3 cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-terracotta animate-ping shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-terracotta shrink-0" />
             <div className="min-w-0">
               <div className="text-[0.6875rem] font-bold text-emerald-300">
                 Új üzenet érkezett
