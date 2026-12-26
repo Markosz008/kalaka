@@ -104,7 +104,7 @@ export default function BetaGateModal({
           <KalakaLogo className="w-16 h-16 transform hover:scale-105 transition duration-300" />
         </div>
         <div className="text-center space-y-1.5">
-          <div className="inline-block text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-3 py-1 rounded-full">
+          <div className="inline-block text-xs font-bold text-pilis bg-pilis-soft px-3 py-1 rounded-full">
             Zárt agglomerációs próbaidőszak
           </div>
           <h1 className="font-display font-extrabold text-2xl text-[#18261F]">
@@ -132,7 +132,7 @@ export default function BetaGateModal({
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
-            className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base font-mono uppercase text-center tracking-wider focus:outline-none focus:border-pilis box-border"
+            className="w-full bg-limestone rounded-xl px-3.5 py-2.5 text-base font-mono uppercase text-center tracking-wider focus:outline-none focus:border-pilis box-border"
           />
 
           {errorMsg && (
@@ -159,7 +159,7 @@ export default function BetaGateModal({
             <button
               type="button"
               onClick={() => onOpenAuth('login')}
-              className="w-full bg-limestone hover:bg-[#ECE7DC] text-[#18261F] font-bold py-2.5 rounded-xl text-xs border border-[#DFD9CE] transition"
+              className="w-full bg-limestone hover:bg-[#ECE7DC] text-[#18261F] font-bold py-2.5 rounded-xl text-xs transition"
             >
               Már van fiókom, belépek
             </button>
@@ -167,7 +167,7 @@ export default function BetaGateModal({
             <button
               type="button"
               onClick={handleSignOut}
-              className="w-full bg-limestone hover:bg-[#ECE7DC] text-[#5C6B62] font-bold py-2.5 rounded-xl text-xs border border-[#DFD9CE] transition"
+              className="w-full bg-limestone hover:bg-[#ECE7DC] text-[#5C6B62] font-bold py-2.5 rounded-xl text-xs transition"
             >
               Kijelentkezés
             </button>
@@ -185,7 +185,7 @@ export default function BetaGateModal({
           <button
             type="button"
             onClick={onOpenLegalModal}
-            className="text-[0.6875rem] text-[#5C6B62] hover:text-[#18261F] underline"
+            className="text-xs text-[#5C6B62] hover:text-[#18261F] underline"
           >
             ÁSZF, Adatkezelési tájékoztató és Impresszum
           </button>

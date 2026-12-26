@@ -69,7 +69,7 @@ export default function ProActionCard({
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            className="shrink-0 text-[0.6875rem] font-bold text-[#5C6B62]"
+            className="shrink-0 text-xs font-bold text-[#5C6B62]"
           >
             Később
           </button>
@@ -82,7 +82,7 @@ export default function ProActionCard({
                 key={tag}
                 type="button"
                 onClick={() => setTags((prev) => (on ? prev.filter((t) => t !== tag) : [...prev, tag]))}
-                className={`text-[0.6875rem] font-bold px-2.5 py-1 rounded-full border transition ${
+                className={`text-xs font-bold px-2.5 py-1 rounded-full border transition ${
                   on ? 'bg-pilis text-white border-pilis' : 'bg-white text-[#18261F] border-[#DFD9CE]'
                 }`}
               >
@@ -97,7 +97,7 @@ export default function ProActionCard({
           onChange={(e) => setNote(e.target.value)}
           maxLength={500}
           placeholder="Egy mondat a munkáról (nem kötelező)"
-          className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-base box-border"
+          className="w-full bg-white rounded-xl px-3 py-2 text-base box-border"
         />
         <button
           type="button"

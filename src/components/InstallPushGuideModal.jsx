@@ -169,7 +169,7 @@ export default function InstallPushGuideModal({
             <h3 className="font-display font-extrabold text-lg text-[#18261F]">
               {initialFocus === 'radar' ? 'Városi Radar értesítések' : 'Telefonos értesítések'}
             </h3>
-            <p className="text-[0.6875rem] text-[#5C6B62]">
+            <p className="text-xs text-[#5C6B62]">
               Itt állíthatod be, miről jelezzen a telefonod.
             </p>
           </div>
@@ -199,12 +199,12 @@ export default function InstallPushGuideModal({
               <div className="font-extrabold text-[#18261F]">
                 iPhone-on 3 lépés az értesítésekhez
               </div>
-              <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
+              <p className="text-xs text-[#5C6B62] leading-snug">
                 Az Apple csak a főképernyőre kitett alkalmazásból engedi az értesítéseket:
               </p>
               <ol className="space-y-2 text-[#18261F]">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                     1
                   </span>
                   <span>
@@ -212,7 +212,7 @@ export default function InstallPushGuideModal({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                     2
                   </span>
                   <span>
@@ -220,7 +220,7 @@ export default function InstallPushGuideModal({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                     3
                   </span>
                   <span>
@@ -245,7 +245,7 @@ export default function InstallPushGuideModal({
                   Kaláka hozzáadása a főképernyőhöz
                 </button>
               ) : (
-                <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
+                <p className="text-xs text-[#5C6B62] leading-snug">
                   Chrome-ban nyomj a jobb felső <strong>⋮</strong> menüre, majd válaszd az{' '}
                   <strong>Alkalmazás telepítése</strong> vagy <strong>Hozzáadás a kezdőképernyőhöz</strong> opciót.
                 </p>
@@ -259,7 +259,7 @@ export default function InstallPushGuideModal({
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-[#18261F]">Értesítések ezen a telefonon</span>
                   <span
-                    className={`text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                       isSubscribed
                         ? 'bg-emerald-100 text-emerald-900'
                         : 'bg-limestone text-[#5C6B62]'
@@ -270,20 +270,20 @@ export default function InstallPushGuideModal({
                 </div>
 
                 {!isSubscribed && (
-                  <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
+                  <p className="text-xs text-[#5C6B62] leading-snug">
                     Kapcsold be, és akkor is szólunk, ha a Kaláka nincs megnyitva.
                   </p>
                 )}
 
                 {info.permission === 'denied' && (
-                  <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 text-[0.6875rem] text-red-900">
+                  <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 text-xs text-red-900">
                     Az értesítések le vannak tiltva ennél az oldalnál. A telefon Beállítások → Értesítések menüjében tudod újra engedélyezni.
                   </div>
                 )}
 
                 {feedback && (
                   <div
-                    className={`rounded-xl p-2.5 text-[0.6875rem] font-semibold ${
+                    className={`rounded-xl p-2.5 text-xs font-semibold ${
                       feedback.type === 'ok'
                         ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
                         : 'bg-red-50 text-red-900 border border-red-200'
@@ -307,7 +307,7 @@ export default function InstallPushGuideModal({
                     type="button"
                     disabled={busy}
                     onClick={handleDisablePush}
-                    className="w-full bg-limestone hover:bg-red-50 text-[#5C6B62] hover:text-red-800 border border-[#DFD9CE] font-bold py-2.5 px-3 rounded-xl text-xs transition"
+                    className="w-full bg-limestone hover:bg-red-50 text-[#5C6B62] hover:text-red-800 font-bold py-2.5 px-3 rounded-xl text-xs transition"
                   >
                     {busy ? 'Folyamatban...' : 'Összes értesítés kikapcsolása'}
                   </button>
@@ -325,9 +325,9 @@ export default function InstallPushGuideModal({
                 <div className="flex items-center justify-between gap-3 py-1.5">
                   <div className="min-w-0">
                     <div className="font-bold text-[#18261F]">Üzeneteim</div>
-                    <div className="text-[0.6875rem] text-[#5C6B62]">Ha írnak neked vagy jelentkeznek a kiírásodra</div>
+                    <div className="text-xs text-[#5C6B62]">Ha írnak neked vagy jelentkeznek a kiírásodra</div>
                   </div>
-                  <span className="shrink-0 text-[0.6875rem] font-bold text-pilis">Mindig</span>
+                  <span className="shrink-0 text-xs font-bold text-pilis">Mindig</span>
                 </div>
 
                 {[
@@ -366,7 +366,7 @@ export default function InstallPushGuideModal({
                   <div key={row.key} className="flex items-center justify-between gap-3 py-1.5 border-t border-[#ECE7DC]">
                     <div className="min-w-0">
                       <div className="font-bold text-[#18261F]">{row.title}</div>
-                      <div className="text-[0.6875rem] text-[#5C6B62]">{row.hint}</div>
+                      <div className="text-xs text-[#5C6B62]">{row.hint}</div>
                     </div>
                     <button
                       type="button"
@@ -390,7 +390,7 @@ export default function InstallPushGuideModal({
                 <button
                   type="button"
                   onClick={() => setShowRadarTopics((v) => !v)}
-                  className="text-[0.6875rem] font-bold text-pilis"
+                  className="text-xs font-bold text-pilis"
                 >
                   {showRadarTopics ? 'Radar-témák ▴' : 'Radar-témák egyenként ▾'}
                 </button>
@@ -403,7 +403,7 @@ export default function InstallPushGuideModal({
                           key={c.id}
                           type="button"
                           onClick={() => handleToggleCategory(c.id)}
-                          className={`py-2 px-2.5 rounded-xl border text-left font-bold text-[0.6875rem] flex items-center justify-between transition ${
+                          className={`py-2 px-2.5 rounded-xl border text-left font-bold text-xs flex items-center justify-between transition ${
                             on
                               ? 'bg-pilis-soft text-pilis border-pilis/40'
                               : 'bg-limestone text-[#5C6B62] border-[#DFD9CE]'
@@ -418,7 +418,7 @@ export default function InstallPushGuideModal({
                 )}
 
                 {!isSubscribed && (
-                  <p className="text-[0.6875rem] font-semibold text-pilis">
+                  <p className="text-xs font-semibold text-pilis">
                     A beállítások akkor lépnek életbe, ha fent bekapcsolod az értesítéseket.
                   </p>
                 )}
@@ -439,7 +439,7 @@ export default function InstallPushGuideModal({
 
             {showOtherGuide && (
               <div className="mt-2.5 space-y-2.5">
-                <div className="grid grid-cols-2 gap-1 bg-limestone p-1 rounded-lg text-[0.6875rem] font-bold">
+                <div className="grid grid-cols-2 gap-1 bg-limestone p-1 rounded-lg text-xs font-bold">
                   <button
                     type="button"
                     onClick={() => setGuideTab('ios')}
@@ -461,14 +461,14 @@ export default function InstallPushGuideModal({
                 </div>
 
                 {guideTab === 'ios' ? (
-                  <ol className="space-y-1.5 text-[0.6875rem] text-[#2A3A31] list-decimal pl-4">
+                  <ol className="space-y-1.5 text-xs text-[#2A3A31] list-decimal pl-4">
                     <li>Nyisd meg a Kalákát Safariban (ne a Facebookon belül).</li>
                     <li>Koppints alul a <strong>Megosztás</strong> ikonra (négyzet felfelé nyíllal).</li>
                     <li>Válaszd a <strong>Főképernyőhöz adás</strong> gombot, majd a <strong>Hozzáadás</strong>-t.</li>
                     <li>Indítsd el az új Kaláka ikonról, és kapcsold be a Radarban az értesítéseket.</li>
                   </ol>
                 ) : (
-                  <ol className="space-y-1.5 text-[0.6875rem] text-[#2A3A31] list-decimal pl-4">
+                  <ol className="space-y-1.5 text-xs text-[#2A3A31] list-decimal pl-4">
                     <li>Nyisd meg a Kalákát Chrome-ban.</li>
                     <li>Koppints a jobb felső <strong>⋮</strong> menüre, majd az <strong>Alkalmazás telepítése</strong> pontra.</li>
                     <li>Nyisd meg az ikonról, majd a Radar ablakban nyomj az <strong>Értesítések bekapcsolása</strong> gombra.</li>

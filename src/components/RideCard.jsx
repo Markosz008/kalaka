@@ -244,13 +244,13 @@ export default function RideCard({
                   <span className="text-[#4A5850]">• {ride.author_zone}</span>
                 )}
                 {totalHelps > 0 && (
-                  <span className="text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
                     ♥ {totalHelps}
                   </span>
                 )}
               </div>
               {remainingLabel && !isOwnRide && (
-                <div className="text-[0.6875rem] text-[#4A5850]">
+                <div className="text-xs text-[#4A5850]">
                   {remainingLabel}
                 </div>
               )}
@@ -312,7 +312,7 @@ export default function RideCard({
       </div>
 
       {isRecurring && !isOwnRide && !hasExistingAgreement && (
-        <p className="mt-1.5 text-right text-[0.6875rem] text-[#5C6B62]">
+        <p className="mt-1.5 text-right text-xs text-[#5C6B62]">
           Csak erre az egy útra jelentkezel, a többi napot külön beszélitek meg.
         </p>
       )}

@@ -95,6 +95,7 @@ export function usePostCrud({
   const [newValidMins, setNewValidMins] = useState(720);
   const [newNote, setNewNote] = useState('');
   const [newMinHearts, setNewMinHearts] = useState(0);
+  const [newFavorZone, setNewFavorZone] = useState(null);
   const [showModalAdvanced, setShowModalAdvanced] = useState(false);
 
   const handlePublishInlineRide = async (e) => {
@@ -226,7 +227,10 @@ export function usePostCrud({
     setNewFrom(cleanTitle);
     setNewNote(favor.description || '');
     setNewMinHearts(favor.min_favor_hearts || 0);
-    setNewValidMins(1440);
+    setNewValidMins(
+      favor.expires_at ? Math.max(60, Math.round((new Date(favor.expires_at).getTime() - Date.now()) / 60000)) : 1440
+    );
+    setNewFavorZone(favor.zone || null);
     setShowModalAdvanced(Boolean(favor.min_favor_hearts > 0));
     setShowNewModal(true);
   };
@@ -249,7 +253,7 @@ export function usePostCrud({
       const favPayload = {
         title: `${prefix}${rawClean}`,
         description: newNote.trim(),
-        zone: profile.zone || 'Pismány',
+        zone: newFavorZone || profile.zone || 'Pismány',
         min_favor_hearts: Number(newMinHearts) || 0,
         expires_at: expIso
       };
@@ -334,6 +338,7 @@ export function usePostCrud({
     const wasEditing = Boolean(editingItemId);
     setShowNewModal(false);
     setEditingItemId(null);
+    setNewFavorZone(null);
     setNewFrom('');
     setNewTo('');
     setNewNote('');
@@ -395,6 +400,8 @@ export function usePostCrud({
     setNewNote,
     newMinHearts,
     setNewMinHearts,
+    newFavorZone,
+    setNewFavorZone,
     showModalAdvanced,
     setShowModalAdvanced,
     handlePublishInlineRide,

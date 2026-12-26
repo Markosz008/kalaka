@@ -38,7 +38,7 @@ export default function RidePushBanner({ userId, pushEnabled, onEnable }) {
     <div className="bg-pilis-soft/70 border border-pilis/20 rounded-2xl p-3 flex items-center gap-3">
       <div className="min-w-0 flex-1">
         <div className="text-xs font-extrabold text-[#18261F]">Nem kapsz értesítést új fuvarról</div>
-        <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
+        <p className="text-xs text-[#5C6B62] leading-snug">
           {needsInstall
             ? 'Tedd ki a Kalákát a főképernyőre, és szólunk, ha valaki arra megy, amerre te.'
             : 'Kapcsold be, és szólunk, ha valaki arra megy, amerre te.'}

@@ -29,13 +29,14 @@ export default function AgreementChatHeader({
 }) {
   return (
     <>
-      <div className="bg-white px-3.5 py-2.5 border-b border-[#DFD9CE] space-y-2">
+      <div className="bg-white px-3.5 py-2.5 border-b border-[#ECE7DC] space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={onClose}
-              className="text-2xl font-bold text-[#18261F] px-1 shrink-0 leading-none"
+              aria-label="Vissza az üzenetekhez"
+              className="w-10 h-10 -ml-1 grid place-items-center text-2xl font-bold text-[#18261F] shrink-0 leading-none rounded-full hover:bg-[#EFEBE3]"
             >
               ‹
             </button>
@@ -63,7 +64,7 @@ export default function AgreementChatHeader({
                 <div className="font-bold text-sm text-[#18261F] truncate">
                   {liveAgr.partner_name}
                 </div>
-                <div className="text-[0.6875rem] text-[#5C6B62] truncate">
+                <div className="text-xs text-[#5C6B62] truncate">
                   {liveAgr.title}
                   {liveAgr.pickup_stop_name ? ` • ${liveAgr.pickup_stop_name}` : ''}
                 </div>
@@ -71,13 +72,6 @@ export default function AgreementChatHeader({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-xs font-bold text-[#5C6B62] hover:text-black bg-limestone px-2.5 py-1.5 rounded-lg shrink-0"
-          >
-            Bezárás ✕
-          </button>
         </div>
 
         {(liveAgr.car_info ||
@@ -87,7 +81,7 @@ export default function AgreementChatHeader({
           <div className="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-[#ECE7DC]">
             <div className="flex items-center gap-1.5 flex-wrap">
               {liveAgr.car_info && (
-                <span className="text-[0.6875rem] font-bold bg-[#ECE7DC] text-[#18261F] px-2.5 py-1 rounded-full">
+                <span className="text-xs font-bold bg-[#ECE7DC] text-[#18261F] px-2.5 py-1 rounded-full">
                   {liveAgr.car_info}
                 </span>
               )}
@@ -99,7 +93,7 @@ export default function AgreementChatHeader({
                     setCarDraft(liveAgr.car_info || '');
                     setEditingCar(true);
                   }}
-                  className="text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-2.5 py-1 rounded-full hover:bg-pilis hover:text-white transition"
+                  className="text-xs font-bold text-pilis bg-pilis-soft px-2.5 py-1 rounded-full hover:bg-pilis hover:text-white transition"
                 >
                   {liveAgr.car_info ? 'Autó módosítása' : '+ Autó megadása'}
                 </button>
@@ -111,7 +105,7 @@ export default function AgreementChatHeader({
                   type="button"
                   disabled={busy}
                   onClick={onCancelAgreement}
-                  className="text-[0.6875rem] font-bold text-[#5C6B62] hover:text-red-700 bg-limestone px-2.5 py-1 rounded-lg border border-[#DFD9CE]"
+                  className="text-xs font-bold text-[#5C6B62] hover:text-red-700 bg-limestone px-2.5 py-1 rounded-lg"
                 >
                   Lemondás
                 </button>
@@ -120,7 +114,7 @@ export default function AgreementChatHeader({
                 <button
                   type="button"
                   onClick={onReport}
-                  className="text-[0.6875rem] font-bold text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg"
+                  className="text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg"
                 >
                   Jelentés
                 </button>
@@ -140,7 +134,7 @@ export default function AgreementChatHeader({
             value={carDraft}
             onChange={(e) => setCarDraft(e.target.value)}
             placeholder="Milyen autóval mész? (pl. Kék kombi)"
-            className="flex-1 min-w-0 bg-white border border-[#DFD9CE] rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-pilis"
+            className="flex-1 min-w-0 bg-white rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-pilis"
           />
           <button
             type="submit"
@@ -152,7 +146,7 @@ export default function AgreementChatHeader({
           <button
             type="button"
             onClick={() => setEditingCar(false)}
-            className="bg-white text-[#5C6B62] border border-[#DFD9CE] font-bold text-xs px-2.5 py-1.5 rounded-xl shrink-0"
+            className="bg-white text-[#5C6B62] font-bold text-xs px-2.5 py-1.5 rounded-xl shrink-0"
           >
             ✕
           </button>

@@ -1,41 +1,39 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { VALIDITY_OPTIONS } from '../constants/szentendreData.js';
+import { FavorModeTabs, FavorExpirySlider, FavorZonePicker, useAutoFavorExpiry } from './FavorComposerFields.jsx';
 
 const PLACEHOLDERS_ASK = [
-  'Pl. Kölcsönkérnék egy magasabb létrát ma délutánra...',
-  'Pl. Valaki be tudna ugrani a patikába a belvárosban?',
-  'Pl. Keresek 8-as imbuszkulcsot vagy fúrót 1 órára...'
+  'Pl. Kölcsönkérnék egy létrát ma délutánra',
+  'Pl. Valaki be tudna ugrani a patikába?',
+  'Pl. Keresek fúrót 1 órára'
 ];
 
 const PLACEHOLDERS_OFFER = [
-  'Pl. Megmaradt 10 tő paradicsompalánta, szívesen odaadom...',
-  'Pl. Délután megyek a belvárosba, elhozok csomagot...',
-  'Pl. Van egy szabad utánfutóm hétvégére, ha valakinek kell...'
+  'Pl. Megmaradt 10 tő paradicsompalánta',
+  'Pl. Délután megyek a belvárosba, elhozok csomagot',
+  'Pl. Hétvégére kölcsönadom az utánfutómat'
 ];
 
-export default function KalakaQuickComposer({
-  userZone = 'Pismány',
-  onSubmitFavor,
-  prefill = null
-}) {
+// A Kaláka fül kiírója. Amíg üres, csak a mező látszik; gépeléskor nyílik ki a lejárat és a közzététel.
+export default function KalakaQuickComposer({ userZone = 'Pismány', onSubmitFavor, prefill = null }) {
   const [mode, setMode] = useState('ask');
   const [title, setTitle] = useState('');
-  const [showMore, setShowMore] = useState(false);
   const [note, setNote] = useState('');
+  const [showNote, setShowNote] = useState(false);
+  const [zone, setZone] = useState(userZone);
   const [validMins, setValidMins] = useState(1440);
-  const [minHearts, setMinHearts] = useState(0);
   const [saving, setSaving] = useState(false);
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
   const titleInputRef = useRef(null);
+  const { hint, onManualChange, reset } = useAutoFavorExpiry({ mode, title, validMins, setValidMins });
+
+  useEffect(() => setZone(userZone), [userZone]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setPlaceholderIdx((i) => (i + 1) % 3);
-    }, 5000);
+    const timer = setInterval(() => setPlaceholderIdx((i) => (i + 1) % 3), 5000);
     return () => clearInterval(timer);
   }, []);
 
-  // Példa-kérés kiválasztásakor kitöltjük a mezőt (a felhasználó még átírhatja, mielőtt közzéteszi).
+  // Példa kiválasztásakor kitöltjük a mezőt (még átírható, mielőtt közzéteszi)
   useEffect(() => {
     if (!prefill?.title) return;
     setMode(prefill.mode === 'offer' ? 'offer' : 'ask');
@@ -43,16 +41,13 @@ export default function KalakaQuickComposer({
     requestAnimationFrame(() => titleInputRef.current?.focus({ preventScroll: true }));
   }, [prefill]);
 
-  const currentPlaceholder =
-    mode === 'offer'
-      ? PLACEHOLDERS_OFFER[placeholderIdx]
-      : PLACEHOLDERS_ASK[placeholderIdx];
+  const placeholder = (mode === 'offer' ? PLACEHOLDERS_OFFER : PLACEHOLDERS_ASK)[placeholderIdx];
+  const expanded = title.trim().length > 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const clean = title.trim();
     if (!clean || saving) return;
-
     setSaving(true);
     try {
       const prefix = mode === 'offer' ? '[Felajánlás] ' : '[Kérés] ';
@@ -60,13 +55,14 @@ export default function KalakaQuickComposer({
         title: `${prefix}${clean}`,
         description: note.trim(),
         validMins: Number(validMins) || 1440,
-        minHearts: Number(minHearts) || 0
+        minHearts: 0,
+        zone
       });
       if (ok) {
         setTitle('');
         setNote('');
-        setMinHearts(0);
-        setShowMore(false);
+        setShowNote(false);
+        reset();
       }
     } finally {
       setSaving(false);
@@ -74,117 +70,52 @@ export default function KalakaQuickComposer({
   };
 
   return (
-    <form
-      id="kalaka-composer"
-      onSubmit={handleSubmit}
-      className="bg-white rounded-2xl p-3.5 shadow-sm space-y-2.5"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex bg-[#EFEBE3] p-1 rounded-xl text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setMode('ask')}
-            className={`px-3 py-1 rounded-lg transition ${
-              mode === 'ask'
-                ? 'bg-pilis text-white shadow-sm'
-                : 'text-[#5C6B62]'
-            }`}
-          >
-            Segítséget kérek
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('offer')}
-            className={`px-3 py-1 rounded-lg transition ${
-              mode === 'offer'
-                ? 'bg-pilis text-white shadow-sm'
-                : 'text-[#5C6B62]'
-            }`}
-          >
-            Felajánlok
-          </button>
+    <form id="kalaka-composer" onSubmit={handleSubmit} className="bg-white rounded-2xl p-3.5 shadow-sm space-y-3">
+      <FavorModeTabs mode={mode} onChange={setMode} />
+
+      <input
+        type="text"
+        ref={titleInputRef}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder={placeholder}
+        aria-label={mode === 'offer' ? 'Mit ajánlasz fel?' : 'Miben kérsz segítséget?'}
+        className="w-full bg-[#EFEBE3] rounded-2xl px-4 py-3 text-base text-[#18261F] placeholder:text-[#7A867E] focus:outline-none focus:ring-2 focus:ring-pilis/30"
+      />
+
+      {expanded && (
+        <div className="bg-[#F5F2EB] rounded-2xl">
+          <FavorExpirySlider validMins={validMins} onChange={onManualChange} hint={hint} />
         </div>
+      )}
 
-        <span className="text-[0.6875rem] font-semibold text-[#5C6B62] truncate">
-          📍 {userZone}
-        </span>
-      </div>
-
-      <div className="flex gap-2">
+      {expanded && showNote && (
         <input
           type="text"
-          ref={titleInputRef}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder={currentPlaceholder}
-          className="flex-1 min-w-0 bg-[#EFEBE3] focus:border-pilis rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#18261F] placeholder:text-[#7A867E] focus:outline-none"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Részletek (mikor, hol érdemes átvenni)"
+          className="w-full bg-[#EFEBE3] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pilis/30"
         />
+      )}
+
+      <div className="flex items-center justify-between gap-2">
+        <FavorZonePicker zone={zone} onChange={setZone} />
+        {expanded && !showNote && (
+          <button type="button" onClick={() => setShowNote(true)} className="text-xs font-bold text-pilis px-1">
+            + Részletek
+          </button>
+        )}
+      </div>
+
+      {expanded && (
         <button
           type="submit"
-          disabled={!title.trim() || saving}
-          className="shrink-0 bg-pilis hover:bg-pilis-light disabled:opacity-40 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition active:scale-95"
+          disabled={saving}
+          className="w-full bg-pilis hover:bg-pilis-light text-white font-bold min-h-[48px] rounded-full text-sm transition active:scale-[0.98]"
         >
-          {saving ? '...' : 'Kiírom'}
+          {saving ? 'Közzététel…' : 'Közzététel'}
         </button>
-      </div>
-
-      <div className="flex items-center justify-between text-[0.6875rem]">
-        <button
-          type="button"
-          onClick={() => setShowMore((v) => !v)}
-          className="font-bold text-[#5C6B62] hover:text-pilis"
-        >
-          {showMore ? 'Kevesebb opció ▴' : 'Részletek, időtartam vagy feltétel ▾'}
-        </button>
-        <span className="text-[#7A867E]">
-          {VALIDITY_OPTIONS.find((o) => o.minutes === Number(validMins))?.label || '24 óráig'}
-        </span>
-      </div>
-
-      {showMore && (
-        <div className="pt-2 border-t border-[#ECE7DC] space-y-2.5">
-          <input
-            type="text"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Rövid részletek (mikor, pontosan hol érdemes átvenni)..."
-            className="w-full bg-[#EFEBE3] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-pilis"
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="bg-[#EFEBE3] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#18261F]">Érvényesség</span>
-              <select
-                value={validMins}
-                onChange={(e) => setValidMins(Number(e.target.value))}
-                className="text-xs font-bold text-pilis bg-[#EFEBE3] px-2 py-1 rounded-lg"
-              >
-                {VALIDITY_OPTIONS.map((opt) => (
-                  <option key={opt.minutes} value={opt.minutes}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="bg-[#EFEBE3] rounded-xl px-3 py-2 space-y-1">
-              <div className="flex items-center justify-between text-[0.6875rem]">
-                <span className="font-bold text-[#18261F]">Ki jelentkezhet?</span>
-                <span className="font-bold text-pilis">
-                  {Number(minHearts) === 0 ? 'Bárki' : `Min. ${minHearts} visszaigazolt segítség`}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="10"
-                value={minHearts}
-                onChange={(e) => setMinHearts(Number(e.target.value))}
-                className="w-full accent-pilis"
-              />
-            </div>
-          </div>
-        </div>
       )}
     </form>
   );

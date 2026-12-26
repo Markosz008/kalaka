@@ -485,6 +485,8 @@ export default function App() {
     setNewNote,
     newMinHearts,
     setNewMinHearts,
+    newFavorZone,
+    setNewFavorZone,
     showModalAdvanced,
     setShowModalAdvanced,
     handlePublishInlineRide,
@@ -905,7 +907,7 @@ export default function App() {
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-terracotta shrink-0" />
             <div className="min-w-0">
-              <div className="text-[0.6875rem] font-bold text-emerald-300">
+              <div className="text-xs font-bold text-emerald-300">
                 Új üzenet érkezett
               </div>
               <div className="text-xs font-medium truncate">
@@ -1125,7 +1127,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowLegalModal(true)}
-            className="text-[0.6875rem] font-semibold text-[#7A867E] hover:text-pilis underline decoration-[#DFD9CE] underline-offset-2"
+            className="text-xs font-semibold text-[#7A867E] hover:text-pilis underline decoration-[#DFD9CE] underline-offset-2"
           >
             ÁSZF, felelősségkizárás, sütik és adatkezelés (GDPR)
           </button>
@@ -1203,11 +1205,15 @@ export default function App() {
         setNewValidMins={setNewValidMins}
         newMinHearts={newMinHearts}
         setNewMinHearts={setNewMinHearts}
+        newFavorZone={newFavorZone}
+        setNewFavorZone={setNewFavorZone}
+        defaultZone={profile?.zone || 'Pismány'}
         showModalAdvanced={showModalAdvanced}
         setShowModalAdvanced={setShowModalAdvanced}
         onClose={() => {
           setShowNewModal(false);
           setEditingItemId(null);
+          setNewFavorZone(null);
         }}
         onSubmit={handleSaveModalPost}
       />

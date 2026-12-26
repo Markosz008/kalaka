@@ -332,9 +332,10 @@ export default function UserProfileModal({
                     type="button"
                     disabled={uploadingAvatar}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="mt-1 block w-full text-center text-[0.6875rem] font-bold text-pilis hover:underline"
+                    aria-label="Profilfotó cseréje"
+                    className="absolute -right-1 -bottom-1 w-7 h-7 rounded-full bg-white shadow grid place-items-center text-sm"
                   >
-                    {uploadingAvatar ? 'Feltöltés...' : 'Fotó csere'}
+                    {uploadingAvatar ? '…' : '📷'}
                   </button>
                 </>
               )}
@@ -344,12 +345,9 @@ export default function UserProfileModal({
                 <h3 className="font-display font-extrabold text-lg text-[#18261F] truncate">
                   {displayName}
                 </h3>
-                <span className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
-                  {displayZone}
-                </span>
               </div>
               <div className="text-xs text-[#5C6B62] mt-0.5">
-                Közösségi tag • {joinedLabel} óta
+                {displayZone} · tag {joinedLabel} óta
                 {inviterName ? ` • Meghívta: ${inviterName}` : ''}
               </div>
             </div>
@@ -358,183 +356,151 @@ export default function UserProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-xs font-bold text-[#5C6B62] hover:text-black bg-white px-2.5 py-1.5 rounded-xl border border-[#DFD9CE] shrink-0"
+            className="text-sm font-bold text-[#5C6B62] hover:text-black px-2 py-1 shrink-0"
           >
             Bezárás ✕
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <div className="bg-white rounded-2xl p-3 text-center">
-            <div className="font-display font-extrabold text-xl text-pilis">
-              {totalKudos}
+        <div className="bg-white rounded-2xl grid grid-cols-3 divide-x divide-[#ECE7DC] py-2.5 text-center">
+          {[
+            [totalKudos, 'köszönet'],
+            [rideKudosCount, 'fuvar'],
+            [favorKudosCount, 'kaláka-segítség']
+          ].map(([n, lbl]) => (
+            <div key={lbl}>
+              <div className="font-display font-extrabold text-xl text-[#18261F]">{n}</div>
+              <div className="text-xs text-[#5C6B62]">{lbl}</div>
             </div>
-            <div className="text-[0.6875rem] font-semibold text-[#5C6B62]">
-              Összes köszönet
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl p-3 text-center">
-            <div className="font-display font-extrabold text-xl text-[#18261F]">
-              {rideKudosCount}
-            </div>
-            <div className="text-[0.6875rem] font-semibold text-[#5C6B62]">
-              Sikeres fuvar
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl p-3 text-center">
-            <div className="font-display font-extrabold text-xl text-[#18261F]">
-              {favorKudosCount}
-            </div>
-            <div className="text-[0.6875rem] font-semibold text-[#5C6B62]">
-              Kaláka segítség
-            </div>
-          </div>
+          ))}
         </div>
 
         {!editing ? (
-          <div className="bg-white rounded-2xl p-3.5 space-y-2">
-            <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
-              Bemutatkozás
-            </div>
-            {profileData?.bio ? (
-              <p className="text-xs text-[#18261F] leading-relaxed">
-                {profileData.bio}
-              </p>
-            ) : (
-              <p className="text-xs text-[#5C6B62] italic">
-                {isOwnProfile ? 'Nincs még bemutatkozásod.' : 'Nincs megadva.'}
-              </p>
-            )}
-
-            {profileData?.car_info && (
-              <div className="pt-2 border-t border-[#ECE7DC] flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#5C6B62]">Autó:</span>
-                <span className="font-bold text-[#18261F]">🚗 {profileData.car_info}</span>
-              </div>
-            )}
-
-            {isOwnProfile && profileData?.invite_code && (
-              <div className="pt-2 border-t border-[#ECE7DC] flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#5C6B62]">Meghívókódod:</span>
-                <div className="flex items-center gap-1.5">
+          <>
+            <div className="bg-white rounded-2xl p-3.5 space-y-2">
+              {profileData?.bio ? (
+                <p className="text-sm text-[#18261F] leading-relaxed">{profileData.bio}</p>
+              ) : isOwnProfile ? (
+                <p className="text-sm text-[#5C6B62]">
+                  <span className="italic">Még nincs bemutatkozásod.</span>{' '}
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard?.writeText(profileData.invite_code);
-                      setCopiedCode(true);
-                      setTimeout(() => setCopiedCode(false), 2000);
+                      setFeedback(null);
+                      setEditing(true);
                     }}
-                    className="font-mono font-extrabold bg-[#ECE7DC] hover:bg-[#DFD9CE] px-2.5 py-1 rounded-lg text-xs transition"
+                    className="font-bold text-pilis not-italic"
                   >
-                    {copiedCode ? 'Másolva ✓' : profileData.invite_code}
+                    Megírom ›
                   </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const inviteUrl = `${window.location.origin}/?meghivo=${encodeURIComponent(profileData.invite_code)}`;
-                      const text = `Csatlakozz a Kaláka Szentendre szomszédsági közösséghez! Ezzel a meghívóval egyből be tudsz lépni (${profileData.invite_code}):`;
-                      if (navigator.share) {
-                        try {
-                          await navigator.share({ title: 'Kaláka Szentendre meghívó', text, url: inviteUrl });
-                          return;
-                        } catch {}
-                      }
-                      navigator.clipboard?.writeText(`${text} ${inviteUrl}`);
-                      setCopiedCode(true);
-                      setTimeout(() => setCopiedCode(false), 2000);
-                    }}
-                    className="bg-pilis-soft text-pilis font-bold px-2 py-1 rounded-lg text-[0.6875rem]"
-                  >
-                    Küldés ↗
-                  </button>
-                </div>
-              </div>
-            )}
+                </p>
+              ) : (
+                <p className="text-sm text-[#5C6B62] italic">Nincs megadva bemutatkozás.</p>
+              )}
+              {profileData?.car_info && (
+                <div className="text-sm text-[#18261F]">🚗 {profileData.car_info}</div>
+              )}
+            </div>
 
             {feedback && (
               <div
-                className={`text-[0.6875rem] font-semibold px-3 py-1.5 rounded-xl ${
-                  feedback.type === 'err'
-                    ? 'text-red-900 bg-red-50 border border-red-200'
-                    : 'text-pilis bg-pilis-soft'
+                className={`text-xs font-semibold px-3 py-2 rounded-xl ${
+                  feedback.type === 'err' ? 'text-red-900 bg-red-50' : 'text-pilis bg-pilis-soft'
                 }`}
               >
                 {feedback.text}
               </div>
             )}
-            {isOwnProfile && onOpenPushSettings && (
-              <div className="pt-2.5 border-t border-[#ECE7DC] flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#18261F]">
-                    Telefonos értesítések
-                  </div>
-                  <div className="text-[0.6875rem] text-[#5C6B62]">
-                    {pushEnabled
-                      ? 'Aktív'
-                      : 'Kikapcsolva'}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={onOpenPushSettings}
-                  className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
-                    pushEnabled
-                      ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100'
-                      : 'bg-pilis text-white border-pilis hover:bg-pilis-light'
-                  }`}
-                >
-                  {pushEnabled ? 'Beállítás ›' : 'Bekapcsolás ›'}
-                </button>
-              </div>
-            )}
+
             {isOwnProfile && (
-              <div className="pt-2.5 border-t border-[#ECE7DC] flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#18261F]">
-                    E-mail értesítés üzenetekről
+              <div className="space-y-1.5">
+                <div className="text-xs font-bold text-[#5C6B62] px-1">Beállítások</div>
+                <div className="bg-white rounded-2xl px-4 divide-y divide-[#ECE7DC]">
+                  {profileData?.invite_code && (
+                    <div className="flex items-center justify-between gap-2 py-3 text-sm">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(profileData.invite_code);
+                          setCopiedCode(true);
+                          setTimeout(() => setCopiedCode(false), 2000);
+                        }}
+                        className="text-left text-[#18261F]"
+                      >
+                        Meghívókód{' '}
+                        <span className="font-mono font-bold">{copiedCode ? 'másolva ✓' : profileData.invite_code}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const inviteUrl = `${window.location.origin}/?meghivo=${encodeURIComponent(profileData.invite_code)}`;
+                          const text = `Csatlakozz a Kaláka Szentendre szomszédsági közösséghez! Ezzel a meghívóval egyből be tudsz lépni (${profileData.invite_code}):`;
+                          if (navigator.share) {
+                            try {
+                              await navigator.share({ title: 'Kaláka Szentendre meghívó', text, url: inviteUrl });
+                              return;
+                            } catch {}
+                          }
+                          navigator.clipboard?.writeText(`${text} ${inviteUrl}`);
+                          setCopiedCode(true);
+                          setTimeout(() => setCopiedCode(false), 2000);
+                        }}
+                        className="font-bold text-pilis min-h-[36px] px-1"
+                      >
+                        Küldés ›
+                      </button>
+                    </div>
+                  )}
+                  {onOpenPushSettings && (
+                    <button
+                      type="button"
+                      onClick={onOpenPushSettings}
+                      className="w-full flex items-center justify-between gap-2 py-3 text-sm text-left"
+                    >
+                      <span className="text-[#18261F]">Telefonos értesítés</span>
+                      <span className={`font-bold ${pushEnabled ? 'text-[#5C6B62]' : 'text-pilis'}`}>
+                        {pushEnabled ? 'Bekapcsolva ›' : 'Bekapcsolás ›'}
+                      </span>
+                    </button>
+                  )}
+                  <div className="flex items-center justify-between gap-2 py-3 text-sm">
+                    <span className="text-[#18261F]">
+                      E-mail értesítés
+                      <span className="block text-xs text-[#5C6B62]">ha nincs telefonos</span>
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={profileData?.email_notifications_enabled !== false}
+                      aria-label="E-mail értesítés üzenetekről"
+                      disabled={savingEmailPref}
+                      onClick={handleToggleEmailNotifications}
+                      className={`relative w-12 h-7 rounded-full transition shrink-0 ${
+                        profileData?.email_notifications_enabled !== false ? 'bg-pilis' : 'bg-[#DFD9CE]'
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${
+                          profileData?.email_notifications_enabled !== false ? 'translate-x-5' : ''
+                        }`}
+                      />
+                    </button>
                   </div>
-                  <div className="text-[0.6875rem] text-[#5C6B62]">
-                    {profileData?.email_notifications_enabled !== false
-                      ? 'Aktív, ha nincs telefonos értesítés'
-                      : 'Kikapcsolva'}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFeedback(null);
+                      setEditing(true);
+                    }}
+                    className="w-full flex items-center justify-between gap-2 py-3 text-sm text-left"
+                  >
+                    <span className="text-[#18261F]">Adatlap szerkesztése</span>
+                    <span className="text-[#9AA59E]">›</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  disabled={savingEmailPref}
-                  onClick={handleToggleEmailNotifications}
-                  className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
-                    profileData?.email_notifications_enabled !== false
-                      ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100'
-                      : 'bg-limestone text-[#5C6B62] border-[#DFD9CE] hover:bg-[#E5DFD3]'
-                  }`}
-                >
-                  {profileData?.email_notifications_enabled !== false ? 'Kikapcsolás' : 'Bekapcsolás'}
-                </button>
               </div>
             )}
-            {isOwnProfile && (
-              <div className="pt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFeedback(null);
-                    setEditing(true);
-                  }}
-                  className="flex-1 bg-limestone hover:bg-[#E5DFD3] text-[#18261F] font-bold text-xs py-2.5 rounded-xl border border-[#DFD9CE] transition"
-                >
-                  Adatlap szerkesztése
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 font-bold text-xs px-3.5 py-2.5 rounded-xl transition"
-                >
-                  Kilépés
-                </button>
-              </div>
-            )}
-          </div>
+          </>
         ) : (
           <form
             onSubmit={handleSaveOwnProfile}
@@ -544,13 +510,13 @@ export default function UserProfileModal({
               Adatlap szerkesztése
             </div>
             {feedback?.type === 'err' && (
-              <div className="text-[0.6875rem] font-semibold text-red-900 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl">
+              <div className="text-xs font-semibold text-red-900 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl">
                 {feedback.text}
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
+                <label className="text-xs font-bold text-[#5C6B62] block mb-1">
                   Neved
                 </label>
                 <input
@@ -558,17 +524,17 @@ export default function UserProfileModal({
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 text-sm font-semibold"
+                  className="w-full bg-limestone rounded-xl px-3 py-2 text-sm font-semibold"
                 />
               </div>
               <div>
-                <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
+                <label className="text-xs font-bold text-[#5C6B62] block mb-1">
                   Városrész
                 </label>
                 <select
                   value={editZone}
                   onChange={(e) => setEditZone(e.target.value)}
-                  className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 text-sm font-semibold"
+                  className="w-full bg-limestone rounded-xl px-3 py-2 text-sm font-semibold"
                 >
                   {SZENTENDRE_ZONES.map((z) => (
                     <option key={z.id} value={z.name}>
@@ -580,7 +546,7 @@ export default function UserProfileModal({
             </div>
 
             <div>
-              <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
+              <label className="text-xs font-bold text-[#5C6B62] block mb-1">
                 Bemutatkozás
               </label>
               <textarea
@@ -588,12 +554,12 @@ export default function UserProfileModal({
                 value={editBio}
                 onChange={(e) => setEditBio(e.target.value)}
                 placeholder="Pl. Hétköznap reggel a HÉV-hez járok..."
-                className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs"
+                className="w-full bg-limestone rounded-xl px-3 py-2 text-xs"
               />
             </div>
 
             <div>
-              <label className="text-[0.6875rem] font-bold text-[#5C6B62] block mb-1">
+              <label className="text-xs font-bold text-[#5C6B62] block mb-1">
                 Autód (opcionális)
               </label>
               <input
@@ -601,7 +567,7 @@ export default function UserProfileModal({
                 value={editCar}
                 onChange={(e) => setEditCar(e.target.value)}
                 placeholder="Pl. Kék kombi / Fehér Swift"
-                className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2 text-xs font-semibold"
+                className="w-full bg-limestone rounded-xl px-3 py-2 text-xs font-semibold"
               />
             </div>
 
@@ -612,7 +578,7 @@ export default function UserProfileModal({
                   setFeedback(null);
                   setEditing(false);
                 }}
-                className="flex-1 bg-limestone text-[#5C6B62] font-bold text-xs py-2.5 rounded-xl border border-[#DFD9CE]"
+                className="flex-1 bg-limestone text-[#5C6B62] font-bold text-xs py-2.5 rounded-xl"
               >
                 Mégse
               </button>
@@ -629,7 +595,7 @@ export default function UserProfileModal({
 
         {!loading && kudosList.length > 0 && (
           <div className="bg-white rounded-2xl p-3.5 space-y-2">
-            <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
+            <div className="text-xs font-bold text-[#5C6B62]">
               Legutóbbi visszaigazolások ({kudosList.length})
             </div>
             <div className="space-y-1.5">
@@ -642,7 +608,7 @@ export default function UserProfileModal({
                     ✓ {k.giver?.display_name || 'Szomszéd'}
                     {k.giver?.zone ? ` (${k.giver.zone})` : ''}
                   </div>
-                  <span className="text-[0.6875rem] font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold text-pilis bg-pilis-soft px-2 py-0.5 rounded-full">
                     {k.kudos_type === 'ride' ? 'Fuvar' : 'Kaláka'}
                   </span>
                 </div>
@@ -652,12 +618,19 @@ export default function UserProfileModal({
         )}
 
         {isOwnProfile && !editing && (
-          <div className="pt-1 text-center">
+          <div className="pt-1 flex items-center justify-between gap-2 px-1">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="text-sm font-bold text-red-800 min-h-[36px]"
+            >
+              Kilépés
+            </button>
             <button
               type="button"
               disabled={deletingAccount}
               onClick={handleDeleteOwnAccount}
-              className={`text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg transition ${
+              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
                 confirmDeleteAccount
                   ? 'bg-red-700 text-white font-bold'
                   : 'text-[#5C6B62] hover:text-red-700 underline decoration-[#DFD9CE]'

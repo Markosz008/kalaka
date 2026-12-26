@@ -62,7 +62,7 @@ export default function DayChips({ value = 0, onChange, timeStr }) {
         </label>
       </div>
       {autoShifted && (
-        <p className="text-[0.6875rem] font-semibold text-terracotta">
+        <p className="text-xs font-semibold text-terracotta">
           Ez az időpont ma már elmúlt, holnapra tettük.
         </p>
       )}

@@ -39,7 +39,7 @@ export default function WeekdayToggles({ value, onChange, className = '' }) {
           );
         })}
       </div>
-      <p className="text-[0.6875rem] font-semibold text-[#5C6B62]">{describeScheduleDays(days)}</p>
+      <p className="text-xs font-semibold text-[#5C6B62]">{describeScheduleDays(days)}</p>
     </div>
   );
 }

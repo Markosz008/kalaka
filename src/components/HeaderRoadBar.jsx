@@ -143,7 +143,7 @@ export default function HeaderRoadBar({
                 setShowCityModal(true);
                 loadCityStats();
               }}
-              className="flex items-center gap-1 text-[0.6875rem] font-semibold text-white/90 bg-white/10 hover:bg-white/20 border border-white/15 px-2 py-0.5 rounded-full transition shrink-0"
+              className="flex items-center gap-1 text-xs font-semibold text-white/90 bg-white/10 hover:bg-white/20 border border-white/15 px-2 py-0.5 rounded-full transition shrink-0"
               title="Szentendre közös eredménye"
             >
               <span>Szentendre</span>
@@ -197,7 +197,7 @@ export default function HeaderRoadBar({
               }`}
             />
             {isReal && currentAlert.zone && (
-              <span className="text-[0.6875rem] font-extrabold bg-white/15 px-1.5 py-0.5 rounded text-white shrink-0">
+              <span className="text-xs font-extrabold bg-white/15 px-1.5 py-0.5 rounded text-white shrink-0">
                 {currentAlert.zone}
               </span>
             )}
@@ -205,13 +205,13 @@ export default function HeaderRoadBar({
               {currentAlert.message}
             </span>
             {isReal && (currentAlert.confirm_count || 1) > 1 && (
-              <span className="text-[0.6875rem] font-bold text-white/80 shrink-0">
+              <span className="text-xs font-bold text-white/80 shrink-0">
                 ({currentAlert.confirm_count} jelzés)
               </span>
             )}
           </div>
 
-          <span className="shrink-0 bg-white/15 px-2.5 py-0.5 rounded-full font-semibold text-[0.6875rem]">
+          <span className="shrink-0 bg-white/15 px-2.5 py-0.5 rounded-full font-semibold text-xs">
             {activeProblemCount > 1
               ? `${activeProblemCount} aktív ›`
               : activeProblemCount === 1

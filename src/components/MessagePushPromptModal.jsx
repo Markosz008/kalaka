@@ -152,7 +152,7 @@ export default function MessagePushPromptModal({
               type="button"
               disabled={busy}
               onClick={() => handleRideChoice(['ride_offer'])}
-              className="w-full bg-white hover:bg-pilis-soft text-pilis border border-[#DFD9CE] font-bold py-2.5 rounded-xl text-sm transition"
+              className="w-full bg-white hover:bg-pilis-soft text-pilis font-bold py-2.5 rounded-xl text-sm transition"
             >
               Csak ha szabad hely van
             </button>
@@ -208,7 +208,7 @@ export default function MessagePushPromptModal({
             </div>
             <ol className="space-y-2 text-[#18261F]">
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </span>
                 <span>
@@ -216,7 +216,7 @@ export default function MessagePushPromptModal({
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </span>
                 <span>
@@ -225,7 +225,7 @@ export default function MessagePushPromptModal({
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-pilis text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   3
                 </span>
                 <span>
@@ -255,7 +255,7 @@ export default function MessagePushPromptModal({
               <button
                 type="button"
                 onClick={handleInstallAndClose}
-                className="w-full bg-white hover:bg-pilis-soft text-pilis border border-[#DFD9CE] font-bold py-2.5 rounded-xl text-xs transition"
+                className="w-full bg-white hover:bg-pilis-soft text-pilis font-bold py-2.5 rounded-xl text-xs transition"
               >
                 Kaláka kitétele a főképernyőre
               </button>

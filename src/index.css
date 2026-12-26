@@ -59,3 +59,37 @@ body.kalaka-map-expanded nav {
   max-height: 90vh;
   max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
 }
+
+/* Kaláka lejárat-csúszka: nagy, fogható gomb, a pálya a gombig zöld */
+.kalaka-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(#1e4635, #1e4635) 0 / var(--p, 50%) 100% no-repeat, #e5e0d6;
+  outline: none;
+}
+.kalaka-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kalaka-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.kalaka-range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.kalaka-range:focus-visible {
+  box-shadow: 0 0 0 3px rgba(30, 70, 53, 0.25);
+}

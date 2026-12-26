@@ -53,7 +53,7 @@ export default function ChatMessageBubble({
         <span>{isDeleted ? 'Üzenet törölve' : message.body}</span>
         {!isDeleted && message.edited_at && (
           <span
-            className={`block text-[0.6875rem] mt-0.5 ${
+            className={`block text-xs mt-0.5 ${
               isOwn ? 'text-white/70 text-right' : 'text-[#5C6B62]'
             }`}
           >
@@ -63,7 +63,7 @@ export default function ChatMessageBubble({
       </div>
 
       {canModify && isMenuOpen && (
-        <div className="mt-1 flex items-center gap-1.5 text-[0.6875rem]">
+        <div className="mt-1 flex items-center gap-1.5 text-xs">
           {isConfirmingDelete ? (
             <>
               <span className="text-[#5C6B62] font-semibold">Törlöd?</span>
@@ -77,7 +77,7 @@ export default function ChatMessageBubble({
               <button
                 type="button"
                 onClick={onCancelDelete}
-                className="px-2 py-1 rounded-lg bg-white border border-[#DFD9CE] text-[#5C6B62] font-bold"
+                className="px-2 py-1 rounded-lg bg-white text-[#5C6B62] font-bold"
               >
                 Mégse
               </button>
@@ -87,7 +87,7 @@ export default function ChatMessageBubble({
               <button
                 type="button"
                 onClick={onStartEdit}
-                className="px-2.5 py-1 rounded-lg bg-white border border-[#DFD9CE] text-[#18261F] font-bold hover:border-pilis"
+                className="px-2.5 py-1 rounded-lg bg-white text-[#18261F] font-bold hover:border-pilis"
               >
                 Szerkesztés
               </button>

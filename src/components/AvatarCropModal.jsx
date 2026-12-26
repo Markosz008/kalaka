@@ -210,7 +210,7 @@ export default function AvatarCropModal({ file, onCancel, onConfirm }) {
           <div className="font-display font-extrabold text-base text-[#18261F]">
             Profilkép igazítása
           </div>
-          <div className="text-[0.6875rem] text-[#5C6B62]">
+          <div className="text-xs text-[#5C6B62]">
             Nagyíts bele és húzd középre a képet
           </div>
         </div>
@@ -276,7 +276,7 @@ export default function AvatarCropModal({ file, onCancel, onConfirm }) {
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 bg-limestone text-[#5C6B62] font-bold text-xs py-2.5 rounded-xl border border-[#DFD9CE]"
+            className="flex-1 bg-limestone text-[#5C6B62] font-bold text-xs py-2.5 rounded-xl"
           >
             Mégse
           </button>

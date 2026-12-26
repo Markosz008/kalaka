@@ -111,7 +111,7 @@ export default function PickupSelectorModal({
           </button>
         </div>
 
-        <div className="text-xs text-[#4A5850] bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 mb-3">
+        <div className="text-xs text-[#4A5850] bg-white rounded-xl px-3 py-2 mb-3">
           <span className="font-bold text-[#18261F]">{displayOrigin}</span> →{' '}
           <span className="font-bold text-[#18261F]">{displayDest}</span>
         </div>
@@ -124,10 +124,10 @@ export default function PickupSelectorModal({
             setChosen(null);
           }}
           placeholder="Megálló, városrész vagy utcanév..."
-          className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-sm mb-2.5 focus:outline-none focus:border-pilis"
+          className="w-full bg-white rounded-xl px-3.5 py-2.5 text-sm mb-2.5 focus:outline-none focus:border-pilis"
         />
 
-        <div className="text-[0.6875rem] font-bold text-[#5C6B62] mb-1.5">
+        <div className="text-xs font-bold text-[#5C6B62] mb-1.5">
           {query.trim() ? 'Találatok' : 'Legközelebbi megállók az útvonalhoz'}
         </div>
 
@@ -151,7 +151,7 @@ export default function PickupSelectorModal({
                     {opt.name}
                   </div>
                   <div
-                    className={`text-[0.6875rem] truncate ${
+                    className={`text-xs truncate ${
                       isSelected ? 'text-white/80' : 'text-[#5C6B62]'
                     }`}
                   >
@@ -160,7 +160,7 @@ export default function PickupSelectorModal({
                 </div>
                 {opt.detour && (
                   <span
-                    className={`shrink-0 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border ${
+                    className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full border ${
                       isSelected
                         ? 'bg-white/20 text-white border-white/30'
                         : opt.detour.badgeClass
@@ -176,7 +176,7 @@ export default function PickupSelectorModal({
           })}
 
           {filteredOptions.length === 0 && customText.length >= 3 && (
-            <div className="text-xs text-[#4A5850] bg-white border border-[#DFD9CE] rounded-xl p-3">
+            <div className="text-xs text-[#4A5850] bg-white rounded-xl p-3">
               Egyedi felszállópontként küldjük el: <strong>{customText}</strong>
             </div>
           )}
@@ -190,7 +190,7 @@ export default function PickupSelectorModal({
               </span>
               {activeDetour && (
                 <span
-                  className={`shrink-0 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border ${activeDetour.badgeClass}`}
+                  className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full border ${activeDetour.badgeClass}`}
                 >
                   {activeDetour.label}
                 </span>
@@ -207,7 +207,7 @@ export default function PickupSelectorModal({
         )}
 
         {!activeSelection && (
-          <div className="mt-3 pt-2 border-t border-[#DFD9CE] text-[0.6875rem] text-[#5C6B62] text-center">
+          <div className="mt-3 pt-2 border-t border-[#DFD9CE] text-xs text-[#5C6B62] text-center">
             Válassz megállót vagy írj be egy helyszínt, hogy a sofőr lássa, útba esel-e.
           </div>
         )}

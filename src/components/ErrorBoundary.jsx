@@ -37,7 +37,7 @@ export default class ErrorBoundary extends React.Component {
           <button
             type="button"
             onClick={this.handleRetry}
-            className="bg-white border border-[#DFD9CE] text-[#18261F] font-bold px-3 py-1.5 rounded-xl"
+            className="bg-white text-[#18261F] font-bold px-3 py-1.5 rounded-xl"
           >
             Újra
           </button>

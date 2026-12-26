@@ -9,7 +9,7 @@ function createPinEl(label, bgClass) {
   const wrap = document.createElement('div');
   wrap.className = 'flex flex-col items-center pointer-events-none';
   const dot = document.createElement('div');
-  dot.className = `px-2 py-0.5 rounded-full text-[0.6875rem] font-extrabold text-white shadow border border-white whitespace-nowrap ${bgClass}`;
+  dot.className = `px-2 py-0.5 rounded-full text-xs font-extrabold text-white shadow border border-white whitespace-nowrap ${bgClass}`;
   dot.textContent = label;
   wrap.appendChild(dot);
   return wrap;
@@ -129,7 +129,7 @@ export default function RideInlineMap({ originCoords, destCoords, pickupCoords, 
   }
 
   return (
-    <div className="relative w-full h-52 rounded-xl overflow-hidden border border-[#DFD9CE] bg-[#E8E4DA]">
+    <div className="relative w-full h-52 rounded-xl overflow-hidden bg-[#E8E4DA]">
       <div ref={containerRef} className="absolute inset-0" />
       {summary && (
         <div className="absolute top-2 left-2 bg-[#18261F]/90 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">

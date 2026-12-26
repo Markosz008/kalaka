@@ -42,7 +42,7 @@ export default function FavorsTabView({
       <KalakaQuickComposer
         prefill={prefill}
         userZone={profile?.zone || 'Pismány'}
-        onSubmitFavor={async ({ title, description, validMins, minHearts }) => {
+        onSubmitFavor={async ({ title, description, validMins, minHearts, zone }) => {
           if (!session?.user) {
             onOpenAuthModal();
             return false;
@@ -54,7 +54,7 @@ export default function FavorsTabView({
               user_id: session.user.id,
               title,
               description,
-              zone: profile?.zone || 'Pismány',
+              zone: zone || profile?.zone || 'Pismány',
               min_favor_hearts: minHearts,
               expires_at: expIso
             })
@@ -71,44 +71,33 @@ export default function FavorsTabView({
         }}
       />
 
-      <React.Suspense fallback={<div className="h-14 rounded-2xl bg-[#EAE5DC]" />}>
-        <FavorsMap favors={favors} onSelectFavor={onStartFavorAgreement} />
-      </React.Suspense>
+      {/* Üres térképet nem mutatunk: csak akkor jelenik meg, ha van mit rajta látni */}
+      {favors.length > 0 && (
+        <React.Suspense fallback={<div className="h-14 rounded-2xl bg-[#EAE5DC]" />}>
+          <FavorsMap favors={favors} onSelectFavor={onStartFavorAgreement} />
+        </React.Suspense>
+      )}
 
       {favors.length === 0 ? (
-        <div className="bg-white rounded-2xl p-4 border-2 border-dashed border-pilis/30 space-y-3">
-          <div className="space-y-1">
-            <div className="text-sm font-bold text-[#18261F]">
-              Még nincs aktív Kaláka-kérés. Kérj vagy ajánlj fel valamit elsőként!
-            </div>
-            <p className="text-xs text-[#4A5850]">Koppints egy példára, és a fenti mezőben átírhatod.</p>
+        // Üres állapot: keret nélkül, egy rövid mondat és ötletek egy sorban (koppintásra a fenti mezőbe kerül)
+        <div className="px-1 pt-2 space-y-2.5">
+          <div>
+            <div className="text-base font-bold text-[#18261F]">Legyél az első a környéken</div>
+            <p className="text-sm text-[#5C6B62]">Egy ötletre koppintva a fenti mezőben átírhatod.</p>
           </div>
-          {[
-            ['ask', 'Kérnék:'],
-            ['offer', 'Felajánlanék:']
-          ].map(([mode, heading]) => (
-            <div key={mode} className="space-y-1.5">
-              <div className="text-[0.6875rem] font-bold uppercase tracking-wide text-[#5C6B62]">
-                {heading}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {FAVOR_EXAMPLES.filter((ex) => ex.mode === mode).map((ex) => (
-                  <button
-                    key={ex.label}
-                    type="button"
-                    onClick={() => pickExample(ex)}
-                    className={`text-[0.6875rem] font-bold border px-2.5 py-1.5 rounded-lg transition ${
-                      mode === 'offer'
-                        ? 'bg-pilis-soft text-pilis border-pilis/20 hover:bg-pilis hover:text-white'
-                        : 'bg-white text-[#18261F] border-[#DFD9CE] hover:bg-limestone'
-                    }`}
-                  >
-                    {ex.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+          <div className="flex flex-wrap gap-1.5">
+            {FAVOR_EXAMPLES.map((ex) => (
+              <button
+                key={ex.label}
+                type="button"
+                onClick={() => pickExample(ex)}
+                className="text-sm font-semibold bg-white text-[#18261F] px-3.5 min-h-[36px] rounded-full shadow-sm transition active:scale-[0.97]"
+              >
+                {ex.mode === 'offer' ? '🎁 ' : ''}
+                {ex.label}
+              </button>
+            ))}
+          </div>
         </div>
       ) : (
         favors.map((fav) => (

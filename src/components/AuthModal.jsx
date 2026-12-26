@@ -313,7 +313,7 @@ export default function AuthModal({
               name="new-password"
               autoComplete="new-password"
               placeholder="Új jelszó (min. 6 karakter)"
-              className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+              className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
             />
             <input
               type="password"
@@ -324,7 +324,7 @@ export default function AuthModal({
               name="new-password-confirm"
               autoComplete="new-password"
               placeholder="Új jelszó mégegyszer"
-              className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+              className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
             />
             <button
               type="submit"
@@ -338,13 +338,13 @@ export default function AuthModal({
           <form onSubmit={handleSaveProfile} className="space-y-3">
             <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-2xl">
               <div className="bg-pilis-soft/60 p-2.5 rounded-xl">
-                <div className="text-[0.6875rem] font-bold text-pilis">Fuvarok</div>
+                <div className="text-xs font-bold text-pilis">Fuvarok</div>
                 <div className="font-display font-extrabold text-2xl text-pilis">
                   {profile?.ride_hearts || 0}
                 </div>
               </div>
               <div className="bg-amber-50 p-2.5 rounded-xl border border-amber-200/60">
-                <div className="text-[0.6875rem] font-bold text-amber-900">Kaláka segítések</div>
+                <div className="text-xs font-bold text-amber-900">Kaláka segítések</div>
                 <div className="font-display font-extrabold text-2xl text-amber-900">
                   {profile?.favor_hearts || 0}
                 </div>
@@ -365,7 +365,7 @@ export default function AuthModal({
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base font-semibold box-border"
+                className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base font-semibold box-border"
               />
             </div>
 
@@ -374,7 +374,7 @@ export default function AuthModal({
               <select
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
-                className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base font-semibold box-border"
+                className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base font-semibold box-border"
               >
                 {SZENTENDRE_ZONES.map((z) => (
                   <option key={z.id} value={z.name}>{z.name}</option>
@@ -429,12 +429,12 @@ export default function AuthModal({
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Keresztneved vagy beceneved"
-                    className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+                    className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
                   />
                   <select
                     value={zone}
                     onChange={(e) => setZone(e.target.value)}
-                    className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base font-medium box-border"
+                    className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base font-medium box-border"
                   >
                     {SZENTENDRE_ZONES.map((z) => (
                       <option key={z.id} value={z.name}>{z.name}</option>
@@ -455,7 +455,7 @@ export default function AuthModal({
                 spellCheck={false}
                 inputMode="email"
                 placeholder="E-mail címed"
-                className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+                className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
               />
 
               {mode !== 'magic' && mode !== 'forgot' && (
@@ -472,7 +472,7 @@ export default function AuthModal({
                     autoCorrect="off"
                     spellCheck={false}
                     placeholder="Jelszó (min. 6 karakter)"
-                    className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+                    className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
                   />
                   {mode === 'register' && (
                     <input
@@ -487,7 +487,7 @@ export default function AuthModal({
                       autoCorrect="off"
                       spellCheck={false}
                       placeholder="Jelszó mégegyszer"
-                      className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2.5 text-base box-border"
+                      className="w-full bg-white rounded-xl px-3.5 py-2.5 text-base box-border"
                     />
                   )}
                   <label className="flex items-center gap-2 text-xs text-[#5C6B62] select-none">
@@ -523,7 +523,7 @@ export default function AuthModal({
                     value={inviteCodeInput}
                     onChange={(e) => setInviteCodeInput(e.target.value)}
                     placeholder={BETA_INVITE_ONLY ? 'Meghívókód (kötelező)' : 'Meghívókód (opcionális)'}
-                    className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3.5 py-2 text-base font-mono uppercase box-border"
+                    className="w-full bg-white rounded-xl px-3.5 py-2 text-base font-mono uppercase box-border"
                   />
                   <label className="flex items-start gap-2 text-xs text-[#5C6B62] pt-1 cursor-pointer leading-snug">
                     <input
@@ -581,11 +581,11 @@ export default function AuthModal({
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full bg-white hover:bg-gray-50 text-[#18261F] border border-[#DFD9CE] font-bold py-2.5 rounded-xl text-xs transition"
+              className="w-full bg-white hover:bg-gray-50 text-[#18261F] font-bold py-2.5 rounded-xl text-xs transition"
             >
               Folytatás Google-fiókkal
             </button>
-            <p className="text-[0.6875rem] text-[#5C6B62] text-center leading-snug pt-0.5">
+            <p className="text-xs text-[#5C6B62] text-center leading-snug pt-0.5">
               A belépéssel igazolod, hogy elmúltál 18 éves, elfogadod az{' '}
               <button
                 type="button"

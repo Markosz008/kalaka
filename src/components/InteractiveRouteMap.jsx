@@ -409,7 +409,7 @@ export default function InteractiveRouteMap({
 
       {!mapReady && (
         <div className="absolute inset-0 grid place-items-center bg-[#ECE7DC]/90 pointer-events-none z-20">
-          <span className="text-xs font-bold text-[#4A5850] bg-white/90 px-3 py-1.5 rounded-full border border-[#DFD9CE] shadow-sm">
+          <span className="text-xs font-bold text-[#4A5850] bg-white/90 px-3 py-1.5 rounded-full shadow-sm">
             Térkép betöltése...
           </span>
         </div>
@@ -430,7 +430,7 @@ export default function InteractiveRouteMap({
                 type="button"
                 onClick={onClearSelectedRide}
                 aria-label="Kijelölt útvonal bezárása"
-                className="ml-0.5 w-5 h-5 rounded-full bg-white/20 hover:bg-white/35 grid place-items-center text-[0.6875rem] leading-none"
+                className="ml-0.5 w-5 h-5 rounded-full bg-white/20 hover:bg-white/35 grid place-items-center text-xs leading-none"
               >
                 ✕
               </button>
@@ -442,7 +442,7 @@ export default function InteractiveRouteMap({
           <button
             type="button"
             onClick={handleCenterGps}
-            className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm border border-[#DFD9CE] focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
+            className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
           >
             Saját helyzet
           </button>
@@ -452,7 +452,7 @@ export default function InteractiveRouteMap({
             onClick={toggleExpand}
             aria-label={isExpanded ? 'Térkép kicsinyítése' : 'Térkép nagyítása'}
             title={isExpanded ? 'Bezárás' : 'Nagyítás'}
-            className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm border border-[#DFD9CE] focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
+            className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
           >
             {isExpanded ? 'Bezárás ✕' : '⛶'}
           </button>
@@ -461,7 +461,7 @@ export default function InteractiveRouteMap({
 
       {isExpanded && !selectedRide && (
         <div className="absolute bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-3 right-14 z-10 pointer-events-none">
-          <div className="inline-block bg-white/95 backdrop-blur text-[#18261F] text-xs font-semibold px-3 py-2 rounded-xl shadow-lg border border-[#DFD9CE]">
+          <div className="inline-block bg-white/95 backdrop-blur text-[#18261F] text-xs font-semibold px-3 py-2 rounded-xl shadow-lg">
             Bökj bárhová a térképen
           </div>
         </div>

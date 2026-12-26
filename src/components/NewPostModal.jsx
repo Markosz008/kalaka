@@ -1,6 +1,5 @@
 import React from 'react';
 import AddressAutocompleteInput from './AddressAutocompleteInput.jsx';
-import { VALIDITY_OPTIONS } from '../constants/szentendreData.js';
 import {
   getDayChipLabel,
   resolveEffectiveDayOffset,
@@ -8,6 +7,7 @@ import {
   parseScheduleDays
 } from '../lib/appStorage.js';
 import RideComposerFields, { RideModeTabs } from './RideComposerFields.jsx';
+import { FavorModeTabs, FavorExpirySlider, FavorZonePicker, useAutoFavorExpiry } from './FavorComposerFields.jsx';
 import ScrollLock from './ScrollLock.jsx';
 
 export default function NewPostModal({
@@ -39,11 +39,21 @@ export default function NewPostModal({
   setNewMinHearts,
   showModalAdvanced,
   setShowModalAdvanced,
+  newFavorZone,
+  setNewFavorZone,
+  defaultZone = 'Pismány',
   onClose,
   onSubmit
 }) {
   // A megjegyzés mező alapból rejtve, hogy rövidebb legyen az űrlap
   const [showNote, setShowNote] = React.useState(false);
+  const favorExpiry = useAutoFavorExpiry({
+    mode: newFavorMode,
+    title: newFrom,
+    validMins: Number(newValidMins) || 1440,
+    setValidMins: setNewValidMins,
+    enabled: Boolean(isOpen && newKind === 'favor' && !editingItemId)
+  });
   if (!isOpen) return null;
   const noteOpen = showNote || Boolean(newNote);
 
@@ -90,44 +100,22 @@ export default function NewPostModal({
         />
 
         {newKind === 'favor' ? (
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-2 gap-1 bg-[#EFEBE3] p-1 rounded-full text-sm font-bold">
-              <button
-                type="button"
-                onClick={() => setNewFavorMode('ask')}
-                className={`min-h-[40px] rounded-full transition ${
-                  newFavorMode === 'ask'
-                    ? 'bg-pilis text-white shadow-sm'
-                    : 'text-[#5C6B62]'
-                }`}
-              >
-                Segítséget kérek
-              </button>
-              <button
-                type="button"
-                onClick={() => setNewFavorMode('offer')}
-                className={`min-h-[40px] rounded-full transition ${
-                  newFavorMode === 'offer'
-                    ? 'bg-pilis text-white shadow-sm'
-                    : 'text-[#5C6B62]'
-                }`}
-              >
-                Felajánlok
-              </button>
-            </div>
-
+          <div className="space-y-3">
+            <FavorModeTabs mode={newFavorMode} onChange={setNewFavorMode} />
             <input
               type="text"
               required
               value={newFrom}
               onChange={(e) => setNewFrom(e.target.value)}
-              placeholder={
-                newFavorMode === 'offer'
-                  ? 'Mit ajánlasz fel a szomszédoknak?'
-                  : 'Miben kérsz segítséget?'
-              }
+              placeholder={newFavorMode === 'offer' ? 'Mit ajánlasz fel a szomszédoknak?' : 'Miben kérsz segítséget?'}
               className="w-full bg-white rounded-2xl px-4 py-3 text-base box-border focus:outline-none focus:ring-2 focus:ring-pilis/30"
             />
+            <FavorExpirySlider
+              validMins={Number(newValidMins) || 1440}
+              onChange={favorExpiry.onManualChange}
+              hint={favorExpiry.hint}
+            />
+            <FavorZonePicker zone={newFavorZone || defaultZone} onChange={setNewFavorZone} />
           </div>
         ) : (
           <div className="bg-white rounded-2xl px-2 py-1.5 space-y-1.5">
@@ -173,59 +161,7 @@ export default function NewPostModal({
             schedule={newScheduleText}
             onScheduleChange={setNewScheduleText}
           />
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => setShowModalAdvanced((v) => !v)}
-              className="text-xs font-bold text-[#5C6B62] hover:text-pilis text-left"
-            >
-              {showModalAdvanced
-                ? 'Időtartam és feltétel elrejtése ▴'
-                : 'Időtartam vagy bizalmi feltétel beállítása ▾'}
-            </button>
-
-            {showModalAdvanced && (
-              <>
-                <div className="bg-white rounded-2xl p-3.5 space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#18261F]">Ki jelentkezhet?</span>
-                    <span className="font-bold text-pilis">
-                      {Number(newMinHearts) === 0
-                        ? 'Bárki'
-                        : `Min. ${newMinHearts} visszaigazolt segítség`}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="10"
-                    value={newMinHearts}
-                    onChange={(e) => setNewMinHearts(e.target.value)}
-                    className="w-full accent-pilis"
-                  />
-                </div>
-
-                <div className="bg-white rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#18261F]">
-                    Érvényesség
-                  </span>
-                  <select
-                    value={newValidMins}
-                    onChange={(e) => setNewValidMins(Number(e.target.value))}
-                    className="text-xs font-bold text-pilis bg-[#EFEBE3] px-3 py-2 rounded-full"
-                  >
-                    {VALIDITY_OPTIONS.map((opt) => (
-                      <option key={opt.minutes} value={opt.minutes}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </>
-            )}
-          </>
-        )}
+        ) : null}
 
         {noteOpen ? (
           <input

@@ -24,20 +24,20 @@ export default function LegalModal({ isOpen, onClose }) {
             <h3 className="font-display font-extrabold text-lg text-[#18261F]">
               Jogi feltételek és Adatvédelem
             </h3>
-            <p className="text-[0.6875rem] text-[#5C6B62]">
+            <p className="text-xs text-[#5C6B62]">
               Kaláka Szentendre • Hatályos: 2026. december 15-től
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-xs font-bold text-[#5C6B62] hover:text-black bg-white px-2.5 py-1.5 rounded-xl border border-[#DFD9CE] shrink-0"
+            className="text-xs font-bold text-[#5C6B62] hover:text-black bg-white px-2.5 py-1.5 rounded-xl shrink-0"
           >
             Bezárás ✕
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#ECE7DC] p-1 rounded-xl text-[0.6875rem] font-bold shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#ECE7DC] p-1 rounded-xl text-xs font-bold shrink-0">
           {[
             ['aszf', 'ÁSZF & Házirend'],
             ['gdpr', 'Adatkezelés'],
@@ -201,7 +201,7 @@ export default function LegalModal({ isOpen, onClose }) {
                 </p>
                 <a
                   href="mailto:info@kalakazz.hu?subject=Kal%C3%A1ka%20Szentendre%20%E2%80%93%20Tartalom%20vagy%20adatlap%20bejelent%C3%A9se"
-                  className="inline-block bg-limestone hover:bg-pilis-soft text-pilis font-bold px-3 py-2 rounded-xl border border-[#DFD9CE] transition"
+                  className="inline-block bg-limestone hover:bg-pilis-soft text-pilis font-bold px-3 py-2 rounded-xl transition"
                 >
                   Bejelentés küldése e-mailben →
                 </a>

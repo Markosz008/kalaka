@@ -474,7 +474,7 @@ export default function RoadAlertsModal({
             <h3 className="font-display font-extrabold text-xl text-[#18261F] leading-tight">
               Szentendre most
             </h3>
-            <p className="text-[0.6875rem] text-[#5C6B62]">
+            <p className="text-xs text-[#5C6B62]">
               Szomszédok jelzései forgalomról, HÉV-ről, közműről.
             </p>
           </div>
@@ -492,6 +492,7 @@ export default function RoadAlertsModal({
           ref={scrollAreaRef}
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 pb-28"
         >
+          {tiles.some((t) => t.top) && (
           <div className="grid grid-cols-2 gap-2">
             {tiles.map(({ cat, top, extra }) => {
               const style = !top
@@ -507,14 +508,14 @@ export default function RoadAlertsModal({
                   {...(top ? { type: 'button', onClick: () => focusCard(top.id) } : {})}
                   className={`text-left rounded-2xl border p-3 min-h-[5.25rem] ${style.tile} ${top ? 'active:scale-[0.98] transition' : ''}`}
                 >
-                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-[#3F4B44]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#3F4B44]">
                     <span className={`w-2 h-2 rounded-full ${style.dot}`} />
                     {cat.shortLabel}
                   </div>
                   <div className="font-bold text-sm text-[#18261F] mt-1 leading-snug line-clamp-2">
                     {top ? `${top.faded ? 'Nemrég · ' : ''}${top.zone}: ${top.message}` : 'Nincs friss jelzés'}
                   </div>
-                  <div className="text-[0.6875rem] text-[#5C6B62] mt-0.5">
+                  <div className="text-xs text-[#5C6B62] mt-0.5">
                     {top
                       ? top.faded
                         ? `${minutesAgo(top.last_confirmed_at || top.created_at)} jelezték · még így van?`
@@ -525,8 +526,10 @@ export default function RoadAlertsModal({
               );
             })}
           </div>
+          )}
 
-          <div className="grid grid-cols-2 gap-1 bg-white border border-[#DFD9CE] p-1 rounded-xl text-xs font-bold">
+          {realAlerts.length > 0 && (
+          <div className="grid grid-cols-2 gap-1 bg-[#EFEBE3] p-1 rounded-full text-sm font-bold">
             {[
               ['list', `Lista${realAlerts.length ? ` (${realAlerts.length})` : ''}`],
               ['map', 'Térkép']
@@ -535,26 +538,25 @@ export default function RoadAlertsModal({
                 key={id}
                 type="button"
                 onClick={() => setView(id)}
-                className={`py-2 rounded-lg transition ${view === id ? 'bg-pilis text-white' : 'text-[#5C6B62]'}`}
+                className={`min-h-[40px] rounded-full transition ${view === id ? 'bg-pilis text-white' : 'text-[#5C6B62]'}`}
               >
                 {label}
               </button>
             ))}
           </div>
+          )}
 
-          {view === 'map' ? (
+          {view === 'map' && realAlerts.length > 0 ? (
             <Suspense
               fallback={<div className="h-80 rounded-2xl bg-[#EAE5DC] animate-pulse" />}
             >
               <RadarMap alerts={realAlerts} userPos={userPos} onSelect={handleMapSelect} />
             </Suspense>
           ) : realAlerts.length === 0 ? (
-            <div className="bg-white rounded-2xl p-4 text-sm">
-              <div className="font-bold text-[#18261F]">Nincs friss jelzés</div>
-              <div className="text-xs text-[#5C6B62] mt-0.5">
-                Az elmúlt órában senki nem szólt. Ha látsz valamit útközben, a „Mit látsz?” gombbal egy
-                koppintással szólhatsz.
-              </div>
+            <div className="bg-white rounded-2xl px-4 py-6 text-center">
+              <div className="text-2xl" aria-hidden="true">🌤️</div>
+              <div className="font-bold text-[#18261F] mt-1">Csend van a környéken</div>
+              <div className="text-sm text-[#5C6B62] mt-0.5">Az elmúlt órában senki nem jelzett gondot.</div>
             </div>
           ) : (
             realAlerts.map((al) => {
@@ -579,12 +581,12 @@ export default function RoadAlertsModal({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className={`text-[0.6875rem] font-extrabold px-2 py-0.5 rounded-full ${style.tag}`}>
+                      <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${style.tag}`}>
                         {faded ? 'Nemrég' : al.status_level === 'ok' ? 'Rendben' : catInfo.shortLabel}
                       </span>
                       <span className="text-[0.75rem] font-bold text-[#18261F] truncate">{al.zone}</span>
                     </div>
-                    <span className="text-[0.6875rem] text-[#5C6B62] shrink-0">
+                    <span className="text-xs text-[#5C6B62] shrink-0">
                       {minutesAgo(al.last_confirmed_at || al.created_at)}
                     </span>
                   </div>
@@ -593,7 +595,7 @@ export default function RoadAlertsModal({
                     {al.message}
                   </div>
 
-                  <div className="text-[0.6875rem] text-[#5C6B62]">
+                  <div className="text-xs text-[#5C6B62]">
                     {mine
                       ? confirms > 1
                         ? `Te jelezted · ${confirms - 1} szomszéd megerősítette`
@@ -605,7 +607,7 @@ export default function RoadAlertsModal({
                   </div>
 
                   {faded ? (
-                    <div className="text-[0.6875rem] font-semibold text-stone-600 bg-stone-100 rounded-lg px-2 py-1">
+                    <div className="text-xs font-semibold text-stone-600 bg-stone-100 rounded-lg px-2 py-1">
                       {minutesAgo(al.last_confirmed_at || al.created_at)} erősítette meg utoljára valaki. Lehet, hogy már
                       rendben van, de az is lehet, hogy csak senki nem szólt.
                     </div>
@@ -618,7 +620,7 @@ export default function RoadAlertsModal({
                   {updates.length > 0 && (
                     <div className="bg-limestone/70 rounded-xl p-2 space-y-1 border border-[#E7E1D6]">
                       {updates.map((u, idx) => (
-                        <div key={idx} className="text-[0.6875rem] text-[#2A3A31] leading-snug">
+                        <div key={idx} className="text-xs text-[#2A3A31] leading-snug">
                           <span className="font-bold text-[#5C6B62] mr-1.5">{formatShortTime(u.at)}</span>
                           <span>{u.text}</span>
                         </div>
@@ -655,7 +657,7 @@ export default function RoadAlertsModal({
                         <button
                           type="button"
                           onClick={() => toggleNote(al.id)}
-                          className="text-xs font-bold py-2 rounded-xl border border-[#DFD9CE] bg-limestone text-[#18261F]"
+                          className="text-xs font-bold py-2 rounded-xl bg-limestone text-[#18261F]"
                         >
                           Frissítem
                         </button>
@@ -669,7 +671,7 @@ export default function RoadAlertsModal({
                         </button>
                       </div>
                     ) : isFar(al) && !revealedVotes[al.id] ? (
-                      <div className="pt-0.5 flex items-center justify-between gap-2 text-[0.6875rem] text-[#5C6B62]">
+                      <div className="pt-0.5 flex items-center justify-between gap-2 text-xs text-[#5C6B62]">
                         <span>Messze vagy innen, a szomszédok frissítik.</span>
                         <button
                           type="button"
@@ -686,7 +688,7 @@ export default function RoadAlertsModal({
                           <button
                             type="button"
                             onClick={() => toggleNote(al.id)}
-                            className="text-[0.6875rem] font-bold text-[#5C6B62] underline underline-offset-2"
+                            className="text-xs font-bold text-[#5C6B62] underline underline-offset-2"
                           >
                             Hozzáírok
                           </button>
@@ -734,12 +736,12 @@ export default function RoadAlertsModal({
                         onFocus={(e) => scrollFocusedInput(e.target)}
                         onChange={(e) => setNoteText(e.target.value)}
                         placeholder="Rövid frissítés (pl. OMV-től 30 perc)..."
-                        className="flex-1 min-w-0 bg-limestone border border-[#DFD9CE] rounded-xl px-2.5 py-1.5 text-base focus:outline-none focus:border-pilis"
+                        className="flex-1 min-w-0 bg-limestone rounded-xl px-2.5 py-1.5 text-base focus:outline-none focus:border-pilis"
                       />
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="bg-pilis text-white font-bold text-[0.6875rem] px-3 py-2 rounded-xl shrink-0"
+                        className="bg-pilis text-white font-bold text-xs px-3 py-2 rounded-xl shrink-0"
                       >
                         Küld
                       </button>
@@ -760,7 +762,7 @@ export default function RoadAlertsModal({
                 ? `🔔 Radar-értesítések bekapcsolva (${radarCatCount} téma)`
                 : '🔔 Kérj értesítést, ha baj van az utadon'}
             </span>
-            <span className="shrink-0 text-[0.6875rem] font-bold text-pilis">
+            <span className="shrink-0 text-xs font-bold text-pilis">
               {pushActive && radarCatCount > 0 ? 'Módosítás ›' : 'Beállítás ›'}
             </span>
           </button>
@@ -815,7 +817,7 @@ export default function RoadAlertsModal({
                       ) : place ? (
                         <>
                           Itt jelzed: <span className="font-bold text-[#18261F]">{place}</span>
-                          <div className="text-[0.6875rem]">
+                          <div className="text-xs">
                             {placeFromGps
                               ? 'a telefonod helyzete alapján'
                               : gps === 'far'
@@ -836,7 +838,7 @@ export default function RoadAlertsModal({
                         <button
                           type="button"
                           onClick={() => setPlaceOpen(!placeOpen)}
-                          className="text-[0.6875rem] font-bold text-pilis underline underline-offset-2"
+                          className="text-xs font-bold text-pilis underline underline-offset-2"
                         >
                           {placeOpen ? 'kész' : 'másik hely'}
                         </button>
@@ -845,7 +847,7 @@ export default function RoadAlertsModal({
                         <button
                           type="button"
                           onClick={locateMe}
-                          className="text-[0.6875rem] font-bold px-2.5 py-1.5 rounded-full bg-pilis-soft text-pilis"
+                          className="text-xs font-bold px-2.5 py-1.5 rounded-full bg-pilis-soft text-pilis"
                         >
                           📍 Itt vagyok
                         </button>
@@ -879,7 +881,7 @@ export default function RoadAlertsModal({
                       >
                         <div className="text-xl leading-none">{q.icon}</div>
                         <div className="font-display font-extrabold text-base mt-1.5">{q.label}</div>
-                        <div className="text-[0.6875rem] font-semibold opacity-80 mt-0.5 leading-snug">{quickHint(q)}</div>
+                        <div className="text-xs font-semibold opacity-80 mt-0.5 leading-snug">{quickHint(q)}</div>
                       </button>
                     ))}
                   </div>
@@ -890,7 +892,7 @@ export default function RoadAlertsModal({
                   >
                     Más… <span className="font-semibold text-[#5C6B62]">(lezárás, áram, víz, egyéb)</span>
                   </button>
-                  <p className="text-[0.6875rem] text-[#5C6B62] mt-2 text-center">
+                  <p className="text-xs text-[#5C6B62] mt-2 text-center">
                     Egy koppintás és már küldjük is. 6 másodpercig visszavonhatod.
                   </p>
                 </>
@@ -906,11 +908,11 @@ export default function RoadAlertsModal({
                     <button type="button" onClick={() => setSheet('quick')} className="text-sm font-bold text-pilis">
                       ‹ Vissza
                     </button>
-                    <span className="text-[0.6875rem] font-semibold text-[#5C6B62]">{formCategoryConfig.ttlLabel}</span>
+                    <span className="text-xs font-semibold text-[#5C6B62]">{formCategoryConfig.ttlLabel}</span>
                   </div>
                   <h4 className="font-display font-extrabold text-lg text-[#18261F]">Mi történt?</h4>
 
-                  <div className="grid grid-cols-4 gap-1 bg-limestone p-1 rounded-xl text-[0.6875rem] font-bold">
+                  <div className="grid grid-cols-4 gap-1 bg-limestone p-1 rounded-xl text-xs font-bold">
                     {RADAR_CATEGORIES.map((c) => (
                       <button
                         key={c.id}
@@ -951,7 +953,7 @@ export default function RoadAlertsModal({
                             setFormText(p.text);
                             setFormLevel(p.level);
                           }}
-                          className="text-xs font-semibold px-2.5 py-1.5 rounded-full border border-[#DFD9CE] bg-white text-[#18261F]"
+                          className="text-xs font-semibold px-2.5 py-1.5 rounded-full bg-white text-[#18261F]"
                         >
                           {p.label}
                         </button>
@@ -963,7 +965,7 @@ export default function RoadAlertsModal({
                     value={formText}
                     onChange={(e) => setFormText(e.target.value)}
                     placeholder="Pár szó elég (pl. kidőlt fa a Dózsa Gy. úton)"
-                    className="w-full bg-limestone border border-[#DFD9CE] rounded-xl px-3 py-2.5 text-base box-border focus:outline-none focus:border-pilis"
+                    className="w-full bg-limestone rounded-xl px-3 py-2.5 text-base box-border focus:outline-none focus:border-pilis"
                   />
 
                   <label className="flex items-center gap-2 text-xs text-[#18261F]">
@@ -976,7 +978,7 @@ export default function RoadAlertsModal({
                   </label>
 
                   {formMatch && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[0.6875rem] text-amber-950">
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-xs text-amber-950">
                       {isMine(formMatch)
                         ? 'Erről már te szóltál, ez frissítésként kerül a jelzésed alá.'
                         : 'Erről már szóltak, a tiédet hozzáírjuk.'}

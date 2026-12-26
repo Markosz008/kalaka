@@ -90,46 +90,31 @@ export default function ProDetailModal({
 
         <div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 mb-1">
-              {pro.profession_name && (
-                <span className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2.5 py-0.5 rounded-full">
-                  {pro.profession_name}
-                </span>
-              )}
-              {pro.experience_years > 0 && (
-                <span className="text-[0.6875rem] font-bold bg-[#ECE7DC] text-[#18261F] px-2.5 py-0.5 rounded-full">
-                  {pro.experience_years} éve a szakmában
-                </span>
-              )}
-            </div>
             <h3 className="font-display font-extrabold text-xl text-[#18261F] break-words">
               {pro.business_name}
             </h3>
-            <div className="text-xs font-medium text-[#5C6B62] mt-0.5">
-              {liveNow
-                ? `Most a közelben van (${formatRemainingLiveTime(pro.live_until)})`
-                : pro.address_text || pro.base_zone || 'Szentendre'}
+            <div className="text-sm text-[#5C6B62] mt-0.5">
+              {[
+                pro.specialty && pro.specialty !== pro.business_name ? pro.specialty : pro.profession_name,
+                pro.experience_years > 0 ? `${pro.experience_years} éve a szakmában` : null
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </div>
+            {liveNow && (
+              <div className="text-sm font-semibold text-emerald-800 mt-0.5">
+                Most a közelben ({formatRemainingLiveTime(pro.live_until)})
+              </div>
+            )}
           </div>
         </div>
 
+        {pro.bio && (
         <div className="bg-white rounded-2xl p-3.5 space-y-2">
-          <div>
-            <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
-              Miben segít
-            </div>
-            <div className="text-sm font-semibold text-[#18261F] mt-0.5">
-              {pro.specialty}
-            </div>
-          </div>
-
           {pro.bio && (
-            <div className="pt-2 border-t border-[#ECE7DC]">
-              <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
-                Bemutatkozás
-              </div>
+            <div>
               <p
-                className={`text-xs text-[#18261F] mt-1 leading-relaxed whitespace-pre-line ${
+                className={`text-sm text-[#18261F] leading-relaxed whitespace-pre-line ${
                   bioIsLong && !bioOpen ? 'line-clamp-4' : ''
                 }`}
               >
@@ -147,6 +132,7 @@ export default function ProDetailModal({
             </div>
           )}
         </div>
+        )}
 
         {buildNavigationUrl(pro) && (
           <a
@@ -156,7 +142,7 @@ export default function ProDetailModal({
             className="flex items-center justify-between gap-2 bg-white hover:bg-pilis-soft/40 rounded-2xl px-3.5 py-2.5 transition"
           >
             <div className="min-w-0">
-              <div className="text-[0.6875rem] font-bold text-[#5C6B62] uppercase tracking-wide">
+              <div className="text-xs font-bold text-[#5C6B62]">
                 {liveNow ? 'Élő helyszín (4 órás jelenlét)' : 'Telephely / cím'}
               </div>
               <div className="text-xs font-bold text-[#18261F] truncate">
@@ -178,7 +164,7 @@ export default function ProDetailModal({
                 <button
                   type="button"
                   onClick={() => onMessageClick(pro)}
-                  className="bg-white hover:bg-gray-50 text-[#18261F] border border-[#DFD9CE] font-bold text-sm py-3 rounded-xl transition"
+                  className="bg-white hover:bg-gray-50 text-[#18261F] font-bold text-sm py-3 rounded-xl transition"
                 >
                   Üzenet írása
                 </button>
@@ -205,7 +191,7 @@ export default function ProDetailModal({
                     Profilátvételi kérelmed elbírálás alatt áll.
                   </div>
                 ) : showClaimFormForId === pro.id ? (
-                  <form onSubmit={(e) => onSubmitClaim(e, pro)} className="bg-limestone border border-[#DFD9CE] rounded-xl p-3 space-y-2">
+                  <form onSubmit={(e) => onSubmitClaim(e, pro)} className="bg-limestone rounded-xl p-3 space-y-2">
                     <div className="text-xs font-bold text-[#18261F]">
                       Vállalkozás igazolása
                     </div>
@@ -215,14 +201,14 @@ export default function ProDetailModal({
                       value={claimPhone}
                       onChange={(e) => setClaimPhone(e.target.value)}
                       placeholder="Vállalkozás telefonszáma (+36...)"
-                      className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-sm box-border"
+                      className="w-full bg-white rounded-xl px-3 py-2 text-sm box-border"
                     />
                     <input
                       type="text"
                       value={claimNote}
                       onChange={(e) => setClaimNote(e.target.value)}
                       placeholder="Céges e-mail, weboldal vagy rövid igazolás"
-                      className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-sm box-border"
+                      className="w-full bg-white rounded-xl px-3 py-2 text-sm box-border"
                     />
                     <div className="flex gap-2">
                       <button
@@ -235,7 +221,7 @@ export default function ProDetailModal({
                       <button
                         type="button"
                         onClick={() => setShowClaimFormForId(null)}
-                        className="bg-white text-[#5C6B62] border border-[#DFD9CE] font-bold text-xs px-3 py-2 rounded-xl"
+                        className="bg-white text-[#5C6B62] font-bold text-xs px-3 py-2 rounded-xl"
                       >
                         Mégse
                       </button>
@@ -252,7 +238,7 @@ export default function ProDetailModal({
                       setShowClaimFormForId(pro.id);
                       setClaimPhone(pro.phone || '');
                     }}
-                    className="w-full bg-white hover:bg-limestone text-[#5C6B62] border border-[#DFD9CE] font-bold text-xs py-2.5 rounded-xl transition"
+                    className="w-full bg-white hover:bg-limestone text-[#5C6B62] font-bold text-xs py-2.5 rounded-xl transition"
                   >
                     Ez az én vállalkozásom – profil átvétele
                   </button>
@@ -280,7 +266,7 @@ export default function ProDetailModal({
               <button
                 type="button"
                 onClick={() => onOpenEditForm(pro)}
-                className="bg-white text-[#18261F] border border-[#DFD9CE] font-bold text-xs py-2.5 rounded-xl"
+                className="bg-white text-[#18261F] font-bold text-xs py-2.5 rounded-xl"
               >
                 Adatlap szerkesztése
               </button>
@@ -308,21 +294,24 @@ export default function ProDetailModal({
               )}
             </span>
             {eligibility.alreadyEndorsed && (
-              <span className="text-[0.6875rem] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+              <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
                 {verification.myVerified ? 'Igazolt ajánlás ✓' : 'Ajánlva ✓'}
               </span>
             )}
           </div>
 
-          <p className="text-[0.6875rem] text-[#5C6B62] leading-snug">
-            Az „Igazolt munka” jelölésű ajánlások mögött a Kalákán lezárt munka áll: a szaki elvállalta, a megrendelő pedig lezárta.
-          </p>
+          <details className="text-xs text-[#5C6B62]">
+            <summary className="cursor-pointer font-semibold list-none">Mit jelent az „igazolt”? ›</summary>
+            <p className="mt-1 leading-snug">
+              A Kalákán lezárt munka áll mögötte: a szaki elvállalta, a megrendelő pedig lezárta.
+            </p>
+          </details>
 
           {/* Telefonon egyeztetett munkánál: igazolás kérése a szakitól */}
           {!isOwner && verification.canRequest && onRequestVerification &&
             (eligibility.canEndorse || (eligibility.alreadyEndorsed && !verification.myVerified)) && (
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
-                <p className="text-[0.6875rem] text-emerald-900 leading-snug">
+                <p className="text-xs text-emerald-900 leading-snug">
                   {verification.agreementStatus === 'agreed'
                     ? 'A szaki már elvállalta. Ha elkészült, a csevegésben nyomd meg az „Elkészült, ajánlom” gombot, és az ajánlásod igazolt lesz.'
                     : 'Telefonon egyeztettetek? Kérd meg a szakit, hogy jelölje a munkát a Kalákán, és az ajánlásod igazolt lesz.'}
@@ -351,7 +340,7 @@ export default function ProDetailModal({
                         key={tag}
                         type="button"
                         onClick={() => onToggleStrengthTag(tag)}
-                        className={`text-[0.6875rem] font-bold px-2.5 py-1 rounded-full border transition ${
+                        className={`text-xs font-bold px-2.5 py-1 rounded-full border transition ${
                           active
                             ? 'bg-pilis text-white border-pilis'
                             : 'bg-white text-[#18261F] border-[#DFD9CE]'
@@ -367,7 +356,7 @@ export default function ProDetailModal({
                   value={endorseNote}
                   onChange={(e) => setEndorseNote(e.target.value)}
                   placeholder="Írj egy rövid mondatot a szomszédoknak..."
-                  className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-base box-border"
+                  className="w-full bg-white rounded-xl px-3 py-2 text-base box-border"
                 />
                 <button
                   type="button"
@@ -436,7 +425,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
 
   return (
     <div className="bg-limestone rounded-xl p-2.5 border border-[#ECE7DC] space-y-1">
-      <div className="flex items-center justify-between gap-2 text-[0.6875rem]">
+      <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-bold text-[#18261F]">
           {item.authorName}
           {item.authorZone ? ` • ${item.authorZone}` : ''}
@@ -459,7 +448,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
                   key={tag}
                   type="button"
                   onClick={() => setTags((prev) => (on ? prev.filter((t) => t !== tag) : [...prev, tag]))}
-                  className={`text-[0.6875rem] font-bold px-2.5 py-1 rounded-full border transition ${
+                  className={`text-xs font-bold px-2.5 py-1 rounded-full border transition ${
                     on ? 'bg-pilis text-white border-pilis' : 'bg-white text-[#18261F] border-[#DFD9CE]'
                   }`}
                 >
@@ -473,7 +462,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={500}
-            className="w-full bg-white border border-[#DFD9CE] rounded-xl px-3 py-2 text-base box-border"
+            className="w-full bg-white rounded-xl px-3 py-2 text-base box-border"
           />
           <div className="flex gap-1.5">
             <button
@@ -487,7 +476,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="px-3 bg-white border border-[#DFD9CE] text-[#5C6B62] font-bold text-xs py-2 rounded-xl"
+              className="px-3 bg-white text-[#5C6B62] font-bold text-xs py-2 rounded-xl"
             >
               Mégse
             </button>
@@ -500,7 +489,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
               {item.tags.map((t) => (
                 <span
                   key={t}
-                  className="text-[0.6875rem] font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full"
+                  className="text-xs font-bold bg-pilis-soft text-pilis px-2 py-0.5 rounded-full"
                 >
                   {t}
                 </span>
@@ -514,7 +503,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
       )}
 
       {isMine && !editing && (
-        <div className="flex items-center gap-1.5 pt-1 text-[0.6875rem]">
+        <div className="flex items-center gap-1.5 pt-1 text-xs">
           {confirmDelete ? (
             <div className="w-full bg-red-50 border border-red-200 rounded-xl p-2.5 space-y-2">
               <p className="text-xs text-red-900 leading-snug">
@@ -531,7 +520,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="px-3 py-2 rounded-lg bg-white border border-[#DFD9CE] text-[#5C6B62] font-bold text-xs"
+                  className="px-3 py-2 rounded-lg bg-white text-[#5C6B62] font-bold text-xs"
                 >
                   Mégse
                 </button>
@@ -543,7 +532,7 @@ function EndorsementItem({ item, isMine, onUpdate, onDelete }) {
                 <button
                   type="button"
                   onClick={startEdit}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-[#DFD9CE] text-[#18261F] font-bold"
+                  className="px-2.5 py-1 rounded-lg bg-white text-[#18261F] font-bold"
                 >
                   Szerkesztés
                 </button>

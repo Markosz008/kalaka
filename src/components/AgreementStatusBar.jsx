@@ -43,7 +43,7 @@ export default function AgreementStatusBar({
     if (!label) return null;
     return (
       <div className="bg-[#ECE7DC] px-4 py-1.5 border-b border-[#DFD9CE]">
-        <span className="text-[0.6875rem] font-bold text-[#18261F] bg-white/70 px-2 py-0.5 rounded-full">
+        <span className="text-xs font-bold text-[#18261F] bg-white/70 px-2 py-0.5 rounded-full">
           {label}
         </span>
       </div>
@@ -73,7 +73,7 @@ export default function AgreementStatusBar({
           </div>
         )}
         {status === 'chatting' && isPostOwner && !ownerConfirmed && isRideAgreement && fullRouteLabel && (
-          <div className="text-[0.6875rem] font-medium text-[#4A5850] leading-snug">
+          <div className="text-xs font-medium text-[#4A5850] leading-snug">
             {fullRouteLabel}
             {rideDepLabel ? ` • Indulás: ${rideDepLabel}` : ''}
           </div>
@@ -158,7 +158,7 @@ export default function AgreementStatusBar({
                 type="button"
                 disabled={sharingPassengerPin}
                 onClick={onSharePassengerLocation}
-                className="bg-white text-[#18261F] border border-[#DFD9CE] text-xs font-bold px-2.5 py-1.5 rounded-xl"
+                className="bg-white text-[#18261F] text-xs font-bold px-2.5 py-1.5 rounded-xl"
               >
                 {sharingPassengerPin ? '...' : 'Itt állok'}
               </button>
@@ -181,7 +181,7 @@ export default function AgreementStatusBar({
               value={kudosTag}
               onChange={(e) => onChangeKudosTag(e.target.value)}
               aria-label="Visszajelzés típusa"
-              className="flex-1 min-w-0 bg-white border border-[#DFD9CE] text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl"
+              className="flex-1 min-w-0 bg-white text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl"
             >
               <option value="Pontos és segítőkész">👏 Pontos, segítőkész</option>
               <option value="Szuper útitárs">🚗 Szuper útitárs</option>

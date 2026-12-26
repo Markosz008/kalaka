@@ -105,7 +105,7 @@ export default function RadarMap({ alerts = [], userPos = null, onSelect }) {
           Térkép betöltése…
         </div>
       )}
-      <div className="absolute left-2 top-2 bg-white/95 rounded-xl px-2.5 py-1.5 text-[0.6875rem] text-[#18261F] shadow-sm border border-[#DFD9CE]">
+      <div className="absolute left-2 top-2 bg-white/95 rounded-xl px-2.5 py-1.5 text-xs text-[#18261F] shadow-sm">
         A szám: hány szomszéd jelezte. Koppints rá!
       </div>
       {selected && <AlertCard alert={selected} onClose={() => setSelectedId(null)} onDetails={onSelect} />}
@@ -152,20 +152,20 @@ function AlertCard({ alert: al, onClose, onDetails }) {
         {al.faded ? 'Nemrég: ' : ''}
         {al.message}
       </div>
-      <div className="text-[0.6875rem] text-[#5C6B62] mt-0.5">
+      <div className="text-xs text-[#5C6B62] mt-0.5">
         {n} szomszéd jelezte · utoljára {agoText(al.last_confirmed_at || al.created_at)}
       </div>
       {latest?.text && (
-        <div className="text-[0.6875rem] text-[#2A3A31] bg-limestone rounded-lg px-2 py-1 mt-1.5">
+        <div className="text-xs text-[#2A3A31] bg-limestone rounded-lg px-2 py-1 mt-1.5">
           Friss: {latest.text}
         </div>
       )}
-      <div className="text-[0.6875rem] text-[#3F5A4C] mt-1.5 leading-snug">📍 {placeNote(al)}</div>
+      <div className="text-xs text-[#3F5A4C] mt-1.5 leading-snug">📍 {placeNote(al)}</div>
       {onDetails && (
         <button
           type="button"
           onClick={() => onDetails(al.id)}
-          className="mt-2 text-[0.6875rem] font-bold text-pilis underline underline-offset-2"
+          className="mt-2 text-xs font-bold text-pilis underline underline-offset-2"
         >
           {al.faded ? 'Még így van? Szavazz a listában ›' : 'Részletek és szavazás a listában ›'}
         </button>

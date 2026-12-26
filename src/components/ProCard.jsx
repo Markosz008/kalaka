@@ -42,7 +42,7 @@ export default function ProCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="text-[0.6875rem] font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"
+                className="text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"
               >
                 <span>● Most a közelben ({formatRemainingLiveTime(pro.live_until)})</span>
                 <span>↗</span>
@@ -59,7 +59,7 @@ export default function ProCard({
                 <span className="text-pilis font-bold">↗</span>
               </a>
             ) : pro.active_zone_today ? (
-              <span className="text-[0.6875rem] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full">
+              <span className="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full">
                 Ma itt: {pro.active_zone_today}
               </span>
             ) : pro.base_zone ? (
@@ -128,7 +128,7 @@ export default function ProCard({
             </div>
           )}
           {firstRecommender && (
-            <div className="text-[0.6875rem] text-[#5C6B62] truncate">
+            <div className="text-xs text-[#5C6B62] truncate">
               Ajánlotta: {firstRecommender.authorName}
               {firstRecommender.authorZone ? ` (${firstRecommender.authorZone})` : ''}
             </div>

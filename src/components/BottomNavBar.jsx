@@ -8,7 +8,7 @@ export default function BottomNavBar({
   onOpenNewModal
 }) {
   const tabBtnClass = (isActive) =>
-    `py-2 text-[0.6875rem] font-bold border-t-2 transition flex flex-col items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pilis ${
+    `py-2 text-xs font-bold border-t-2 transition flex flex-col items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pilis ${
       isActive ? 'border-pilis text-pilis' : 'border-transparent text-[#5C6B62]'
     }`;
 

@@ -149,7 +149,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
           <span className="font-display font-bold text-sm text-[#18261F]">
             Szomszédsági térkép
           </span>
-          <span className="text-[0.6875rem] text-[#5C6B62]">
+          <span className="text-xs text-[#5C6B62]">
             • {favors.length} aktív
           </span>
         </div>
@@ -183,7 +183,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
             <button
               type="button"
               onClick={handleCenterUserGps}
-              className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm border border-[#DFD9CE] focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
+              className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
             >
               Saját helyzet
             </button>
@@ -193,7 +193,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
               onClick={() => setExpanded((prev) => !prev)}
               aria-label={expanded ? 'Térkép kicsinyítése' : 'Térkép nagyítása'}
               title={expanded ? 'Bezárás' : 'Nagyítás'}
-              className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm border border-[#DFD9CE] focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
+              className="bg-white/95 backdrop-blur hover:bg-limestone text-[#18261F] text-xs font-bold px-2.5 py-2 rounded-xl shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-pilis"
             >
               {expanded ? 'Bezárás ✕' : '⛶'}
             </button>
@@ -202,7 +202,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
           {selectedFavor && (
             <div className="absolute bottom-3 left-3 right-3 z-10 bg-white/95 backdrop-blur rounded-2xl p-3 shadow-lg flex items-center justify-between gap-2.5">
               <div className="min-w-0">
-                <div className="text-[0.6875rem] font-bold uppercase tracking-wide text-terracotta">
+                <div className="text-xs font-bold text-terracotta">
                   {selectedFavor.zone || 'Szentendre'} • {selectedFavor.author_name || 'Szomszéd'}
                 </div>
                 <div className="font-bold text-xs text-[#18261F] truncate">
@@ -226,7 +226,7 @@ export default function FavorsMap({ favors = [], onSelectFavor }) {
                 <button
                   type="button"
                   onClick={() => setSelectedFavor(null)}
-                  className="bg-limestone text-[#5C6B62] font-bold text-xs px-2 py-1.5 rounded-xl border border-[#DFD9CE]"
+                  className="bg-limestone text-[#5C6B62] font-bold text-xs px-2 py-1.5 rounded-xl"
                 >
                   ✕
                 </button>
