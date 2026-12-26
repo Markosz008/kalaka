@@ -1098,6 +1098,15 @@ export default function ProsDirectoryView({
           <h2 className="font-display font-bold text-base text-[#18261F] truncate">
             Helyi szakik
           </h2>
+          <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={openCreateForm}
+            aria-label="Szakember vagy szolgáltatás hozzáadása"
+            className="shrink-0 text-xs font-bold text-pilis bg-pilis-soft hover:bg-pilis hover:text-white px-3 min-h-[32px] rounded-full transition"
+          >
+            + Hozzáadás
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -1108,6 +1117,7 @@ export default function ProsDirectoryView({
           >
             {showMap ? 'Térkép elrejtése' : 'Térkép'}
           </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 bg-[#EFEBE3] focus-within:ring-2 focus-within:ring-pilis/30 rounded-full px-4 min-h-[44px]">
@@ -1297,13 +1307,6 @@ export default function ProsDirectoryView({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="w-full bg-pilis-soft hover:bg-pilis text-pilis hover:text-white font-bold text-sm min-h-[44px] px-4 rounded-full transition"
-        >
-          + Szakember vagy szolgáltatás felvétele
-        </button>
       </div>
 
       {filteredPros.length === 0 ? (

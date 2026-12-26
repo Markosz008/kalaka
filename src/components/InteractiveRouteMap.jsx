@@ -51,7 +51,7 @@ export default function InteractiveRouteMap({
     onPickLocationRef.current = onPickLocation;
   }, [onPickLocation]);
 
-  const [mapMode, setMapMode] = useState('street');
+  const mapMode = 'street'; // a műhold nézet kikerült, a felület egyszerűbb így
   const [isExpanded, setIsExpanded] = useState(false);
   const [routeStats, setRouteStats] = useState(null);
   const [mapReady, setMapReady] = useState(false);
@@ -420,26 +420,7 @@ export default function InteractiveRouteMap({
           isExpanded ? 'top-[calc(0.75rem+env(safe-area-inset-top))]' : 'top-2.5'
         }`}
       >
-        <div className="flex bg-white/95 backdrop-blur rounded-xl p-0.5 shadow-sm border border-[#DFD9CE] pointer-events-auto text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setMapMode('street')}
-            className={`px-2.5 py-1.5 rounded-lg transition ${
-              mapMode === 'street' ? 'bg-pilis text-white' : 'text-[#4A5850]'
-            }`}
-          >
-            Térkép
-          </button>
-          <button
-            type="button"
-            onClick={() => setMapMode('satellite')}
-            className={`px-2.5 py-1.5 rounded-lg transition ${
-              mapMode === 'satellite' ? 'bg-pilis text-white' : 'text-[#4A5850]'
-            }`}
-          >
-            Műhold
-          </button>
-        </div>
+        <span />
 
         {routeStats && (
           <div className="bg-[#18261F]/90 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5 pointer-events-auto">

@@ -351,7 +351,7 @@ export default function RidesRoutePanel({
                     setInlineSeats(1);
                     setInlineComposerMode('ask');
                   }}
-                  className="bg-terracotta hover:bg-[#b55538] text-white font-bold text-sm min-h-[44px] rounded-full transition active:scale-95"
+                  className="bg-pilis-soft hover:bg-pilis hover:text-white text-pilis font-bold text-sm min-h-[44px] rounded-full transition active:scale-95"
                 >
                   Utaznék
                 </button>

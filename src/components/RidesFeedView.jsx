@@ -37,7 +37,7 @@ function FirstToPostCard({ filterFrom, filterTo, setInlineComposerMode }) {
         <button
           type="button"
           onClick={() => openComposer('ask')}
-          className="bg-terracotta/10 hover:bg-terracotta/20 text-terracotta border border-terracotta/30 font-bold text-xs px-3 py-2.5 rounded-xl transition"
+          className="bg-pilis-soft hover:bg-pilis hover:text-white text-pilis font-bold text-xs px-3 py-2.5 rounded-xl transition"
         >
           Fuvart keresek erre
         </button>

@@ -301,8 +301,6 @@ export default function RideCard({
             className={`shrink-0 text-xs font-bold px-4 py-2.5 rounded-xl text-white shadow-sm transition active:scale-95 ${
               hasExistingAgreement
                 ? 'bg-emerald-700 hover:bg-emerald-800'
-                : isAsk
-                ? 'bg-terracotta hover:bg-[#b55538]'
                 : 'bg-pilis hover:bg-pilis-light'
             }`}
           >

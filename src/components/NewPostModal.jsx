@@ -97,7 +97,7 @@ export default function NewPostModal({
                 onClick={() => setNewFavorMode('ask')}
                 className={`min-h-[40px] rounded-full transition ${
                   newFavorMode === 'ask'
-                    ? 'bg-terracotta text-white shadow-sm'
+                    ? 'bg-pilis text-white shadow-sm'
                     : 'text-[#5C6B62]'
                 }`}
               >

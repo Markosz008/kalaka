@@ -86,7 +86,7 @@ export default function KalakaQuickComposer({
             onClick={() => setMode('ask')}
             className={`px-3 py-1 rounded-lg transition ${
               mode === 'ask'
-                ? 'bg-terracotta text-white shadow-sm'
+                ? 'bg-pilis text-white shadow-sm'
                 : 'text-[#5C6B62]'
             }`}
           >

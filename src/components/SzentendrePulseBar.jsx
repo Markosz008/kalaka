@@ -80,7 +80,7 @@ export default function SzentendrePulseBar({
             onClick={() => setDirection('from_hev')}
             className={`px-3.5 py-1.5 rounded-lg transition ${
               direction === 'from_hev'
-                ? 'bg-terracotta text-white shadow-sm'
+                ? 'bg-pilis text-white shadow-sm'
                 : 'text-[#4A5850]'
             }`}
           >

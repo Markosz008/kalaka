@@ -119,12 +119,14 @@ export default function ProCard({
         className="flex items-center justify-between pt-2.5 border-t border-[#ECE7DC] gap-2"
       >
         <div className="min-w-0">
-          <div className="text-xs font-bold text-[#18261F]">
-            {pro.endorsement_count || 0} helyi ajánlás
-            {pro.verified_endorsement_count > 0 && (
-              <span className="font-semibold text-emerald-800"> · {pro.verified_endorsement_count} igazolt</span>
-            )}
-          </div>
+          {pro.endorsement_count > 0 && (
+            <div className="text-xs font-bold text-[#18261F]">
+              {pro.endorsement_count} helyi ajánlás
+              {pro.verified_endorsement_count > 0 && (
+                <span className="font-semibold text-emerald-800"> · {pro.verified_endorsement_count} igazolt</span>
+              )}
+            </div>
+          )}
           {firstRecommender && (
             <div className="text-[0.6875rem] text-[#5C6B62] truncate">
               Ajánlotta: {firstRecommender.authorName}

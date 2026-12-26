@@ -167,7 +167,7 @@ export default function AgreementStatusBar({
               <button
                 disabled={busy}
                 onClick={() => onUpdateStatus('arrived')}
-                className="bg-terracotta text-white text-xs font-bold px-3 py-1.5 rounded-xl"
+                className="bg-pilis text-white text-xs font-bold px-3 py-1.5 rounded-xl"
               >
                 Megérkeztem
               </button>

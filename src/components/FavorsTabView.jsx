@@ -81,10 +81,7 @@ export default function FavorsTabView({
             <div className="text-sm font-bold text-[#18261F]">
               Még nincs aktív Kaláka-kérés. Kérj vagy ajánlj fel valamit elsőként!
             </div>
-            <p className="text-xs text-[#4A5850] leading-relaxed">
-              A Kaláka a kis szomszédi szívességekre való: kölcsön egy szerszám, egy elhozott csomag,
-              egy óra segítség. Válassz egy példát, és a fenti mezőben még átírhatod, mielőtt közzéteszed.
-            </p>
+            <p className="text-xs text-[#4A5850]">Koppints egy példára, és a fenti mezőben átírhatod.</p>
           </div>
           {[
             ['ask', 'Kérnék:'],
